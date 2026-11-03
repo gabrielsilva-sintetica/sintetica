@@ -322,6 +322,29 @@ fn credencial(c: &Conexao, comuns: &[&str]) -> Option<(String, String)> {
     None
 }
 
+/// Segredo guardado no cofre (`painel.acessos`, Vault) para a conexão: pelo rótulo que a conta registrada em Contas aponta
+/// (`ai_accounts.acesso_rotulo`) ou, sem conta, pelo apelido da conexão. `None` se não há acesso ou ele não tem segredo.
+async fn segredo_do_cofre(state: &AppState, slug: &str) -> Option<String> {
+    let v: Option<String> = sqlx::query_scalar(
+        "SELECT painel.acesso_ler(jsonb_build_object('rotulo', coalesce((SELECT acesso_rotulo FROM painel.ai_accounts WHERE label = $1), $1)))->'itens'->0->>'senha'",
+    )
+    .bind(slug)
+    .fetch_one(&state.pool)
+    .await
+    .ok()
+    .flatten();
+    v.map(|t| t.trim().to_string()).filter(|t| !t.is_empty())
+}
+
+/// A conexão é de uma conta registrada em Contas (`ai_accounts` com variável própria)?
+async fn conta_registrada(state: &AppState, slug: &str) -> bool {
+    sqlx::query_scalar::<_, bool>("SELECT EXISTS (SELECT 1 FROM painel.ai_accounts WHERE label = $1 AND env_var IS NOT NULL)")
+        .bind(slug)
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(false)
+}
+
 fn nomes_comuns(s: Servico) -> &'static [&'static str] {
     match s {
         Servico::Github => &["GITHUB_READ_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"],
@@ -618,7 +641,7 @@ pub const SLUG_ATLAS: &str = "atlas";
 /// Prazo do Atlas: a máquina do Fly dorme sem uso e a primeira chamada a acorda.
 pub const PRAZO_ATLAS: Duration = Duration::from_secs(20);
 /// Ferramentas que o Atlas tem de oferecer no `tools/list`.
-pub const FERRAMENTAS_DO_ATLAS: [&str; 2] = ["pedir_ao_atlas", "ver_pedido_na_vps"];
+pub const FERRAMENTAS_DO_ATLAS: [&str; 4] = ["pedir_ao_atlas", "ver_pedido_na_vps", "adicionar_conta", "testar_conta"];
 
 /// Nomes das ferramentas de uma resposta `tools/list` (JSON simples ou evento SSE `data: {...}`).
 pub fn ferramentas_do_mcp(corpo: &str) -> Option<Vec<String>> {
@@ -1192,7 +1215,14 @@ async fn verificar_comum(state: &AppState, c: &Conexao) -> Resultado {
 
     // 1. Serviço conhecido com credencial no ambiente: prova o token.
     if !matches!(servico, Servico::Generico) {
-        if let Some((nome, token)) = credencial(c, nomes_comuns(servico)) {
+        // ambiente da API primeiro; na falta, o cofre (conta colada em Contas: o rótulo é o da conta ou o apelido da conexão)
+        // Conta registrada em Contas tem variável própria: a chave de OUTRA conta (nome comum, ex.: ANTHROPIC_API_KEY) nunca vale por ela.
+        let propria = conta_registrada(state, &c.slug).await;
+        let cred = match credencial(c, if propria { &[] } else { nomes_comuns(servico) }) {
+            Some(x) => Some(x),
+            None => segredo_do_cofre(state, &c.slug).await.map(|v| (format!("cofre:{}", c.slug), v)),
+        };
+        if let Some((nome, token)) = cred {
             let Some(base) = base_do_servico(state, c, servico) else {
                 return Resultado::novo(
                     "unknown",

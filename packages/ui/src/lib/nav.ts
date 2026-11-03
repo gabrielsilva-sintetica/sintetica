@@ -249,6 +249,16 @@ export const NAV_ITEMS: NavItem[] = [
     somenteCreditos: true,
   },
   {
+    id: 'contas',
+    label: 'Contas',
+    href: '/contas',
+    iconName: 'key-round',
+    section: 'operacao',
+    ready: true,
+    description: 'Todas as contas por tipo (APIs, Workers, VMs, assinaturas) e o assistente que adiciona uma conta pelo Atlas',
+    somenteCreditos: true,
+  },
+  {
     id: 'vps',
     label: 'VPS',
     href: '/vps',
