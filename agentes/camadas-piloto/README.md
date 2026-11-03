@@ -190,3 +190,45 @@ Recomendação: quando o Spider gerenciado estiver provado, a revisão diária (
 - Conserto de verdade pela fila (agente spider, tipo plano ou código): não pedido nos testes, para não abrir branch.
 - Conselheiro Opus do Spider: não foi chamado em nenhum teste (as perguntas não pediam).
 - Implantação agendada e webhooks: não criados.
+
+## Distilla gerenciada (03/11/2026) — ordem do Gabriel
+"recriar a Distilla como agente gerenciado nos mesmos moldes exatos de nuances" do VEGA e do Edwin, nesta conta, "PRECISA ESTAR TUDO CONECTADO SE NÃO, NÃO ADIANTA". A Distilla de sempre (`invocar_distilla` do Vega, fila da VPS) continua funcionando.
+
+### O que foi criado (ids em `estado.json`, script `setup-distilla.mjs`)
+| Peça | O que é |
+|---|---|
+| Agente `Distilla` (`agent_01V89zGggBXEEjXyki2dmMTb`, v1) | Claude Sonnet 5.5 esforço alto; terminal e arquivos da sessão (`agent_toolset`, sempre permitido), web desligada; servidor MCP `atlas`; sem conselheiro (a plataforma não aceita subagente com conselheiro) |
+| Ambiente `camadas-front` (`ambiente_front`) | nuvem, rede limitada, MCP e gerenciadores de pacote liberados; o push vai pelo proxy de git da plataforma (funcionou sem liberar `github.com`) |
+| Repositório montado | `gabrielsilva-sintetica/sintetica` em `/workspace/sintetica` (`resources` `github_repository`, ramo main), token `DISTILLA_GITHUB_TOKEN` (cofre `distilla-github`); o token nunca entra no contêiner |
+| Skill `distilla-front` | o método (modos, regras de front, nada de controle nativo, `packages/ui`, 375/768/1440, o caminho editar → ramo → conferir e publicar → conferir a tela) + integrais `DISTILLA.md`, `CARTILHA.md`, `frontend.md`, `painel-visual.md` |
+| Skill `metodo-dos-workers` | três faixas (Oficina GPT na VPS, Antigravity, Grok), PromptLens, upscaling no Gemini, vídeo grátis (Wan 2.2 no Colab, Omni, Grok), onde roda cada coisa + integrais (`oficina-gpt`, `geracao-de-midia`, `pecas-visuais`, `metodos-pecas-e-visualizacoes`, `videos-gratis-e-wan`, `WAN.md`, `MODELOS_DE_PROMPT.md`, `colab.md`). Mochi 1, HunyuanVideo 1.5 e LTX 2.5 marcados como **em teste** (sessão videos-abertos-colab) |
+| Skill `indice-da-distilla` + `metodo-do-gabriel` + `contrato-camada-1` | o que abrir em cada ação; as regras do Gabriel; o contrato com o Atlas |
+| Memória `distilla-memoria-fixa` (só leitura) | `quem-e-quem.md`, `repositorio-e-telas.md`, `publicar.md`, `decisoes.md` |
+| VEGA v7 | roster Edwin v2 + Spider v2 + Distilla v1 (somado ao da sessão do Spider, sem apagar), linha "Front-end … mande à Distilla" no texto; workflows e agentes inline desligados, conselheiro Opus mantido |
+| Atlas | aceita `origem: "distilla"` (publicado no Fly da main `5f53ed24`, conferido no `tools/list`) |
+| `scripts/distilla/` (VPS, sem IA) | `conferir-e-publicar.sh distilla/<nome> [--build] [--publicar]` (cópia `~/build/distilla-gerenciada`, ramo + main, `npm ci` só se o lock muda, typecheck e testes do painel, push na main) e `conferir-tela.mjs <rota> --texto` (375/768/1440 no ar, estouro, alvos < 24 px, capturas) |
+| Painel | seletor "Distilla gerenciada"; sessões da Distilla e do VEGA (com ela no time) no `ambiente_front` com o repositório e a memória dela; frota `painel.agents` slug `distilla-gerenciada` (diretor, pai `vega-gerenciado`; migration `20261103020000`, aplicada e conferida); uso em `llm_usage` |
+
+### Caminho de uma mudança (provado no teste P)
+Distilla edita em `/workspace/sintetica` → commit (autor `gabrielsilva-sintetica`) → `git push` do ramo `distilla/<nome>` → `pedir_ao_atlas` (`pedir_a_vps`, agente atlas, tipo comando, `bash scripts/distilla/conferir-e-publicar.sh distilla/<nome> --publicar`) → `ver_pedido_na_vps` → `PUBLICADO: main em <commit>` → Vercel → `pedir_ao_atlas` (comando `cd ~/build/distilla-gerenciada && node scripts/distilla/conferir-tela.mjs <rota> --texto "…"`) → saída com as três larguras.
+
+### Testes reais (03/11/2026, conta do Fernando)
+| Teste | Observado | Custo |
+|---|---|---|
+| N Distilla lê o repositório montado | 1ª linha do CLAUDE.md, último commit e ramo certos; sessão em 1,2 s, turno 9 s | 3 centavos (tokens US$0,028; 9,6 mil escritos no cache) |
+| O push pelo proxy da plataforma | ramo `distilla/teste-push` com commit vazio empurrado e apagado (`git ls-remote` vazio, conferido de fora) | 2 centavos (US$0,024) |
+| P ajuste real publicado | item "Gerenciada" no tópico A Distilla do `/guia` (1 linha em `plataforma-distilla-e-edwin.ts`); VPS: typecheck e 779/779 testes, push na main `49c5e8c2` (44 s); Vercel READY; conferência no ar: texto nas 3 larguras, sem estouro (scrollWidth = largura), 5/5/6 alvos pequenos (não investigados); 183 s no total | 8 centavos na plataforma (Sonnet US$0,089 pelos tokens) + Atlas US$0,012 (9 chamadas Haiku) + VPS 0 |
+| Q VEGA v7 → Distilla (script) | o VEGA mandou pelo time (`send_to_agent`), a Distilla leu no contêiner da sessão e devolveu texto, arquivo e linha; 41 s | 7 centavos (VEGA US$0,003) |
+| Chat de produção, Distilla gerenciada | "primeira linha do CLAUDE.md e último commit": certo (`49c5e8c`), 2 passos | US$0,023 (linhas `distilla-gerenciada` e `:tempo`) |
+| Chat de produção, VEGA gerenciado → Distilla | "quantos itens tem o tópico A Distilla": 5 itens com os títulos certos | US$0,04; o fio da Distilla caiu todo em `vega-gerenciado:ajuste` (US$0,037) |
+| Depois do conserto do custo por fio | "tópico depois de A Distilla": "O Edwin", certo | VEGA US$0,001 + tempo US$0,0006 + linha própria `distilla-gerenciada` US$0,030, sem ajuste |
+
+Achado: o fio de um agente do time não manda `span.model_request_end` ao fluxo principal da sessão (o script só viu os tokens do VEGA). O painel agora lê o custo de tabela de cada fio no fim do turno (`sessions.threads.list`) e grava a linha do agente com o modelo dele (vale para Distilla, Spider e Edwin no time).
+
+### Não testado
+- Pedido de peça a um Worker pela Distilla (Oficina GPT, Antigravity, Grok, Colab): o caminho está na skill, não foi pedido nos testes (geraria peça de verdade).
+- `--build` (next build) no `conferir-e-publicar.sh`: não rodado (a mudança do teste era só texto).
+- Modos `plano` e `polimento` (5 rodadas) e conversa longa: não testados; só `ajuste` e leitura.
+- Os 5–6 "alvos pequenos" da conferência do `/guia`: medidos, não olhados.
+- Mochi 1, HunyuanVideo 1.5 e LTX 2.5: aguardando a sessão videos-abertos-colab; entram numa versão nova da skill `metodo-dos-workers` (`node setup-distilla.mjs --atualizar`).
+- O cabeçalho da resposta no chat continua "VEGA · MANAGER" também quando quem responde é a Distilla gerenciada (o seletor mostra o nome certo).
