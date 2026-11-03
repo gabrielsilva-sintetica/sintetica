@@ -11,6 +11,12 @@ O Atlas é o agente do painel de sempre: o mesmo laço (`../loop.ts`, `executarT
 | `pedido.ts` | o contrato: esquema do pedido, o texto fixo que entra no laço (inclui qual ferramenta do painel serve para cada coisa) e a leitura do bloco `json` final |
 | `base.ts` | a BASE do Atlas: o método do Gabriel e o que serve para executar inteiros, o resto da BASE do Vega como referência sob demanda, com índice no topo (~64 mil tokens com papel e ferramentas); `scripts/montar-base-atlas.ts` grava `base/ATLAS_BASE.txt` no build da imagem |
 | `rodar.ts` | um pedido = um turno: abre a conversa "Atlas: …" no painel (`painel.conversa_de_teste` pelo Supabase), roda o laço e junta passos, custo e confirmações |
+| `banco.ts` | porta do Atlas para o Supabase (`painel`, chave de serviço): RPC, ler, inserir, atualizar |
+| `registro-de-tarefas.ts` | `painel.registro_tarefas` (contrato 03/11): criar, atualizar, parar com último ponto, finalizar, links de Workers, ligar a run/máquina/Colab; cada gravação vai a `atlas_auditoria` |
+| `troca-de-contas.ts` | conta ativa indisponível → confere o Colab, `painel.trocar_conta`, lê `continuidade/grok/<slug>.md`, `talk_to_agent` aos bots do outro grupo (`-b`), religa os registros, audita; Gerentes pela VPS só com `gerentesPor: "vps"`; idempotente |
+| `rotinas.ts` | temporizador (5 min: contas; a partir das 23h de São Paulo: `atlas_limpar_finalizadas` e confere a auditoria) e `/rotinas/estado` (GET), `/rotinas/verificar` e `/rotinas/limpeza?forcar=1` (POST), bearer `ATLAS_MCP_TOKEN` |
+
+Teste sem modelo das rotinas: `test/atlas-rotinas.test.ts` (banco em memória em `test/support/banco-falso.ts`).
 
 ## Conexões e variáveis (nomes; valores no cofre `painel.acessos` e nos segredos do Fly)
 `ATLAS_MCP_TOKEN`, `ANTHROPIC_API_KEY_VEGA`, `ANTHROPIC_API_KEY` (Distilla), `PAINEL_API_URL` (painel-api da VPS), `PAINEL_INTERNAL_KEY`, `PAINEL_DATABASE_URL` (o `terminal` lê o banco com `psql`, como o Vega da VPS), `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `GEMINI_API_KEY`, `CURSOR_API_KEY_SINTETICA`, `CURSOR_API_KEY`, `GITHUB_READ_TOKEN`. Mapa: `docs/ambiente/MAPA_DAS_CONEXOES.md` § `atlas-mcp`. Imagem e Fly: `infra/atlas/`. Contrato, ids e testes reais: `agentes/camadas-piloto/README.md`. Teste sem modelo: `test/atlas.test.ts`.
