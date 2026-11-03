@@ -190,10 +190,15 @@ def gerar_diffusers(modelo, p, cache):
     if modelo == "mochi":
         tokens = len(pipe.tokenizer(p["prompt"]).input_ids)  # o T5 do Mochi lê no máximo 256: o AVOID fica no fim
         pipe.text_encoder.to("cuda")
-        pe, pm, npe, npm = pipe.encode_prompt(p["prompt"], neg, do_classifier_free_guidance=True,
-                                              max_sequence_length=256, device=torch.device("cuda"),
-                                              dtype=pipe.transformer.dtype)
+        # SEM no_grad os embeddings carregam o grafo de autograd e mantêm vivas na GPU as cópias do T5 (13,5 GiB presos,
+        # medido em 03/11); o encode_prompt do diffusers não tem no_grad próprio, só o __call__ tem.
+        with torch.no_grad():
+            pe, pm, npe, npm = pipe.encode_prompt(p["prompt"], neg, do_classifier_free_guidance=True,
+                                                  max_sequence_length=256, device=torch.device("cuda"),
+                                                  dtype=pipe.transformer.dtype)
+        pe, pm, npe, npm = pe.detach(), pm.detach(), npe.detach(), npm.detach()
         pipe.text_encoder.to("cpu")
+        gc.collect()
         torch.cuda.empty_cache()
         kw.update(prompt_embeds=pe, prompt_attention_mask=pm, negative_prompt_embeds=npe,
                   negative_prompt_attention_mask=npm, height=int(p["altura"]), width=int(p["largura"]),

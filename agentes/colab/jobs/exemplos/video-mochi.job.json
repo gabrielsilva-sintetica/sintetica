@@ -45,7 +45,7 @@
     ]
   },
   "log": {
-    "path": "logs/colab/video-aberto-mochi-r4"
+    "path": "logs/colab/video-aberto-mochi-r6"
   },
   "checkpoint": {
     "every_minutes": 5
