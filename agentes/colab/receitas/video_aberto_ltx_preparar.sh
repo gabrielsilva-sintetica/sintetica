@@ -8,7 +8,7 @@
 #
 # Por que a cópia `comfyicu/LTX-2.5` e não `Lightricks/LTX-2.5`: o repositório oficial pede login e aceite de licença no
 # Hugging Face; não procurei token no cofre e usei a cópia aberta (mesmos nomes de arquivo; o código oficial lê arquivos
-# únicos). A licença do LTX (ltx-2.x-community-license-agreement) vale igual: conferir antes de uso comercial.
+# únicos).
 set -euo pipefail
 mkdir -p /content/pesos
 

@@ -16,6 +16,8 @@ Foi **uma peça por combinação** (a fundição da galáxia), **um prompt, uma 
 | `hy-t2v-2s` | texto | 848x480 | 49 | 30 | 1.893 s (difusão 1.360 + VAE 534) | 14,47 GiB | 21,2 GiB |
 | `mochi-t2v-1s` | texto | 848x480 | 31 (1 s, 30 fps) | 40 | 1.310 s (difusão 1.062 + VAE 248) | 10,62 GiB | 31,5 GiB |
 
+**As três imagem-para-vídeo partiram da MESMA imagem** (`fundicao.jpg`, 1080x1080) **e do mesmo prompt**, mas saíram em resoluções diferentes: Wan 512x512 e LTX 512x512 (fixadas por mim) e Hunyuan 640x640 (o pipeline escolhe pelo tamanho da imagem). O Hunyuan tem 56% mais pixels, então parte do tempo e da VRAM dele vem daí: não compare esses dois números 1 a 1 com os do Wan e do LTX.
+
 Primeira carga na VM: o Wan levou 478 s (download de ~32 GB); Hunyuan 78 a 141 s; Mochi 149 s; o LTX leu os 67 GB que já estavam no disco. VRAM é o pico do `nvidia-smi`, exceto o Wan (pico do torch, do `wan_video.py`).
 
 ## O que cada um é, na prática (medido na fundição; ver o aviso acima)
@@ -47,8 +49,20 @@ Medidas do `scripts/pecas/comparar_videos.py` (kit do Prompt-Lens): **SSIM** pri
 | atmosfera ou textura curta, composição livre | Mochi |
 | ação complexa, personagens | Gemini Omni (navegador), como em `videos-gratis-e-wan.md` |
 
-## Licenças (não li os textos; conferir antes de uso comercial)
-Pelo cartão do Hugging Face em 03/11: **Mochi 1 = Apache 2.0**; **HunyuanVideo 1.5 = `other`** (licença própria da Tencent); **LTX 2.5 = `other`, "ltx-2.x-community-license-agreement"** (link no cartão). O LTX oficial exige login e aceite da licença no Hugging Face; eu usei a cópia aberta `comfyicu/LTX-2.5` **sem procurar token no cofre**, o que **não** tira a licença do LTX: ela vale igual. Decidir isso é do Gabriel.
+## Direção do Gabriel (03/11) e o que a medição diz
+As conclusões abaixo são dele, depois de ver os resultados (palavras dele, resumidas). A linha "Medido" é minha: confirma ou ajusta com número.
+- **Wan 2.2:** "para gerações em massa rápidas, o Wan 2.2 parece mais ideal". *Medido:* confirma, é o mais rápido (233 s imagem, 370 s texto).
+- **LTX 2.5:** "para criações de alto nível fotográfico, mas sem usar Seedance, Kling, Flux e demais modelos caros de alto nível de realismo, para aplicações comuns, parece fazer muito sentido". *Medido:* o visual mais fotográfico dos quatro e o mais leve, mas no texto-para-vídeo não seguiu o assunto descrito (câmera e escala se mexeram) e no imagem-para-vídeo a peça girou. Serve onde o assunto livre é aceitável.
+- **HunyuanVideo 1.5:** "para situações que precisam casar perfeitamente com a referência (criar flutuações, movimento num ativo visual já predefinido que precisa ser muito preservado)", e "tem um estilo bem próprio, coloca um estilo visual próprio sobre a geração". *Medido:* confirma: a imagem-para-vídeo foi a mais fiel (1,7% da peça muda) e o estilo próprio aparece como estrelas no fundo (imagem) e fundo roxo saturado de brinquedo (texto).
+- **Mochi 1:** "bom para casos onde a velocidade de geração não importa, mas a leve eficiência a mais de processamento vale a pena (a leve economia de RAM e VRAM ajuda na economia de unidades de computação)"; como é só texto-para-vídeo, "para aplicações em que o brandbook não importa tanto" (o brandbook entra só por descrição no prompt, sem imagem de referência); "sobra mais como modelo auxiliar, caso algum pare de funcionar, ou para peças de teste"; e, fora a ótima textura e luz, "não me parece que ele tem alguma vantagem quanto aos outros". *Medido:* textura e luz boas e só texto: confirma. **A economia de unidades de computação não se confirmou** (ver abaixo): o Mochi usou menos VRAM que o Wan e o Hunyuan (10,62 GiB contra 13,54 e 14,47), mas levou 3,5 vezes o tempo do Wan texto-para-vídeo (1.310 s para 31 quadros contra 370 s para 49) e usou **mais RAM** que o Hunyuan (31,5 contra 21 a 22 GiB). O LTX usou menos VRAM que o Mochi (7,93 GiB) e foi mais rápido (727 s para 49 quadros).
+
+Versão avulsa, sem depender deste projeto, para o método Prompt-Lens: `docs/integracoes/videos-abertos-conclusoes-para-prompt-lens.md`.
+
+## Custo em unidades de computação (CU): segue o tempo, não a memória
+- A T4 high-mem cobra **por hora de VM ligada**, não por VRAM ou RAM usada. Nesta rodada: 464,02 → 457,92 CU (6,1 CU) em cerca de 4 h de VM ligada, ou seja, ~1,5 CU/h (o doc antigo dava 1,57). Usar menos memória só economiza CU se a geração ficar mais rápida, e aqui não ficou: o LTX usou a menor VRAM (7,93 GiB) e levou 660 a 727 s; o Wan usou 12,6 GiB e levou 233 s.
+- CU estimada por peça (tempo de geração × ~1,5 CU/h; não li o consumo de cada peça, o `colab usage` só mostra o saldo): Wan imagem 0,10 · Wan texto 0,16 · LTX imagem 0,28 · LTX texto 0,31 · Hunyuan imagem 0,46 · Mochi 0,55 (1 s) · Hunyuan texto 0,79.
+- A soma dos tempos de geração foi 6.287 s (1,75 h), cerca de 2,6 CU. **O resto (~3,5 CU, mais da metade da rodada) foi VM ligada em download de pesos (LTX 67 GB, Wan ~32 GB, Hunyuan, Mochi), carga, as seis tentativas que falharam e espera.** Acertar a receita na primeira tentativa custou mais CU do que escolher o modelo mais leve.
+- Não testei GPU maior (L4 ou A100: cobra mais por hora e roda mais rápido).
 
 ## Prompts: o que valeu e o que não valeu
 Prompt PromptLens em linha única, formato "still animado" do Prompt-Lens (`aprendizado_frontend`/`VELUNA/agents/prompt-lens`, `03_video/Still_animado.md`): 8 blocos, um gesto só que volta ao ponto de partida, luz descrita pelo comportamento, AVOID no fim. O texto base é o mesmo nos sete testes (`assets-src/videos-teste/abertos/gerar_pecas.py`, 178 a 182 palavras; só o bloco de composição muda entre texto e imagem).
