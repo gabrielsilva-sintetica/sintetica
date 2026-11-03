@@ -18,6 +18,7 @@ Backend do painel num app só do Fly (`sintetica-painel`, conta pessoal da Sinte
 | `fly.toml` | app `sintetica-painel`, uma máquina sempre ligada, checagem de saúde em `/readyz` |
 | `deploy.sh` | cria o app se faltar, importa os segredos do arquivo local e faz o deploy |
 | `deploy-web.sh` | publica a interface na Vercel (perfil de login da Sintetica) |
+| `atlas/Dockerfile`, `atlas/fly.toml` | o Atlas (camada 1): só o agente (`node dist/atlas/main.js`), app `sintetica-atlas`, máquina que dorme sem uso; deploy da raiz com `flyctl deploy --config infra/atlas/fly.toml --dockerfile infra/atlas/Dockerfile --remote-only --ha=false` |
 | `../.dockerignore` | lista branca do que entra no contexto de build |
 
 ## Valores

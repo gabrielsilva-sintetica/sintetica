@@ -15,11 +15,14 @@ O VEGA e o Edwin nunca leem repositório, nunca consultam banco, nunca gravam no
 - `retorno_esperado`: o formato do que deve voltar (ex.: "texto exato", "id da tarefa", "lista bot: valor").
 - `precisa_confirmacao_humana`: `true` quando ainda falta o OK da pessoa para gravar, enviar ou apagar. Aí o Atlas devolve o que faria, sem gravar; depois do OK, mande de novo com `false`.
 - `origem`: `vega` ou `edwin` (quem pede).
+- `conversa_do_atlas` (opcional): o `atlas.conversa` de um pedido anterior, para continuar o mesmo assunto.
 
-## O que o Atlas executa de verdade
-- Repositório: CLI do Cursor na VPS, pela fila (≈10 a 15 s).
-- Dados: consultas nomeadas ao banco (projetos, clientes, tarefas recentes, negócios abertos do CRM, atividades do cliente, pedidos do Edwin, fila da VPS, bots, usuários).
-- Execuções: criar e atualizar tarefa; anotar no CRM do cliente (nota, tarefa comercial, reunião); enfileirar pedido a um agente da VPS (Edwin, Distilla, Spider); pedir à frota (Task Giver, Vega Retro, Grok Machine); ler pedido e gravar blocos e etapas do Edwin.
+## O que o Atlas é e executa de verdade
+O Atlas é o agente do painel de sempre (o mesmo laço e as mesmas ferramentas do Vega da tela), rodando no Fly como agente interno, sempre Claude Haiku 5.5 em esforço alto. Tudo nativo do painel:
+- Repositório: MDs e arquivos do repositório, busca, e o Cursor (CLI na VPS) para leitura pesada.
+- Dados: tarefas, demandas, projetos, clientes, CRM, frota, fila da VPS, memória por projeto, coleções, custos.
+- Execuções: criar, atualizar e cancelar tarefa e demanda; gravar cliente, negócio e atividade do CRM; pedir à fila da VPS (Edwin, Distilla, Spider); falar com a frota (Task Giver, Vega Retro, Grok Machine, bots de tarefa); ler pedido e gravar blocos e etapas do Edwin; Drive; propostas.
+- Cada pedido abre uma conversa "Atlas: …" no painel (o id volta em `atlas.conversa`); mande `conversa_do_atlas` com esse id para continuar o mesmo assunto com o contexto.
 
 ## Exemplos
 Ler arquivo:

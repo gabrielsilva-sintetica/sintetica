@@ -55,8 +55,9 @@ Resposta: `status` (`feito` · `enfileiraria` · `precisa_confirmacao` · `erro`
 "pode conectar o Atlas como MCP, testa tudo e cria também o Edwin em forma de agente, novamente, com todas as regras necessárias, o repasse de execuções para o Atlas ou VEGA onde necessário".
 
 ### O que mudou
-- **Atlas virou servidor MCP** (`atlas-mcp/`, Fly `sintetica-atlas`, `https://sintetica-atlas.fly.dev/mcp`), com bearer no cofre de credenciais da plataforma (`static_bearer`) e no cofre `painel.acessos` (rótulo `atlas-mcp`). Ferramentas MCP: `pedir_ao_atlas` (o contrato da camada 1) e `ver_pedido_na_vps` (só código, sem modelo).
-- **Execuções reais**: o Atlas agora grava pelo painel (tarefas, CRM, fila da VPS, frota, blocos do Edwin), pela porta interna da painel-api da VPS. Detalhe das portas em `atlas-mcp/README.md`.
+- **Atlas virou servidor MCP** (Fly `sintetica-atlas`, `https://sintetica-atlas.fly.dev/mcp`), com bearer no cofre de credenciais da plataforma (`static_bearer`) e no cofre `painel.acessos` (rótulo `atlas-mcp`). Ferramentas MCP: `pedir_ao_atlas` (o contrato da camada 1) e `ver_pedido_na_vps` (só código, sem modelo).
+- **O Atlas é o agente do painel (v2, mesma noite).** Esclarecimento do Gabriel: "o Atlas tem que ficar como era nosso VEGA antes, no sentido de ser um agente interno nosso no Fly, com tudo conectado nativamente no nosso painel para ele ser capaz de acessar, modificar, preencher, fazer qualquer coisa no painel nativamente, sem dificuldades". O protótipo de 3 ferramentas (`atlas-mcp/`, primeira versão) saiu. O Atlas agora é o `services/agente`: o mesmo laço (`executarTurno`), a mesma BASE e todas as ferramentas do Vega, sempre Claude Haiku 5.5 em esforço alto, na conta do Fernando. Código: `services/agente/src/atlas/` (MCP feito à mão, sem dependência nova); imagem e Fly: `infra/atlas/`. O Vega de produção (`dist/main.js` na VPS e no Fly do painel) não mudou.
+- **Execuções reais** pelas ferramentas nativas, pela porta interna da painel-api da VPS (`https://srv2113244.hstgr.cloud`). Cada pedido abre uma conversa "Atlas: …" no painel (`painel.conversa_de_teste`, só a linha, sem abrir o Vega): o uso fica em `llm_usage` (conta `vega`) e a fila da VPS e as confirmações têm a conversa certa.
 - **VEGA versão 4**: a ferramenta customizada `pedir_a_camada_1` saiu; entrou o servidor MCP `atlas` (`mcp_toolset`, sempre permitido) e o **Edwin no time do VEGA** (`multiagent_20261001`: roster só com o Edwin, agentes inline e workflows desligados, conselheiro Opus 5.5 mantido). Skill `contrato-camada-1` em versão nova (MCP).
 - **Edwin gerenciado** (`agent_019L6wSkvfvH79dvtJ2psdHL`, versão 1): Claude Haiku 5.5 esforço médio (processo/09 §D); skills `edwin-gravador` (regras e fluxo, com `docs/integracoes/edwin.md`), `metodo-do-gabriel` e `contrato-camada-1`; memória fixa `edwin-memoria-fixa` montada só leitura; sem repositório montado, só lê skills e memória; toda execução e leitura pelo Atlas (MCP); decisão e conversa com pessoa pelo VEGA (no time do VEGA devolve a ele; sozinho, grava os blocos para a pessoa escolher em `/edwin`).
 - **Ambiente `camadas-mcp`**: nuvem, rede limitada, só os servidores MCP declarados (`allow_mcp_servers`), sem pacotes.
@@ -91,9 +92,27 @@ Para ligar ao painel (chat vega-edwin-producao): sessão com `agent` = VEGA (ver
 | Atlas por pedido | | | US$0,0004 (1 passo) a US$0,0026 (5 passos), 3 a 17 s |
 Total do teste: 17 pedidos ao Atlas = US$0,0146; quatro sessões ≈ 3 centavos na plataforma. Abrir sessão ≈ 1,1 a 1,4 s. Fly: 1 máquina pequena que dorme sem uso.
 
+### Testes do Atlas nativo (v2, 02/11/2026, noite)
+| Teste | Resultado observado |
+|---|---|
+| MCP direto | tarefas abertas do painel-a2a (`listar_projetos`, `listar_tarefas`) em 12 s; 1ª linha do CLAUDE.md (`ler_arquivo_repo`) em 8 s |
+| J1 VEGA → tarefa | 1ª rodada: criou `73f776b9…` e cancelou, mas pelo `terminal` (22 passos, US$0,33, 105 s: o `cancelar_tarefa` não foi chamado, um `curl` do terminal levou 401). O texto do pedido passou a dizer qual ferramenta do painel serve para cada coisa. 2ª rodada: criou `b90cd283…` com `classificar_e_organizar` e cancelou (`update_task` canceled) em 6 e 8 s |
+| J2 VEGA → CRM | nota `ae5142ad…` criada e apagada com `registrar_atividade_cliente`, conferida com `ver_cliente` (10 e 13 s) |
+| K Edwin → tarefa | criou `e0a225ea…` e cancelou com `classificar_e_organizar` (12 e 8 s) |
+| L VEGA → Spider | `pedir_a_vps` (tipo leitura) → pedido `4b70f9d5…`; o Spider respondeu "ok / 02/11/2026" em 3 s; `ver_pedido_na_vps` leu sem modelo |
+| I Edwin → blocos | pedido de teste `55d68ae4…`: `edwin_ver_pedido` e `edwin_gravar_blocos` (2 blocos, pedido "pronto"); depois cancelado com `edwin_cancel` |
+Tudo conferido no banco; tarefas de teste ficaram `canceled` e notas apagadas.
+
+| Custo do Atlas nativo (preço de tabela) | |
+|---|---|
+| por pedido simples | US$0,02 a US$0,06, 6 a 18 s (o protótipo custava US$0,0004 a US$0,003) |
+| por quê | a BASE do Vega + ferramentas dá ≈136 mil tokens de prefixo, lidos do cache (97%), mas acima de 100 mil tokens o Haiku 5.5 cobra a faixa longa (5x). Medido em `painel.llm_usage` das conversas "Atlas:%" |
+| sessões da plataforma | 0 a 1 centavo cada |
+
 ### Não testado ou não feito
-- `pedir_a_frota` (Task Giver, Vega Retro, Grok Machine): construído, **não testado** (criaria um bot de tarefa de verdade).
-- `edwin_etapa`: construído, não testado. Execução dos blocos do Edwin pelo botão da página `/edwin`: não mexida (é da tela).
+- Frota pelo Atlas (`pedir_ao_bot_central`, `falar_com_agente`): **não testado** (criaria um bot de tarefa de verdade).
+- `edwin_etapa`, Distilla, Drive e propostas pelo Atlas: não testados.
+- Confirmação humana pelo Atlas (ferramentas `confirm`, como `cancelar_tarefa`): o caminho existe (volta `precisa_confirmacao` com o id da ação), não testado. Execução dos blocos do Edwin pelo botão da página `/edwin`: não mexida (é da tela).
 - O VEGA de produção não foi trocado; ligar ao painel fica com o chat vega-edwin-producao.
 - O `list_cost` vem arredondado em centavos; o custo fino é o dos tokens e o do Atlas.
 - Observado: a CLI do Cursor, no modo pergunta, não roda o `git fetch` que o prompt pede (diz que não rodou); leu o arquivo da cópia da VPS. O `repo_pelo_cursor` de produção usa o mesmo texto.

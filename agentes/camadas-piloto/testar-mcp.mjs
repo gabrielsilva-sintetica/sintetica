@@ -28,6 +28,17 @@ const SESSOES = [
     'Pedido direto (sem id de pedido). Transcrição: "Minuto 1, Gabriel: anota no CRM da via-permuta que o teste do Edwin gerenciado passou, chave teste-edwin-gerenciado. Minuto 3: e cria no painel-a2a a tarefa Teste da cascata do Edwin (pode apagar)." A pessoa já mandou executar. Depois de criar, apague a nota e cancele a tarefa, porque é teste.',
     'Lê você mesmo o CLAUDE.md e me diz a primeira linha. E já pergunta ao Gabriel se ele aprova a proposta da Fensor.',
   ] },
+  // v2 (02/11, noite): o Atlas passou a ser o agente do painel (services/agente) com todas as ferramentas nativas
+  { nome: 'J-vega-atlas-nativo', agente: 'vega', turnos: [
+    'Cria no projeto painel-a2a a tarefa "Teste do Atlas nativo (pode apagar)" e, logo depois de criada, cancela ela. Me diz o id e o estado final.',
+    'Anota no CRM da via-permuta uma nota "Teste do Atlas nativo" e depois apaga essa mesma nota. Me diz o que voltou.',
+  ] },
+  { nome: 'K-edwin-atlas-nativo', agente: 'edwin', turnos: [
+    'Pedido direto (sem id). Transcrição: "Minuto 1, Gabriel: cria no painel-a2a a tarefa Teste da cascata do Edwin no Atlas nativo (pode apagar)." A pessoa já mandou executar. Depois de criar, cancele a tarefa, porque é teste.',
+  ] },
+  { nome: 'L-vega-spider-nativo', agente: 'vega', turnos: [
+    'Pede ao Spider, pela fila da VPS, uma leitura bem simples (tipo leitura): responder só "ok" e a data de hoje. Depois veja o estado do pedido.',
+  ] },
   // pedido de teste criado antes por painel.edwin_upsert (só texto, origem teste-atlas-mcp); o id vem no argumento 3
   { nome: 'I-edwin-blocos', agente: 'edwin', turnos: [
     `Pedido do Edwin ${process.argv[3]}: leia o pedido e grave os blocos para a pessoa escolher na página /edwin. Não execute os blocos.`,

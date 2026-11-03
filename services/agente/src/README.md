@@ -18,5 +18,6 @@
 | `log.ts` | log JSON com redação de segredos | todos |
 | `painel/` | cliente da porta `/v1/interno/*` | `loop`, `tools/` |
 | `tools/` | catálogo de ferramentas do contrato 07 | `loop` |
+| `atlas/` | o Atlas (camada 1): este mesmo laço com todas as ferramentas, em Haiku 5.5 alto na conta do Vega, servido por MCP no Fly `sintetica-atlas` aos agentes gerenciados (ver `atlas/README.md`) | `loop`, `painel/client` |
 | `gerenciado/` | agentes gerenciados da Claude Platform no chat (seletor "Quem responde"): VEGA gerenciado por sessão, Atlas na camada 1, uso em `llm_usage` (ver `gerenciado/README.md`) | `loop`, `painel/client` |
 | `distilla/` | o Distilla, subagente de front-end: BASE e índice próprios, laço com polimento 5x, evento `subagent` (D3) | `loop`, `tools/distilla` |
