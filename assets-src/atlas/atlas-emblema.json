@@ -1,0 +1,38 @@
+{
+  "nome": "atlas-emblema",
+  "frente": "atlas",
+  "descricao": "Emblema do Atlas, a camada 1 da Sintetica: as pernas do monograma do Vega abrem como braços e sustentam a esfera armilar do céu; anéis em ouro claro, halo cobalto e o corte lilás da máscara cruzando a esfera",
+  "marcas": [
+    "monograma",
+    "corte"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "rota": "Oficina GPT na VPS (fila painel.vps_pedidos, agente gpt, ref.tipo imagem), dois pedidos em paralelo (conceito A braços em V, conceito B barra como ombros), anexos: a máscara do Vega (docs/marca/vega-mascara.svg renderizada a 1024 px) e o emblema irmão do Distilla",
+    "data": "2026-11-02",
+    "metodo": "mini prompt-lens (8 blocos, bloco de marca fixo, negativo base + cauda do assunto)",
+    "variacao_escolhida": "conceito A (braços em V): o gesto de sustentar o céu com as pernas do monograma é mais forte e mais próprio que o B (barra curvada como ombros)",
+    "pedidos_na_fila": [
+      "4f6afaf6-dbf1-43d9-83c8-0f3c5d8de0f4 (A)",
+      "3d898153-597f-4b12-84b1-89c4e5fa0dd6 (B)"
+    ],
+    "assunto_A": "o titã que carrega o céu, sem corpo, só o gesto. Duas pernas grossas de pontas arredondadas que ABREM para cima em V (as mesmas pernas do monograma do Vega, como dois braços erguidos) sustentam nas pontas uma esfera armilar: um círculo de traço grosso, um anel de equador levemente inclinado e um meridiano, leves e firmes, como se o peso do céu estivesse equilibrado sem esforço.",
+    "original": "C:/dev/_painel_assets_originais/atlas/gpt-original/atlas-a-bracos.png (1254x1254)",
+    "alternativa": "C:/dev/_painel_assets_originais/atlas/gpt-original/atlas-b-ombros.png",
+    "upscale": {
+      "gerador": "Gemini 3.1 Pro no navegador do app (anexo pelo Drive: atlas-emblema-gpt-original.png)",
+      "saida": "C:/dev/_painel_assets_originais/atlas/gemini-upscale/atlas-a-gemini.jpg",
+      "resolucao": "1024x1024 (o Gemini devolveu 1024; o original do GPT tem 1254): remaster fiel, bordas e vidro mais limpos"
+    },
+    "tratamento": "python -I scripts/pecas/fonte_quadrada.py <upscale do Gemini> atlas-emblema --pasta atlas --lado-parada 512",
+    "derivados": [
+      "apps/painel/public/painel/atlas/atlas-emblema.webp (512 px, transparente)",
+      "apps/painel/public/painel/atlas/fontes/atlas-emblema.jpg (1080 px, fonte para loop do Grok)"
+    ]
+  },
+  "vetor": {
+    "autor": "Claude Code (formas tiradas da peça do GPT, pernas do monograma)",
+    "componente": "packages/vega/src/atlas/AtlasMarca.tsx (16 a 96 px, animado = meridiano girando e braços respirando)"
+  },
+  "prompt_base": "1) Peça: emblema da marca do Atlas, a camada 1 da Sintetica (o agente interno que executa tudo no painel e carrega o céu onde o Vega trabalha). Irmão direto da máscara do Vega e do emblema do Distilla das imagens anexadas: mesma família de traço, mesma espessura, mesmas pontas arredondadas, mesmo acabamento de tubo de luz. 2) Assunto: ${assunto} Um traço curto diagonal na cor do corte (#B1AAE4), o mesmo corte da máscara anexada, cruza a esfera de leve, como assinatura do Vega. 3) Composição: centralizado, simétrico, muito espaço negativo, o emblema ocupa cerca de 60% do quadro; a esfera no terço superior. 4) Cenário: vazio preto puro (#030305); dentro da esfera, um céu noturno tênue com poucas estrelas finas, como se ela guardasse a galáxia. Nenhum outro objeto. 5) Luz pelo comportamento: os traços emitem luz branca suave (#F4F3F0) com halo azul-cobalto; o anel do equador e o meridiano são a parte mais clara e brilham em ouro claro (#FDE68A); a luz desce da esfera para quem a sustenta. 6) Tratamento: 3D cinematográfico, traços como tubos de luz com núcleo neon e borda vítrea; paleta #F4F3F0 traços, #1D4ED8 brilho cobalto, #60A5FA halo celeste, #FDE68A anéis da esfera, #B1AAE4 corte. 7) Registro: emblema de marca de tecnologia premium, minimalista, icônico, legível a 32 px, da mesma família visual da máscara do Vega e do emblema do Distilla anexados. 8) Evitar: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, logo com letras, figura humana realista, músculos, estátua grega, globo terrestre com continentes, planeta com anéis de Saturno, relógio, rosto, traços extras, reflexos no chão. Quadrado 1:1, resolução máxima, fundo preto puro."
+}

@@ -1,0 +1,217 @@
+/* O Atlas dentro da resposta: o azul do céu que ele carrega (cobalto #1D4ED8, celeste #60A5FA), anéis em ouro claro
+   #FDE68A e o corte lilás #B1AAE4 do Vega. Só transform e opacity no movimento; movimento reduzido = sem céu correndo. */
+
+.atlas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(29, 78, 216, 0.2), transparent 55%),
+    linear-gradient(180deg, rgba(253, 230, 138, 0.025), rgba(3, 3, 5, 0.2));
+  overflow: hidden;
+  isolation: isolate;
+  min-width: 0;
+}
+.atlas[data-estado='failed'] {
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.emblema {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: #030305;
+  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25), 0 6px 22px -8px rgba(29, 78, 216, 0.8);
+}
+.vetor {
+  position: absolute;
+}
+.peca {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+/* Ao vivo, o vetor animado (o meridiano girando) fica por cima da peça parada. */
+.atlas[data-estado='running'] .peca {
+  opacity: 0;
+}
+
+.titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nome {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-primary, #fff);
+}
+
+.papel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #60a5fa;
+}
+
+.estado {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 165, 250, 0.38);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+.estado[data-estado='failed'] {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: var(--danger, #f87171);
+}
+.estado[data-estado='done'] {
+  background: rgba(29, 78, 216, 0.16);
+}
+
+.missao {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-soft, #c9c9d1);
+  overflow-wrap: anywhere;
+}
+
+/* o céu correndo enquanto ele carrega: um filete de estrelas que atravessa o cartão */
+.ceu {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(29, 78, 216, 0.14);
+  overflow: hidden;
+}
+.ceu::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  background:
+    radial-gradient(circle at 6% 50%, #fde68a 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 19% 40%, #f4f3f0 0 1px, transparent 1.4px),
+    radial-gradient(circle at 33% 60%, #60a5fa 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 47% 45%, #f4f3f0 0 1px, transparent 1.4px),
+    radial-gradient(circle at 61% 55%, #fde68a 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 78% 40%, #b1aae4 0 1px, transparent 1.4px),
+    radial-gradient(circle at 92% 60%, #60a5fa 0 1.2px, transparent 1.6px),
+    linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.35), transparent);
+  background-size: 50% 100%;
+  animation: atlasCeu 3.2s linear infinite;
+}
+
+.passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.passo {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.passoNumero {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: #fde68a;
+}
+.passo[data-ok='nao'] .passoNumero {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: var(--danger, #f87171);
+}
+
+.passoNome {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #60a5fa;
+  white-space: nowrap;
+}
+
+.passoResumo {
+  color: var(--text-soft, #c9c9d1);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.resultado {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(96, 165, 250, 0.16);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-primary, #fff);
+  overflow-wrap: anywhere;
+}
+
+@keyframes atlasCeu {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .passo {
+    grid-template-columns: auto 1fr;
+  }
+  .passoResumo {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ceu::after {
+    animation: none;
+  }
+}

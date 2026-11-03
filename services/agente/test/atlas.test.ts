@@ -7,6 +7,7 @@ import { atenderMcp } from "../src/atlas/mcp.ts";
 import { montarBaseDoAtlas, REFERENCIAS_DO_ATLAS } from "../src/atlas/base.ts";
 import { lerResposta, textoDoPedido } from "../src/atlas/pedido.ts";
 import { pedirAoAtlas } from "../src/atlas/rodar.ts";
+import { ehAtlas, eventosDoAtlas, missaoDoAtlas } from "../src/gerenciado/atlas-no-chat.ts";
 import { logSilencioso } from "../src/log.ts";
 import { texto, usarFerramenta } from "./support/claude-falso.ts";
 import { criarCenario, type Cenario } from "./support/cenario.ts";
@@ -46,6 +47,18 @@ describe("Atlas: pedido vira turno do laço", () => {
     const t = textoDoPedido({ intencao: "outro", pedido: "x", retorno_esperado: "y", conversa_do_atlas: CONVERSA });
     assert.ok(!t.includes(CONVERSA));
     assert.equal(t, textoDoPedido({ intencao: "outro", pedido: "x", retorno_esperado: "y" }));
+  });
+});
+
+describe("Atlas no chat do VEGA gerenciado", () => {
+  it("o resultado do pedir_ao_atlas vira passos e fim do cartão (evento subagent)", () => {
+    assert.ok(ehAtlas("pedir_ao_atlas") && ehAtlas("mcp__atlas__pedir_ao_atlas") && !ehAtlas("ver_pedido_na_vps"));
+    assert.equal(missaoDoAtlas({ intencao: "executar_no_painel", pedido: "Criar a tarefa X" }), "Criar a tarefa X");
+    const ev = eventosDoAtlas("tu_1", { status: "feito", resultado: "id b90", atlas: { segundos: 7, custo_usd: 0.0036, passos: [{ ferramenta: "classificar_e_organizar", ok: true, resumo: "1 operação" }] } }, false);
+    assert.deepEqual(ev.map((e) => [e.event, (e.data as { phase: string }).phase]), [["subagent", "round_start"], ["subagent", "round_done"], ["subagent", "done"]]);
+    assert.equal((ev[0]!.data as { summary: string }).summary, "tarefas e demandas");
+    assert.match((ev[2]!.data as { summary: string }).summary, /id b90 · 7 s · US\$ 0\.0036/);
+    assert.equal((eventosDoAtlas("tu_2", { status: "erro", resultado: "falhou" }, false).at(-1)!.data as { phase: string }).phase, "error");
   });
 });
 

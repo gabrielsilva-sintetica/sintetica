@@ -14,6 +14,7 @@ import { PainelApiError, type PainelApi } from "../painel/client.ts";
 import type { ItemDeHistorico } from "../threads.ts";
 import type { AgenteGerenciado } from "./agentes.ts";
 import { ArmazemDeSessoes, type SessaoDaConversa } from "./sessoes.ts";
+import { ehAtlas, eventosDoAtlas, missaoDoAtlas, NOME_DO_ATLAS, type SaidaDoAtlas } from "./atlas-no-chat.ts";
 
 /** Preço de tabela do tempo ativo de sessão (US$ 0,08 por hora de sessão). */
 const USD_POR_SEGUNDO_ATIVO = 0.08 / 3600;
@@ -287,6 +288,8 @@ export async function rodarTurnoGerenciado(
           const nome = String(ev["name"] ?? (ev.type === "agent.mcp_tool_use" ? "mcp" : "ferramenta"));
           abertas.set(id, nome);
           emit({ event: "tool_call", data: { tool_use_id: id, name: nome, class: "read", summary: resumoDaEntrada(ev["input"]) } });
+          // O Atlas trabalhando dentro da resposta, com a identidade dele (como o Distilla): o cartão abre na chamada
+          if (ehAtlas(nome)) emit({ event: "subagent", data: { tool_use_id: id, agent: "atlas", name: NOME_DO_ATLAS, phase: "start", summary: missaoDoAtlas(ev["input"]) } });
           break;
         }
         case "agent.tool_result":
@@ -299,7 +302,8 @@ export async function rodarTurnoGerenciado(
           // o resumo para a linha do tempo, com o custo que ele devolve (gravar de novo contaria duas vezes).
           if (ev.type === "agent.mcp_tool_result") {
             try {
-              const saida = JSON.parse(textoDoConteudo(ev["content"])) as { status?: string; atlas?: { conversa?: string; custo_usd?: number; segundos?: number; passos?: (string | { ferramenta?: string })[] } };
+              const saida = JSON.parse(textoDoConteudo(ev["content"])) as SaidaDoAtlas;
+              if (ehAtlas(nome)) for (const e of eventosDoAtlas(id, saida, ev["is_error"] === true)) emit(e);
               // a conversa "Atlas: …" ganha o dono desta conversa: o custo do Atlas entra no teto por usuário (painel-api)
               const conversa = saida.atlas?.conversa;
               if (typeof conversa === "string" && conversa) {
@@ -312,6 +316,7 @@ export async function rodarTurnoGerenciado(
               if (saida.status) resumo = `Atlas: ${saida.status} · ${passos.join(", ") || "sem ferramenta"}${saida.atlas?.segundos ? ` · ${Math.round(saida.atlas.segundos)}s` : ""}${typeof custo === "number" ? ` · US$ ${custo.toFixed(4)}` : ""}`;
             } catch {
               /* resultado que não é JSON do Atlas: fica só ok/erro */
+              if (ehAtlas(nome)) emit({ event: "subagent", data: { tool_use_id: id, agent: "atlas", name: NOME_DO_ATLAS, phase: "error", summary: "O Atlas não devolveu um resultado legível." } });
             }
           }
           emit({ event: "tool_result", data: { tool_use_id: id, name: nome, ok: ev["is_error"] !== true, summary: resumo } });

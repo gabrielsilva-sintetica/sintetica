@@ -15,10 +15,10 @@ export type SseEvent =
   | { event: "error"; data: { code: ErroCodigo; message: string } }
   | { event: "subagent"; data: SubagenteEvento };
 
-/** Um subagente (hoje, o Distilla) trabalhando dentro de uma ferramenta do Vega. `tool_use_id` liga ao tool_call que o chamou. */
+/** Um subagente (o Distilla, ou o Atlas atendendo o VEGA gerenciado) trabalhando dentro de uma ferramenta. `tool_use_id` liga ao tool_call que o chamou. */
 export interface SubagenteEvento {
   tool_use_id: string;
-  agent: "distilla";
+  agent: "distilla" | "atlas";
   name: string;
   phase: "start" | "round_start" | "tool" | "text" | "round_done" | "done" | "error";
   mode?: "plano" | "polimento" | "consulta";
