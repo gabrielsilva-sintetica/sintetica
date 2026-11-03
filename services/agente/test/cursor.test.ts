@@ -69,7 +69,7 @@ describe("repo pelo Cloud Cursor", () => {
   });
 
   it("as duas ferramentas existem, no núcleo, e o modo alterar não lê como somente leitura", () => {
-    for (const n of ["repo_pelo_cursor", "ver_agente_cursor", "achar_no_repo"]) {
+    for (const n of ["repo_pelo_cursor", "ver_agente_cursor", "achar_no_repo", "ver_pedido_na_vps"]) {
       assert.ok(obterFerramenta(n)?.executar, n);
       assert.ok(NUCLEO_DE_FERRAMENTAS.has(n), n);
     }
