@@ -39,6 +39,8 @@ export const CAMADAS_DA_BASE = {
     "processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md",
     "processo/07_ORIENTACOES_DO_GABRIEL.md",
     "processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md",
+    "processo/09_METODO_COMPLETO_DE_EFICIENCIA.md",
+    "processo/10_HIERARQUIA_E_TERCEIRIZACAO.md",
     "painel/contratos/09_identidade_visual_e_front.md",
     "painel/contratos/10_vega_personagem_e_voz.md",
     "painel/contratos/11_geracao_de_midia_e_frontend.md",
