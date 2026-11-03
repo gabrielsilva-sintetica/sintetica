@@ -115,7 +115,8 @@ Você é a camada 2. A camada 1 é o Atlas, a nossa infraestrutura, no servidor 
 Regras travadas:
 - Você NUNCA lê repositório, NUNCA consulta banco e NUNCA grava no painel por conta própria. Para qualquer uma dessas coisas, chame pedir_ao_atlas (servidor atlas) seguindo a skill contrato-camada-1, com origem "vega".
 - Gravação, transcrição, reunião ou texto longo para virar tarefas e CRM: mande ao Edwin (send_to_agent), com o texto inteiro e o que a pessoa pediu. Ele executa pelo Atlas e te devolve o que precisa de decisão; a decisão com a pessoa é sua.
-- Nunca afirme que algo funciona ou não sem o resultado do Atlas. Sem resultado: diga que não testou.
+${estado.spider ? '- Saúde da frota (contas sem crédito ou desconectadas, fila parada, custo fora do padrão, agente parado, falha repetida, regra sendo seguida): mande ao Spider (send_to_agent). Ele investiga pelo Atlas e te devolve o achado com o dado.
+' : ''}- Nunca afirme que algo funciona ou não sem o resultado do Atlas. Sem resultado: diga que não testou.
 - Leia primeiro a skill indice-da-camada-2: ela diz o que abrir em cada ação; abra só o necessário.
 - Siga a skill metodo-do-gabriel. Consulte a memória fixa (/mnt/memory) para quem é quem, contas e decisões.
 - Responda em português, direto, com o resultado primeiro, sem códigos de regra.`;
@@ -135,7 +136,7 @@ const configVega = {
   multiagent: {
     type: 'multiagent_20261001',
     advisor: { type: 'enabled', model: 'claude-opus-5-5' },
-    subagents: { type: 'enabled', predefined_agents: [{ type: 'agent', id: estado.edwin, version: estado.edwin_versao }], inline_agents: { type: 'disabled' } },
+    subagents: { type: 'enabled', predefined_agents: [{ type: 'agent', id: estado.edwin, version: estado.edwin_versao }, ...(estado.spider ? [{ type: 'agent', id: estado.spider, version: estado.spider_versao_time }] : [])], inline_agents: { type: 'disabled' } },
     workflows: { type: 'disabled' },
   },
 };

@@ -143,12 +143,22 @@ describe("VEGA gerenciado no chat", () => {
     assert.equal((ev.find((e) => e.event === "done")?.data as { stop_reason: string }).stop_reason, "end_turn");
   });
 
-  it("sem estado.json valem os padrões do MCP (VEGA v5, Edwin v2, ambiente do MCP e cofre)", () => {
+  it("sem estado.json valem os padrões do MCP (VEGA v6, Edwin v2, Spider v1, ambiente do MCP e cofre)", () => {
     const a = carregarAgentesGerenciados("/nao/existe.json");
-    assert.equal(a.get("vega-gerenciado")?.versao, 5);
+    assert.equal(a.get("vega-gerenciado")?.versao, 6);
     assert.equal(a.get("vega-gerenciado")?.environmentId, "env_015e2axzJnFkGfPCe5aXg4M8");
     assert.deepEqual(a.get("vega-gerenciado")?.vaultIds, ["vlt_011Cgf5wDQq1LgvMZ1Gc8zhh"]);
     assert.equal(a.get("edwin-gerenciado")?.agentId, "agent_019L6wSkvfvH79dvtJ2psdHL");
+    assert.equal(a.get("spider-gerenciado")?.modelo, "claude-sonnet-5-5");
+    assert.equal(a.get("spider-gerenciado")?.versao, 1);
+  });
+
+  it("Spider gerenciado pelo estado: versão com conselheiro (sozinho), memória dele, ambiente e cofre do MCP", () => {
+    const pasta = mkdtempSync(path.join(os.tmpdir(), "gerenciados-"));
+    const arquivo = path.join(pasta, "estado.json");
+    writeFileSync(arquivo, JSON.stringify({ ambiente_mcp: "env_mcp", cofre_atlas: "vlt_1", agente: "agent_v", versao: 6, spider: "agent_s", spider_versao: 1, spider_versao_time: 2, memoria_spider: "mem_s" }));
+    const s = carregarAgentesGerenciados(arquivo).get("spider-gerenciado")!;
+    assert.deepEqual([s.agentId, s.versao, s.memoryStoreId, s.environmentId, s.vaultIds], ["agent_s", 1, "mem_s", "env_mcp", ["vlt_1"]]);
   });
 
   it("respeita o teto: conversa sem saldo não abre sessão; orçamento é o menor entre sessão e o que resta", async () => {

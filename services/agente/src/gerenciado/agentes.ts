@@ -1,12 +1,12 @@
 // Agentes gerenciados da Claude Platform (conta do Fernando, `ANTHROPIC_API_KEY_VEGA`) que o chat do painel pode usar no
 // lugar do Vega de sempre (ordem do Gabriel, 02/11: "VEGA e Edwin como os agentes em produção no painel, para testar em
 // execuções MUITO simples e baratas, mas reais"). Os ids moram em `agentes/camadas-piloto/estado.json` (o chat do piloto
-// atualiza); sem o arquivo (Fly), valem os abaixo, de 02/11 (VEGA v5 e Edwin v2 com o Atlas por MCP e a skill de índice). Ids não são segredo.
+// atualiza); sem o arquivo (Fly), valem os abaixo, de 03/11 (VEGA v6 com Edwin e Spider no time, Edwin v2, Spider v1). Ids não são segredo.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-export type AgenteDoChat = "vega" | "vega-gerenciado" | "edwin-gerenciado";
-export const AGENTES_DO_CHAT = ["vega", "vega-gerenciado", "edwin-gerenciado"] as const;
+export type AgenteDoChat = "vega" | "vega-gerenciado" | "edwin-gerenciado" | "spider-gerenciado";
+export const AGENTES_DO_CHAT = ["vega", "vega-gerenciado", "edwin-gerenciado", "spider-gerenciado"] as const;
 
 export interface AgenteGerenciado {
   chave: Exclude<AgenteDoChat, "vega">;
@@ -28,10 +28,13 @@ const PADRAO: Estado = {
   cofre_atlas: "vlt_011Cgf5wDQq1LgvMZ1Gc8zhh",
   memoria: "memstore_01B6uAZzyGuYBQPvK3GFaVMG",
   agente: "agent_015AKJPaYcXSVeANUCPDFxoC",
-  versao: 5,
+  versao: 6,
   edwin: "agent_019L6wSkvfvH79dvtJ2psdHL",
   edwin_versao: 2,
   memoria_edwin: "memstore_01Nnv2miF3xGyPNfbxain9Sm",
+  spider: "agent_01LtDMmvSrJtzmg1h8JRvCmQ",
+  spider_versao: 1,
+  memoria_spider: "memstore_01HSB9zm8eLA12bbTzXZQZw7",
 };
 
 type Estado = Record<string, unknown>;
@@ -91,6 +94,21 @@ export function carregarAgentesGerenciados(arquivo = process.env["AGENTE_GERENCI
       vaultIds,
       memoryStoreId: texto(e, "edwin_memoria", "memoria_edwin"),
       modelo: "claude-haiku-5-5",
+    });
+  }
+  // Spider gerenciado (03/11): Sonnet 5.5 baixo, conselheiro Opus. Sozinho usa `spider_versao` (com conselheiro); a
+  // `spider_versao_time` é a do time do VEGA, sem conselheiro (a plataforma não aceita subagente com conselheiro).
+  const spider = texto(e, "spider");
+  if (spider) {
+    mapa.set("spider-gerenciado", {
+      chave: "spider-gerenciado",
+      nome: "Spider gerenciado",
+      agentId: spider,
+      versao: numero(e, "spider_versao"),
+      environmentId: ambiente,
+      vaultIds,
+      memoryStoreId: texto(e, "memoria_spider"),
+      modelo: "claude-sonnet-5-5",
     });
   }
   return mapa;

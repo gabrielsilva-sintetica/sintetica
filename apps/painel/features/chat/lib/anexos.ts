@@ -29,18 +29,20 @@ export interface OpcoesDoVega {
   agente: AgenteDoChat;
 }
 
-export type AgenteDoChat = 'vega' | 'vega-gerenciado' | 'edwin-gerenciado';
+export type AgenteDoChat = 'vega' | 'vega-gerenciado' | 'edwin-gerenciado' | 'spider-gerenciado';
 
 export const NOME_DO_AGENTE: Record<AgenteDoChat, string> = {
   vega: 'Vega',
   'vega-gerenciado': 'VEGA gerenciado',
   'edwin-gerenciado': 'Edwin gerenciado',
+  'spider-gerenciado': 'Spider gerenciado',
 };
 
 export const DETALHE_DO_AGENTE: Record<AgenteDoChat, string> = {
   vega: 'o de sempre, com todas as ferramentas',
   'vega-gerenciado': 'Claude Platform, teste barato; executa pelo Atlas',
   'edwin-gerenciado': 'Claude Platform: gravações, CRM e tarefas pelo Atlas',
+  'spider-gerenciado': 'Claude Platform: contas, fila, custo e falhas pelo Atlas',
 };
 
 export const OPCOES_PADRAO: OpcoesDoVega = { web: false, codigo: false, esforco: 'auto', agente: 'vega' };
