@@ -1,0 +1,53 @@
+{
+  "schema": "a2a.colab-job.v1",
+  "name": "vid-abertos",
+  "project": "painel-a2a",
+  "requested_by": "videos-abertos-colab",
+  "repo": {
+    "url": "https://github.com/gabrielsilva-sintetica/sintetica.git",
+    "ref": "claude/feat-videos-abertos-colab-20acaf"
+  },
+  "runtime": {
+    "gpu": "T4",
+    "high_mem": true
+  },
+  "setup": {
+    "pip": [
+      "ftfy==6.3.1",
+      "sentencepiece==0.2.1",
+      "imageio-ffmpeg==0.6.0"
+    ]
+  },
+  "inputs": [
+    {
+      "local": "C:/dev/Sintetica/.claude/worktrees/feat-videos-abertos-colab-20acaf/apps/painel/public/painel/galaxia/fontes/fundicao.jpg",
+      "dest": "/content/in/abertos/fundicao.jpg"
+    },
+    {
+      "local": "C:/dev/Sintetica/.claude/worktrees/feat-videos-abertos-colab-20acaf/assets-src/videos-teste/abertos/mochi.pecas.json",
+      "dest": "/content/in/abertos/mochi.pecas.json"
+    }
+  ],
+  "run": {
+    "script": "agentes/colab/receitas/video_aberto.py",
+    "args": [
+      "--pecas",
+      "/content/in/abertos/mochi.pecas.json",
+      "--modelo",
+      "mochi"
+    ],
+    "timeout_minutes": 240
+  },
+  "outputs": {
+    "paths": [
+      "*.mp4",
+      "resultado.json"
+    ]
+  },
+  "log": {
+    "path": "logs/colab/video-aberto-mochi"
+  },
+  "checkpoint": {
+    "every_minutes": 5
+  }
+}

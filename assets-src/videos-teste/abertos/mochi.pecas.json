@@ -1,0 +1,24 @@
+[
+ {
+  "nome": "mochi-t2v-1s",
+  "prompt": "Looping animated plate of a sci-fi orbital GPU foundry floating in deep space, a calm industrial heartbeat. SUBJECT: a dark metal foundry station with a central amber crucible of molten metal, three short chimney stacks and four violet-lit arms. COMPOSITION: station centered filling about 60% of the frame, fixed locked camera, pure black background #000000. SCENE: only the foundry, no planets, no other ships, no stars. LIGHT: the molten amber core glows and swirls slowly, faint orange heat shimmer above the stacks, violet panel lights on the arms pulse softly in sequence, a few tiny sparks. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #F59E0B. REGISTER: premium photoreal sci-fi space concept art, the structure stays still and only the light moves. AVOID: camera movement, zoom, rotation of the structure, morphing, new objects, colored noise in the black background, text, logo, watermark, cartoon look.",
+  "largura": 848,
+  "altura": 480,
+  "frames": 31,
+  "fps": 30,
+  "passos": 40,
+  "seed": 7,
+  "dtype": "fp16"
+ },
+ {
+  "nome": "mochi-t2v-2s",
+  "prompt": "Looping animated plate of a sci-fi orbital GPU foundry floating in deep space, a calm industrial heartbeat. SUBJECT: a dark metal foundry station with a central amber crucible of molten metal, three short chimney stacks and four violet-lit arms. COMPOSITION: station centered filling about 60% of the frame, fixed locked camera, pure black background #000000. SCENE: only the foundry, no planets, no other ships, no stars. LIGHT: the molten amber core glows and swirls slowly, faint orange heat shimmer above the stacks, violet panel lights on the arms pulse softly in sequence, a few tiny sparks. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #F59E0B. REGISTER: premium photoreal sci-fi space concept art, the structure stays still and only the light moves. AVOID: camera movement, zoom, rotation of the structure, morphing, new objects, colored noise in the black background, text, logo, watermark, cartoon look.",
+  "largura": 848,
+  "altura": 480,
+  "frames": 61,
+  "fps": 30,
+  "passos": 40,
+  "seed": 7,
+  "dtype": "fp16"
+ }
+]
