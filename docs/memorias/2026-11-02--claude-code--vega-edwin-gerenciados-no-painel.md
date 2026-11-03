@@ -20,6 +20,7 @@
 | Prova na VPS antes do deploy (mesmo código) | "primeira linha do CLAUDE.md" certa pelo Atlas, 15 s | US$ 0,0013 |
 | Prova na VPS com o estado novo: VEGA v4 + Atlas MCP | "3" (usuários), `pedir_ao_atlas` → consultar_painel, 18 s | US$ 0,0031 |
 | Prova na VPS: Edwin gerenciado v1 | "Sou o Edwin, o gravador de bordo…", 5 s | US$ 0,00095 |
+| Tela publicada, desktop: Edwin gerenciado "quantos pedidos de gravação abertos? peça ao Atlas" | "2 pedidos abertos" (ea61d063, d8b04fc2; conferido em `painel.edwin_requests`), 4 passos, 39 s | US$ 0,082 (Atlas MCP sozinho US$ 0,079; Edwin ~US$ 0,003) |
 Seletor conferido em 375, 768 e desktop. Suítes: agente 197/197, painel 775/775, `next build` verde, Vercel READY.
 
 ## Achados e consertos
@@ -27,6 +28,8 @@ Seletor conferido em 375, 768 e desktop. Suítes: agente 197/197, painel 775/775
 - `infra/deploy.sh` não roda na VPS: sem o env, o flyctl usa o login da IOCUS; com o env, o token do app não lista apps. O deploy do Fly foi feito com `flyctl deploy` direto, com o env carregado (sem `apps list`).
 - O `budget` da sessão é em **centavos** (`"100"` = US$ 1); decimal dá 400.
 - O chat do Atlas criou uma versão nova do VEGA com o MCP do Atlas (`sintetica-atlas.fly.dev`): sessão sem versão fixa dá 400 (host bloqueado pelo ambiente). A produção fixa a `versao` do `estado.json` (3), então segue; avisado ao chat atlas-mcp-edwin para liberar o host antes de subir a versão.
+
+- Um pedido de consulta ao Atlas MCP custou US$ 0,079 (o laço dele no Fly), avisado ao chat atlas-mcp-edwin.
 
 ## O que falta (não testado)
 - **Caminho automático do Edwin** (planejamento e blocos aprovados em `/edwin`) continua na fila da VPS, como manda "nenhum agente abre o Vega" (só pessoa na tela abre agente pago). O Edwin gerenciado está no painel pela escolha da pessoa no seletor; levar o automático a ele é decisão do Gabriel.
