@@ -131,6 +131,24 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Quem usa:** agente (`delegar_cursor`, `repo_pelo_cursor`), Grok Bots, Spider.
 - **Se cair:** Cloud Agent exige Privacy Mode (trocado em 30/10); chave nova pelo navegador em grok.com/dashboard; uso: Overview da conta.
 
+### cursor-sintetica
+- **O que é:** conexão `api` da tela Conexões para a conta Cursor da Sintetica (`cursor-2`, a prioritária): confere que a chave da API do Cursor responde. **Regra do Gabriel (01/11): o Cloud Agent do Cursor não se cria nem se testa pela API; o uso é pela CLI.** Esta linha só diz se a chave vale.
+- **Falar:** `https://api.cursor.com` (`/v1/me`), só para checar a chave; para trabalhar, use a CLI (conexão `cursor-cli`). `docs/integracoes/cursor.md`.
+- **Env:** `CURSOR_API_KEY_SINTETICA` (nomes; valores no cofre e nos `.env`).
+- **Cofre:** `cursor-2` (`a2a acesso ler --rotulo cursor-2`).
+- **Checar:** botão da conexão na tela Conexões (`POST /v1/painel/connections/cursor-sintetica/check`).
+- **Quem usa:** painel-api (checagem), `a2a`.
+- **Se cair:** chave nova pelo navegador na conta cursor-2 e gravar no cofre e no `.env`; o uso da conta aparece no Overview do Cursor.
+
+### cursor-cli
+- **O que é:** a CLI `agent` do Cursor na VPS (conta `cursor-2`; reserva `cursor-1`, que tem limite semanal). É o caminho de leitura e plano de repositório do método do Gabriel (`processo/08`, `09` e `10`): leitura e plano em `--mode ask`, código com `--force`.
+- **Falar:** pela fila da VPS: pedido em `painel.vps_pedidos` com `ref.tipo` = `cursor-leitura`, `cursor-plano` ou `cursor-codigo` (motor `cursor` do `executor-vps`, com queda para Claude Code se a CLI falhar); ferramenta `repo_pelo_cursor` do Vega. Na máquina: `agent -p --mode ask "<pedido>"`.
+- **Env:** `CURSOR_API_KEY_SINTETICA` e `CURSOR_API_KEY` no `~/.sintetica/executor-vps.env` da VPS (nomes; valores nos arquivos e no cofre).
+- **Cofre:** `cursor-2` e `cursor-1`.
+- **Checar:** conexão `cursor-cli` na tela Conexões (lê o resultado do último pedido `cursor-*` da fila); ou um pedido `cursor-leitura` de teste.
+- **Quem usa:** Vega (`repo_pelo_cursor`), Edwin, Distilla, Grok Bots, executor-vps.
+- **Se cair:** conferir login da CLI na VPS (conta cursor-2); com limite na cursor-1, usar a cursor-2; a fila cai para Claude Code sozinha. Detalhe: `docs/memorias/2026-11-01--claude-code--cursor-cli-garantia.md`.
+
 ### colab
 - **O que é:** VM do Colab (WSL do Gabriel + CLI `colab`) para trabalho pesado (Wan 2.2 na T4, jobs de GPU). Log no ramo `logs/colab`.
 - **Falar:** `agentes/colab/a2a-colab.sh`, segredos do runner em `~/.config/a2a/colab.env` (WSL); `a2a colab job upsert|listar`; `colab sessions`. `docs/integracoes/colab.md`.
