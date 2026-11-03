@@ -114,7 +114,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/comercial/` | 12 | docs/comercial/ |
 | `docs/diario/` | 327 | docs/diario/ |
-| `docs/integracoes/` | 45 | docs/integracoes/ |
+| `docs/integracoes/` | 46 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
 | `docs/memorias/` | 94 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
@@ -142,7 +142,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/agente/instrucoes/` | 7 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/propostas/` | 22 | services/agente/propostas/ — gerador dos documentos comerciais |
 | `services/agente/scripts/` | 6 | scripts — build e medição |
-| `services/agente/src/` | 45 | src — código do serviço do agente |
+| `services/agente/src/` | 46 | src — código do serviço do agente |
 | `services/agente/test/` | 29 | test — testes do serviço do agente |
 | `services/executor-vps/` | 19 |  |
 | `services/maquina-viva/` | 20 | `services/maquina-viva/` — a máquina viva da galáxia (VPS) |
