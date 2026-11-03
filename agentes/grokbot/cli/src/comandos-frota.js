@@ -19,7 +19,7 @@
 //   a2a radio pendentes [--minutos 5]            (corpos e rotas com tráfego novo, com os dados, para escrever o rádio)
 //   a2a radio gravar --json '{"de":"<slug>","para":"<slug|vazio>","projeto":"<slug>","falas":[{"quem","texto","texto_en"}]}'
 //   a2a acesso gravar --rotulo <x> --servico <S> [--conta] [--login] [--senha] [--dois-fatores] [--vault-grok] [--perfil-chrome] [--url] [--usado-para a,b] [--tutorial "..."]
-//   a2a acesso ler --rotulo <x> | --servico <S> | --busca <texto>      a2a acesso listar      (cofre do painel: logins e senhas)
+//   a2a acesso ler --rotulo <x> | --servico <S> | --busca <texto> [--revelar: mostra a senha; sem ele vem mascarada]      a2a acesso listar (sem senha)      (cofre do painel: logins e senhas)
 //   a2a manual gravar --slug <x> [--status homologado] [--conta ...] [--limites ...]   (homologa ou completa uma ficha)
 //   a2a manual [--camada diretor|gerente|agente|fabrica|worker] [--status homologado|candidato]   (Manual de Bordo: quem faz o quê)
 //   a2a despachar [--tipo texto|pesquisa|codigo_simples|imagem_alto_nivel|imagem_volume|video_animacao|upscaling|transformar_arquivo|repo_pontual|codigo_branch|arquitetura_banco_api|front_end|gpu|mudar_painel|maquina_e_logins|criar_bot] [--tarefa "texto"] [--tamanho pequeno|medio|grande]   (quem usar, por quê e como multiplicar)
@@ -207,7 +207,14 @@ async function radio(ctx, positional, flags) {
   throw new ErroDeUso(`Uso: a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{"de":"<slug>","falas":[{"quem":"<slug>","texto":"...","texto_en":"..."}]}'`);
 }
 
-/** Cofre de acessos: gravar (só completa, nunca apaga), ler e listar, com a senha. */
+/** Percorre a resposta do cofre ({itens:[...]}, uma lista ou um item) e aplica `f` a cada acesso. */
+const porAcesso = (r, f) => (Array.isArray(r?.itens) ? { ...r, itens: r.itens.map(f) } : Array.isArray(r) ? r.map(f) : r && typeof r === 'object' ? f(r) : r);
+/** listar nunca mostra a senha: só avisa se existe (03/11/2026, pedido do Gabriel: a senha não pode sair em texto puro numa listagem). */
+const semSenha = (a) => { if (!a || typeof a !== 'object' || !('senha' in a)) return a; const { senha, ...resto } = a; return { ...resto, tem_senha: !!senha }; };
+/** ler mascara a senha por padrão; `--revelar` mostra. */
+const mascarada = (a) => (a && typeof a === 'object' && a.senha ? { ...a, senha: '***  (use --revelar para ver)' } : a);
+
+/** Cofre de acessos: gravar (só completa, nunca apaga), ler (senha mascarada; --revelar mostra) e listar (sem senha). */
 async function acesso(ctx, positional, flags) {
   const [, acao] = positional;
   if (acao === 'gravar') {
@@ -222,10 +229,11 @@ async function acesso(ctx, positional, flags) {
   if (acao === 'ler') {
     const p = mapear({}, flags, { rotulo: 'rotulo', servico: 'servico', busca: 'busca' });
     if (!p.rotulo && !p.servico && !p.busca) throw new ErroDeUso('Informe --rotulo, --servico ou --busca.');
-    return { saida: await ctx.client.acessoLer(p) };
+    const r = await ctx.client.acessoLer(p);
+    return { saida: flags.revelar ? r : porAcesso(r, mascarada) };
   }
-  if (acao === 'listar') return { saida: await ctx.client.acessoListar({}) };
-  throw new ErroDeUso('Uso: a2a acesso gravar --rotulo <x> --servico <S> [--senha ...] [--tutorial "..."] | a2a acesso ler --rotulo <x> | a2a acesso listar');
+  if (acao === 'listar') return { saida: porAcesso(await ctx.client.acessoListar({}), semSenha) };
+  throw new ErroDeUso('Uso: a2a acesso gravar --rotulo <x> --servico <S> [--senha ...] [--tutorial "..."] | a2a acesso ler --rotulo <x> [--revelar] | a2a acesso listar');
 }
 
 async function metricas(ctx, flags) {

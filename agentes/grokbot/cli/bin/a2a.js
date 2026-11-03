@@ -24,7 +24,7 @@ import { caminhos, gravarConfig, lerConfig, lerPid, pidVivo, rodarDespertar, rod
 const carregarValidador = () => import('../src/validator.js');
 
 const config = getConfig();
-// --so-local (1.17.0): o bot só solta o dado na pasta de saída e segue; o ouvinte entrega ao Supabase. Sem rede e sem espera:
+// --so-local (1.17.1): o bot só solta o dado na pasta de saída e segue; o ouvinte entrega ao Supabase. Sem rede e sem espera:
 // toda chamada ao banco vira "fora do ar", então os caminhos de fila local que já existem guardam o envelope.
 const SO_LOCAL = process.argv.includes('--so-local');
 class ClienteSoLocal extends A2AClient {
@@ -47,7 +47,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.17.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.17.1)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -629,13 +629,13 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.17.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.17.1 (Sintetica A2A)');
     process.exit(0);
   }
 
   const { flags, positional } = parseArgs(args);
   const command = positional[0];
-  if (command !== 'ouvinte') registrarAtividade(config.configDir, config.agentSlug, command, '1.17.0');
+  if (command !== 'ouvinte') registrarAtividade(config.configDir, config.agentSlug, command, '1.17.1');
   acordarAtlas(); // toda execução acorda o Atlas (Fly dorme sem uso); sem esperar
 
   try {

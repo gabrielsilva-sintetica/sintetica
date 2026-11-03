@@ -64,7 +64,7 @@ Serviço novo: quem pede (o Vega ou o Gabriel) manda ao Grok Machine com `machin
 > A partir de 30/10/2026 a **fonte única de logins** da frota é o **cofre do painel A2A**. As tabelas acima continuam como histórico e referência (nada foi apagado), mas antes de pedir login, senha ou 2FA ao Gabriel, todo bot lê o cofre primeiro.
 
 - Listar: `a2a acesso listar`
-- Ler: `a2a acesso ler --rotulo <rótulo>` ou `a2a acesso ler --servico <serviço>`
+- Ler: `a2a acesso ler --rotulo <rótulo>` ou `a2a acesso ler --servico <serviço>` (a senha vem mascarada; `--revelar` só no momento de usar). `a2a acesso listar` nunca mostra senha: só rótulo, serviço, conta, url e datas
 - Gravar acesso novo (na hora em que receber, com o tutorial de uso): `a2a acesso gravar`
 
 Rótulos já gravados no cofre: `google-pessoal`, `google-sintetica`, `google-aurea`, `github-sintetica`, `github-aurea`, `deepseek-1`, `deepseek-sintetica-reserva`, `gpt-pessoal`, `claude-max-1`, `claude-max-2`, `claude-max-4`, `grok-2`, `cursor-2`, `supabase`, `vercel`, `vercel-aurea`, `fly`, `cursor-1`, `gcloud`, `painel-a2a`.

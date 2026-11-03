@@ -116,7 +116,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 ## 5. Acessos: o cofre do painel
 Todo login, senha, 2FA, perfil do Chrome e o tutorial de uso de cada serviço ficam no cofre do painel:
 - a tabela é `painel.acessos`, e a senha fica no Vault do Supabase;
-- `a2a acesso gravar` grava, `a2a acesso ler --rotulo <x>` lê, e `a2a acesso listar` traz o cofre inteiro;
+- `a2a acesso gravar` grava, `a2a acesso ler --rotulo <x>` lê (senha mascarada; `--revelar` mostra), e `a2a acesso listar` traz o cofre inteiro sem as senhas;
 - nada se apaga: gravar de novo só completa o que veio, e cada mudança guarda o estado anterior em `painel.acessos_historico`.
 
 Antes de pedir um login ao Gabriel, todo bot lê o cofre; acesso novo vai para o cofre na hora, com o tutorial de uso. O comando que chega a cada bot já traz esse lembrete.
