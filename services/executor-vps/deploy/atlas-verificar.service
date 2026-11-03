@@ -1,0 +1,9 @@
+[Unit]
+Description=Aciona a verificacao de contas do Atlas (acorda o Atlas no Fly)
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/sintetica/sintetica
+EnvironmentFile=%h/.sintetica/painel-prod.env
+ExecStart=/srv/sintetica/sintetica/scripts/atlas/verificar.sh
+StandardOutput=append:%h/.a2a/atlas-verificar.log
+StandardError=append:%h/.a2a/atlas-verificar.log
