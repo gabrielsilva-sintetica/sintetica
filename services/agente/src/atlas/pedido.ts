@@ -5,10 +5,10 @@ import { z } from "zod";
 
 export const INTENCOES = ["ler_repositorio", "consultar_dados", "executar_no_painel", "delegar_a_agente", "outro"] as const;
 export const AGENTES_SUGERIDOS = ["nenhum", "edwin", "spider", "distilla", "vega-retro", "frota"] as const;
-/** Quem pede ao Atlas: os agentes gerenciados da camada 2 (a Distilla e o Spider gerenciados entraram em 03/11). */
-export const ORIGENS = ["vega", "edwin", "distilla", "spider"] as const;
-const NOME_DA_ORIGEM: Record<(typeof ORIGENS)[number], string> = { vega: "o VEGA", edwin: "o Edwin", distilla: "a Distilla", spider: "o Spider" };
 export const STATUS = ["feito", "enfileirado", "precisa_confirmacao", "erro"] as const;
+/** Quem pede: os agentes gerenciados da camada 2 (o Spider e a Distilla gerenciados entraram em 03/11). */
+export const ORIGENS = ["vega", "edwin", "spider", "distilla"] as const;
+export const NOME_DA_ORIGEM: Record<(typeof ORIGENS)[number], string> = { vega: "VEGA", edwin: "Edwin", spider: "Spider", distilla: "Distilla" };
 
 export const esquemaPedido = z.object({
   intencao: z.enum(INTENCOES),
@@ -70,7 +70,7 @@ export function textoDoPedido(p: PedidoAoAtlas): string {
 ${JSON.stringify(corpo, null, 2)}
 </pedido_da_camada_2>
 
-Você está atuando como o Atlas, a camada 1 da Sintetica: este pedido vem de um agente gerenciado da Claude Platform (${NOME_DA_ORIGEM[p.origem ?? "vega"]}), não de uma pessoa na tela. Resolva com as suas ferramentas do painel, do jeito de sempre (repositório pelo Cursor e pelos MDs, banco, tarefas, CRM, clientes, frota, fila da VPS, Edwin, Drive), e faça só o que o pedido pede.
+Você está atuando como o Atlas, a camada 1 da Sintetica: este pedido vem de um agente gerenciado da Claude Platform (o ${NOME_DA_ORIGEM[p.origem ?? "vega"]}), não de uma pessoa na tela. Resolva com as suas ferramentas do painel, do jeito de sempre (repositório pelo Cursor e pelos MDs, banco, tarefas, CRM, clientes, frota, fila da VPS, Edwin, Drive), e faça só o que o pedido pede.
 - Ferramenta do painel para cada coisa (as que não estão carregadas, ache pelo nome na busca de ferramentas): tarefas e demandas = classificar_e_organizar (create_task; update_task, inclusive status canceled para cancelar); CRM = registrar_atividade_cliente (nota, com deleted para apagar), gravar_negocio_crm, ver_cliente, ver_crm; fila da VPS = pedir_a_vps (programa da VPS, como ffmpeg, rclone, docker, psql ou um script do repositório: agente atlas, tipo comando, o prompt é o comando bash; Claude Code ou CLI do Cursor da VPS: agente atlas com o tipo de leitura, plano ou código; se precisar da saída para responder, ver_pedido_na_vps com o id e esperar_s; se não, devolva enfileirado com o id, que a camada 2 acompanha); frota = pedir_ao_bot_central, falar_com_agente; Edwin = edwin_ver_pedido, edwin_gravar_blocos, edwin_etapa; repositório = ler_md_repositorio, ler_arquivo_repo, repo_pelo_cursor. O terminal fica para o que nenhuma ferramenta do painel faz.
 - Se precisa_confirmacao_humana for true e o pedido gravar, enviar ou apagar algo, não execute: diga exatamente o que faria (ferramenta e dados).
 - Nunca afirme o que não viu numa ferramenta; se uma ferramenta falhar, diga que falhou e o erro.

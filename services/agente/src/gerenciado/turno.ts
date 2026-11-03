@@ -73,6 +73,19 @@ export function recursosDaSessao(agente: AgenteGerenciado, githubToken: string |
   ];
 }
 
+/** Agentes do time dentro da sessão do VEGA: o modelo (para o preço de tabela) e o purpose da linha em llm_usage. */
+const DO_TIME: { nome: RegExp; modelo: string; purpose: string }[] = [
+  { nome: /distilla/i, modelo: "claude-sonnet-5-5", purpose: "distilla-gerenciada" },
+  { nome: /spider/i, modelo: "claude-sonnet-5-5", purpose: "spider-gerenciado" },
+  { nome: /edwin/i, modelo: "claude-haiku-5-5", purpose: "edwin-gerenciado" },
+];
+export function quemDoTime(quem: string | undefined, agente: AgenteGerenciado): { modelo: string; purpose: string } {
+  if (!quem) return { modelo: agente.modelo, purpose: agente.chave };
+  if (quem === "advisor") return { modelo: "claude-opus-5-5", purpose: `${agente.chave}:conselheiro` };
+  const t = DO_TIME.find((d) => d.nome.test(quem));
+  return t ? { modelo: t.modelo, purpose: t.purpose } : { modelo: agente.modelo, purpose: agente.chave };
+}
+
 function primeiraMensagem(p: PedidoGerenciado): string {
   const partes: string[] = [];
   const hist = (p.history ?? []).filter((h) => h.text.trim());
@@ -230,6 +243,7 @@ export async function rodarTurnoGerenciado(
   const abertas = new Map<string, string>(); // tool_use_id -> nome
   const fios = new Map<string, string>(); // session_thread_id de outro agente (time, conselheiro) -> tool_use_id
   const fiosAtivos = new Set<string>();
+  const quemDoFio = new Map<string, string>(); // session_thread_id -> nome do agente do time
   let fioPrincipal: string | undefined;
   try {
     const stream = await g.cliente.beta.sessions.events.stream(sessionId, { event_deltas: ["agent.message"] }, { signal: ac.signal });
@@ -336,7 +350,10 @@ export async function rodarTurnoGerenciado(
           const id = ev.id ?? `fio-${fios.size}`;
           const nome = conselheiro ? "conselheiro_opus" : `agente_${quem.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "do_time"}`;
           abertas.set(id, nome);
-          if (typeof ev["session_thread_id"] === "string") fios.set(ev["session_thread_id"], id);
+          if (typeof ev["session_thread_id"] === "string") {
+            fios.set(ev["session_thread_id"], id);
+            quemDoFio.set(ev["session_thread_id"], conselheiro ? "advisor" : quem);
+          }
           voltas++;
           emit({ event: "tool_call", data: { tool_use_id: id, name: nome, class: "read", summary: conselheiro ? `${agente.nome} consultou o conselheiro (Opus 5.5)` : `${agente.nome} chamou ${quem || "um agente do time"}` } });
           break;
@@ -370,15 +387,17 @@ export async function rodarTurnoGerenciado(
         case "span.model_request_end": {
           const u = (ev["model_usage"] ?? {}) as Anthropic.Usage;
           const uso = normalizarUso(u);
+          // chamada de um agente do time (Distilla, Spider, Edwin, conselheiro) sai com o modelo e o nome dele
+          const doTime = quemDoTime(quemDoFio.get(String(ev["session_thread_id"] ?? "")), agente);
           await registrar({
-            model: agente.modelo,
+            model: doTime.modelo,
             uso,
-            custo: custoUsd(agente.modelo, u, "5m"),
+            custo: custoUsd(doTime.modelo, u, "5m"),
             requestId: ev.id ?? `${sessionId}:${Date.now()}`,
-            purpose: agente.chave,
+            purpose: doTime.purpose,
             layer: "manager",
           });
-          sessao.registradoUsd += custoUsd(agente.modelo, u, "5m");
+          sessao.registradoUsd += custoUsd(doTime.modelo, u, "5m");
           break;
         }
         case "session.usage": {

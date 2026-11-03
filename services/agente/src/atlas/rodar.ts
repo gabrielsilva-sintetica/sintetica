@@ -3,7 +3,7 @@
 // liga o uso (`llm_usage`), a fila da VPS e as confirmações a uma conversa, como em qualquer conversa do Vega.
 import { executarTurno, type Dependencias } from "../loop.ts";
 import type { SseEvent } from "../events.ts";
-import { lerResposta, textoDoPedido, type PedidoAoAtlas, type RespostaDoAtlas } from "./pedido.ts";
+import { lerResposta, NOME_DA_ORIGEM, textoDoPedido, type PedidoAoAtlas, type RespostaDoAtlas } from "./pedido.ts";
 
 export interface PassoDoAtlas {
   ferramenta: string;
@@ -52,7 +52,7 @@ export async function pedirAoAtlas(dep: Dependencias, abrir: AbrirConversa, pedi
   const conversa =
     pedido.conversa_do_atlas && dep.threads.obter(pedido.conversa_do_atlas)
       ? pedido.conversa_do_atlas
-      : await abrir(`Atlas: ${umaLinha(pedido.pedido, 90)}`, `Pedido da camada 2 (${origem === "edwin" ? "Edwin" : "VEGA"} gerenciado) pelo MCP do Atlas: ${pedido.intencao}.`);
+      : await abrir(`Atlas: ${umaLinha(pedido.pedido, 90)}`, `Pedido da camada 2 (${NOME_DA_ORIGEM[origem]} gerenciado) pelo MCP do Atlas: ${pedido.intencao}.`);
   let texto = "";
   let custo = 0;
   let voltas = 0;

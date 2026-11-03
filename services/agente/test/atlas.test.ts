@@ -41,7 +41,7 @@ describe("Atlas: pedido vira turno do laço", () => {
   it("a Distilla gerenciada pede com a própria origem", () => {
     const t = textoDoPedido({ intencao: "executar_no_painel", pedido: "conferir o ramo", retorno_esperado: "id do pedido", origem: "distilla" });
     assert.match(t, /origem="distilla"/);
-    assert.match(t, /\(a Distilla\)/);
+    assert.match(t, /\(o Distilla\)/);
   });
 
   it("sem bloco json, o texto inteiro vira o resultado", () => {
