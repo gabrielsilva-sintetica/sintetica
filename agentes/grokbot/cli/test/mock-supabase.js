@@ -9,7 +9,7 @@ export const P_JSONB = new Set([
   'register_agent', 'ingest_event', 'ingest_events', 'ingest_continuity',
   'upsert_project', 'upsert_demand', 'upsert_task', 'list_projects', 'list_demands', 'list_tasks',
   'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
-  'upsert_colab_job', 'list_colab_jobs', 'registro_tarefa_gravar', 'registro_tarefa_worker_link', 'registro_tarefas_listar', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar',
+  'upsert_colab_job', 'list_colab_jobs', 'registro_tarefa_gravar', 'registro_tarefa_worker_link', 'registro_tarefa_estado', 'registro_tarefas_listar', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar',
   'edwin_get', 'edwin_list', 'edwin_step', 'edwin_deliver',
   'despachar_sugestao', 'lotacao', 'spider_casos', 'spider_ciclo', 'ritual_lista', 'orientacao_gravar', 'orientacao_listar', 'orientacoes_md', 'orientacao_candidatas',
   'central_amostrar', 'central_resumo', 'central_pulso',
@@ -296,6 +296,12 @@ export class MockSupabaseServer {
         const item = { worker: body.worker, url: body.url, titulo: body.titulo, conta_label: body.conta_label, maquina: body.maquina };
         Object.keys(item).forEach(k => item[k] === undefined && delete item[k]);
         r.worker_links = [...r.worker_links.filter(x => x.url !== body.url), item];
+        return r;
+      }
+      case 'registro_tarefa_estado': {
+        const r = this.registros.find(x => x.id === body.id);
+        if (!r) throw this._erro('registro_nao_encontrado: ' + body.id, 404);
+        r.estado = body.estado; if (body.ultimo_ponto) r.ultimo_ponto = body.ultimo_ponto;
         return r;
       }
       case 'registro_tarefas_listar':

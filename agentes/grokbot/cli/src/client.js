@@ -308,6 +308,7 @@ export class A2AClient {
   listColabJobs(p = {}) { return this._dados('list_colab_jobs', p); }
   // Registro permanente de tarefas (troca de contas): worker_links e a VM do Colab ligada (painel.registro_tarefas)
   registroTarefaGravar(p) { return this._dados('registro_tarefa_gravar', p); }
+  registroTarefaEstado(p) { return this._dados('registro_tarefa_estado', p); }
   registroTarefaWorkerLink(p) { return this._dados('registro_tarefa_worker_link', p); }
   registroTarefasListar(p = {}) { return this._dados('registro_tarefas_listar', p); }
   // Clientes e CRM (seção Clientes do painel): as mesmas funções que a tela e o Vega usam

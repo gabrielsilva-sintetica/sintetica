@@ -111,3 +111,20 @@ export async function workerListar(ctx, flags) {
   }));
   return { saida: { items, vms_vivas: items.filter(r => r.colab && ['queued', 'running'].includes(r.colab.state)).length } };
 }
+
+/** a2a andamento gravar <registro_id> --titulo ... [--projeto --camada --maquina --conta --grupo --repo --branch --md --ultimo-ponto --estado]  |  a2a andamento estado <registro_id> --estado em_andamento|parada|finalizada [--ultimo-ponto "..."] */
+export async function andamento(ctx, positional, flags, escrever) {
+  const [, acao, id] = positional;
+  const usoErro = new ErroDeUso('Uso: a2a andamento gravar <registro_id> --titulo "..." [--projeto <slug>] [--camada worker|gerente|diretor|industria] [--maquina <host>] [--conta <rótulo>] [--grupo principal|secundaria] [--repo r] [--branch b] [--md <caminho>] [--ultimo-ponto "..."] [--estado em_andamento|parada|finalizada] | a2a andamento estado <registro_id> --estado parada [--ultimo-ponto "..."] | a2a andamento listar [--projeto <slug>] [--estado ...]');
+  if (acao === 'listar') return await workerListar(ctx, flags);
+  if (!id || (acao !== 'gravar' && acao !== 'estado')) throw usoErro;
+  const mapa = { titulo: 'titulo', projeto: 'projeto', camada: 'camada', maquina: 'maquina', conta: 'conta_label', grupo: 'grupo', repo: 'repo', branch: 'branch', md: 'md_continuidade', 'ultimo-ponto': 'ultimo_ponto', estado: 'estado', agente: 'agente_slug' };
+  const p = { id };
+  for (const [flag, campo] of Object.entries(mapa)) { const v = texto(flags, flag); if (v !== undefined) p[campo] = v; }
+  if (acao === 'estado') {
+    if (!p.estado) throw usoErro;
+    return await escrever(ctx, 'registro_tarefa_estado', { id, estado: p.estado, ...(p.ultimo_ponto ? { ultimo_ponto: p.ultimo_ponto } : {}) }, (x) => ctx.client.registroTarefaEstado(x));
+  }
+  if (p.estado && !['em_andamento', 'parada', 'finalizada'].includes(p.estado)) throw new ErroDeUso('--estado aceita em_andamento, parada ou finalizada.');
+  return await escrever(ctx, 'registro_tarefa_gravar', p, (x) => ctx.client.registroTarefaGravar(x));
+}

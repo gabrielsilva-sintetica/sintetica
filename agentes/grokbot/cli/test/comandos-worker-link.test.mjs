@@ -73,6 +73,16 @@ describe('Links de Workers e VMs do Colab ligados ao registro de tarefas', () =>
     assert.deepStrictEqual(mock.registros[0].worker_links.map(l => l.url), ['https://grok.com/chat/abc']);
   });
 
+  test('andamento gravar cria o registro, estado muda e listar devolve', async () => {
+    const g = await a2a(['andamento', 'gravar', 'reg-novo', '--titulo', 'T', '--projeto', 'painel-a2a', '--maquina', 'grok-1', '--ultimo-ponto', 'passo 2'], env());
+    assert.strictEqual(g.code, 0, g.err);
+    assert.strictEqual(g.json.criado, true);
+    const e = await a2a(['andamento', 'estado', 'reg-novo', '--estado', 'parada'], env());
+    assert.strictEqual(e.json.estado, 'parada');
+    const l = await a2a(['andamento', 'listar', '--estado', 'parada'], env());
+    assert.deepStrictEqual(l.json.items.map(i => i.id), ['reg-novo']);
+  });
+
   test('link com credencial é recusado antes de ir à rede', async () => {
     const r = await a2a(['worker', 'link', 'reg-t', '--tipo', 'grok_web', '--nome', 'g', '--url', 'https://grok.com/c/1?access_token=x'], env());
     assert.strictEqual(r.code, 2);
