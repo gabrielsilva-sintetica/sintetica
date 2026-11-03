@@ -109,8 +109,9 @@ def mosaico(arq, saida, n, cols, altura=360):
 def faixa(arqs, nomes, saida, altura=300):
     ims = []
     for a in arqs:
-        dur = sonda(a)["duracao_s"]
-        ims.append([quadro_em(a, t, altura) for t in (0.02 * dur, 0.5 * dur, 0.98 * dur)])
+        info = sonda(a)
+        dur, ultimo = info["duracao_s"], max(info["quadros"] - 1, 0) / info["fps"]  # busca no último quadro real, não na duração
+        ims.append([quadro_em(a, t, altura) for t in (0.0, 0.5 * dur, ultimo)])
     largura = max(sum(i.size[0] for i in linha) for linha in ims)
     img = Image.new("RGB", (largura, (altura + 20) * len(ims)), "black")
     d = ImageDraw.Draw(img)

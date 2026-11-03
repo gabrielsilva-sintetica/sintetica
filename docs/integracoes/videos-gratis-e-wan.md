@@ -76,3 +76,18 @@ Fontes: blogs comparativos de 2026 (`dreamina.capcut.com`, `pixflow.net`, `morph
 | Wan Create, Kling, PixVerse, Krea | não testados | — | Wan Create tem First&Last Frame | — | exigem conta nova (fica com o Gabriel) | créditos diários |
 
 Decisão: peça parada com luz e brilho → Wan no Colab em lote (fp16); cena com ação → Omni; volume com primeiro e último quadro → Grok; pulso puro → código.
+
+## 11. Hunyuan 1.5, LTX 2.5 e Mochi 1 no Colab, com o Wan 2.2 de referência (03/11)
+> Pedido do Gabriel: "testar o uso também de Mochi 1 e HunyuanVideo 1.5 e LTX 2.5 que são também opensource, vendo no que cada um é útil e porquê". Receita, números completos, armadilhas e caminho de uso: `agentes/colab/receitas/VIDEOS_ABERTOS.md`. **Uma peça por combinação** (a fundição), um prompt PromptLens, uma semente, 2 s (Mochi 1 s): indício, não estatística. Máximos de resolução e duração **não testados**.
+
+| Peça | Tempo | VRAM | SSIM 1º/último | Peça muda | Fundo preto | Resumo |
+|---|---|---|---|---|---|---|
+| Wan i2v 512 | **233 s** | 12,62 GiB | **0,983** | 15,3% | 95,4% | estrutura firme, brasa e disco pulsam, sem estrelas |
+| Wan t2v 832x480 | 370 s | 13,54 GiB | 0,998 | 0,6% | 92,3% | quase parado, geometria simplificada |
+| LTX i2v 512 | 660 s | **7,93 GiB** | 0,655 | 20,1% | **99,1%** | fundo mais limpo, mas a peça gira |
+| LTX t2v 832x448 | 727 s | 7,93 GiB | 0,220 | 34,8% | 97,5% | mais fotográfico, não segue o assunto, câmera se mexe |
+| Hunyuan i2v 640 | 1.094 s | 14,45 GiB | 0,944 | **1,7%** | 91,8% | peça mais firme; estrelas no fundo |
+| Hunyuan t2v 848x480 | 1.893 s | 14,47 GiB | 0,850 | 0,7% | 3,4% | cumpre o gesto; fundo roxo com estrelas, visual de brinquedo |
+| Mochi t2v 848x480, 1 s | 1.310 s | 10,62 GiB | 0,753 | 13,5% | 83,8% | boa textura e luz, composição própria |
+
+Decisão: **loop de peça parada com imagem aprovada continua sendo o Wan (i2v)**; os três novos entram como opções de Worker para o que o Wan não faz bem (LTX: movimento e câmera; Hunyuan: estrutura fiel e gesto por texto, com fundo a limpar; Mochi: textura curta). Comparativo visual (mosaicos e faixa lado a lado) em `assets-src/videos-teste/abertos/resultados/comparacao.jpg`; MP4 no Drive `pecas-videos/abertos`. Nenhuma dessas peças foi para a tela, então o upscaling no Gemini não foi aplicado.

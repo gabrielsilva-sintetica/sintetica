@@ -32,6 +32,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
    - ChatGPT no navegador: peça elaborada, de altíssimo nível.
    - Gemini no navegador: 4K e animação complexa, e o **upscaling no Gemini Pro de toda peça gerada** (GPT, Grok, Antigravity) antes da tela (contrato 11).
    - Grok no navegador: volume.
+   - **Vídeo grátis na GPU do Colab** (Workers abertos, sem cota de chat): Wan 2.2 para loop de peça parada com imagem aprovada, LTX 2.5 para cena com movimento, HunyuanVideo 1.5 para estrutura fiel ou gesto por texto, Mochi 1 para textura curta (ver "Workers de vídeo no Colab" na seção 4).
    - O GPT de desktop (Codex) só transforma a imagem: converte, recorta, comprime.
 3. **Tarefa pontual de repositório** (limpeza, pesquisa no código, reorganização, merge, revisão de PR, leitura para contexto): Cloud Agent do Cursor pela API ou CLI (agentes do painel e bots) ou Origin, pelo "New Chat" da lateral (fluxo de navegador).
 4. **Tarefa de código numa branch própria:** Indústria Cursor Cloud pela API (`autoCreatePR: false`).
@@ -92,7 +93,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
   - `POST /v1/agents` cria o agente; registrar com `--tipo cursor_cloud`;
   - pelo navegador ele sempre abre PR para a main (a opção saiu da tela): feche o PR depois de conferir a branch, ou use a API.
   - Rodada 9 (30/10): Indústria pela API em 39 s, Cursor CLI em 44 s, navegador em 49 s, Origin em 32 s e DeepSeek em menos de 1 min, os cinco em paralelo em 1 min 50 s.
-- **Colab** (fundição de GPU): `run_colab_job`.
+- **Colab** (fundição de GPU): `run_colab_job`. Modelos de vídeo abertos que rodam nela como Workers (T4 gratuita, uma por vez na conta): ver "Workers de vídeo no Colab" abaixo.
 - **Máquina do Grok** (sede): Debian 13, 8 vCPU, 15 GiB, sem GPU.
 - **Candidatas** (gratuitas, sem cartão):
   - Kaggle Notebooks: cerca de 30 h de GPU por semana;
@@ -104,6 +105,11 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 - **DeepSeek** (`deepseek_web`, Google pessoal do Gabriel): o primeiro destino de texto.
 - **Gemini** (`gemini_web`), **ChatGPT** (`chatgpt_web`, `gpt-pessoal`), **Grok** (`grok_web`; conta `grok-2` da Sintetica primeiro, 4x de uso; `grok-1` de reserva) e **Claude** (`claude_web`): cada um na sua faixa.
 - **Origin** (`origin_web`, provedor `cursor`): repositório pontual pelo navegador (conta `cursor-2` da Sintetica primeiro; `cursor-1` de reserva).
+- **Workers de vídeo no Colab** (testados em 03/11, uma peça por combinação, T4 15 GiB; detalhe, números e armadilhas em `agentes/colab/receitas/VIDEOS_ABERTOS.md`). Pedido: job `agentes/colab/jobs/exemplos/video-<modelo>.job.json` pelo Grok (`a2a-colab.sh executar`), saída em `/content/a2a/vid-abertos/saida/<nome>.mp4`.
+  - **Wan 2.2 5B** (`colab-wan22`): o padrão para **loop de peça parada com imagem aprovada**. 233 s para 2 s a 512 px, o laço quase fecha (SSIM 0,983), fundo limpo. O texto-para-vídeo simplifica a geometria: não serve para casar com um desenho.
+  - **LTX 2.5** (`colab-ltx25`): o mais leve (7,93 GiB, fp8) e de visual mais fotográfico, mas **não segura câmera travada** (20 a 35% da peça muda). Para cena com movimento ou câmera. Sai com faixa de áudio. Pesos de 67 GB e ambiente próprio; licença própria (conferir).
+  - **HunyuanVideo 1.5** (`colab-hunyuan15`): imagem-para-vídeo **mais fiel à estrutura** (1,7% muda) e texto-para-vídeo que **cumpre o gesto**, mas o **mais lento e pesado** (1.094 s a 1.893 s, 14,45 GiB) e **põe estrelas e fundo colorido onde se pede preto**. Para quando o fundo vai ser recortado ou trocado.
+  - **Mochi 1** (`colab-mochi`): **só texto-para-vídeo**, 1 s a 848x480 em 1.310 s. Boa textura e luz, composição livre, o codificador lê no máximo 256 tokens. Para atmosfera e textura curta; Apache 2.0.
 - **Candidatos:** Kimi (documentos longos e pesquisa), Qwen Chat (multiuso, inclusive imagem), GLM do z.ai (código e artefatos) e Doubao (imagem rápida), todos com chat web gratuito. Já se usam onde for possível (pedido do Gabriel); o status diz só se o Grok Machine já criou a conta e testou.
 - **Workers extras, o tempo inteiro.** Os gratuitos (DeepSeek, Kimi, Qwen, GLM e Doubao) servem para:
   - elementos gráficos básicos;
