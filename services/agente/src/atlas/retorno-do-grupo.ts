@@ -134,7 +134,7 @@ export function montarPedidoDeWebhooks(machine: BotDoGrupo, centrais: BotDoGrupo
   return [
     `WEBHOOKS DAS ROTINAS (Atlas, segunda etapa da atualização do grupo ${conta}). Para cada bot central abaixo, abra a rotina dele no Grok ("Observação <slug>" ou, se ainda existir, "Ciclo A2A <slug>") e confira que o gatilho de webhook está LIGADO: ${lista}.`,
     `Só é preciso enviar de novo URL e chave se a rotina foi recriada, se o webhook estava desligado ou se o cofre não tem o rótulo. Para cada um que precisar: a2a acesso gravar --rotulo webhook-ciclo-<slug> --servico "Grok rotina" --url <URL do gatilho> --senha <chave do remetente> (acrescente --login <nome do cabeçalho> se a chave não for Authorization: Bearer). NÃO cole a chave em chat, log ou resposta.`,
-    `Se a tela da rotina guarda a chave mascarada e você não consegue lê-la, não invente: diga "sem_chave" para aquele bot. O Atlas então avisa o Gabriel com os passos exatos.`,
+    `Esta é uma ordem nova do Gabriel e vale sobre o trecho do seu prompt que diz que URL e chave do webhook não passam por você: se você CONSEGUE ver a chave na tela da rotina, envie-a ao cofre como acima. Se a tela a guarda mascarada e você não consegue lê-la, não invente: diga "sem_chave" para aquele bot. O Atlas então avisa o Gabriel com os passos exatos.`,
     `Responda com a2a ack <id deste comando> --status done --result '{"webhooks":{"<slug>":"mantido|enviado|sem_chave"}}' (um item por bot central: ${centrais.map((b) => b.slug).join(", ")}).`,
   ].join("\n\n");
 }
@@ -199,9 +199,16 @@ async function conduzir(deps: DepsDoRetorno, conta: Conta, grupo: string, bots: 
   const registroId = `retorno-${conta.label}-${String(conta.limit_resets_at).slice(0, 10)}`;
   const centrais = bots.filter((b) => b.role && CENTRAIS.includes(b.role)).sort((a, b) => a.slug.localeCompare(b.slug));
   const machine = bots.find((b) => b.role === "machine");
-  const ponto = async (texto: string) => {
-    if (!deps.seco) await atualizarRegistro(banco, registroId, { ultimo_ponto: texto }, deps.agora);
+  // O registro da tarefa e as notificações são acompanhamento: se falharem, a etapa já enviada NÃO se repete (a auditoria é gravada antes).
+  const acompanhar = async (rotulo: string, f: () => Promise<unknown>) => {
+    if (deps.seco) return;
+    try {
+      await f();
+    } catch (e) {
+      r.acoes.push(`${rotulo}: falhou (${e instanceof Error ? e.message.slice(0, 160) : "erro"})`);
+    }
   };
+  const ponto = (texto: string) => acompanhar("registro", () => atualizarRegistro(banco, registroId, { ultimo_ponto: texto }, deps.agora));
 
   if (de("retorno_grupo_concluido")) return { ...r, etapa: "concluida" };
 
@@ -226,9 +233,10 @@ async function conduzir(deps: DepsDoRetorno, conta: Conta, grupo: string, bots: 
     r.acoes.push(`e1: atualização enviada a ${bots.length} bot(s)`);
     r.etapa = "e1_enviada";
     if (!deps.seco) {
-      await chamar(banco, "registro_tarefa_gravar", { id: registroId, projeto: PROJETO, titulo: `Reativação do grupo ${grupo} (${conta.label}) com o programa e o fluxo novos`, camada: "diretor", estado: "em_andamento", conta_label: conta.label, grupo, agente_slug: machine?.slug, ultimo_ponto: "E1: atualização enviada aos bots; aguardando a confirmação do Grok Machine" });
+      // primeiro o que impede o reenvio; o resto é acompanhamento e não pode derrubar a etapa
       await auditar(banco, { acao: "retorno_grupo_e1", alvo: run, registros: bots.length, projetos: [PROJETO], detalhes: { pedidos, mds_ausentes: ausentes, bots: bots.map((b) => b.slug) } }, deps.agora);
-      await notificar(deps, { chave: `retorno:${run}:iniciado`, urgencia: "info", titulo: `Atlas começou a reativar o grupo ${grupo} (${conta.label})`, corpo: `A conta renovou em ${dataBr(String(conta.limit_resets_at))}. Enviei a atualização (programa novo e fluxo novo, MDs e prompts) a ${bots.length} bot(s). Próximo passo: o Grok Machine confirmar e conferir os webhooks.` }, r);
+      await acompanhar("registro", () => chamar(banco, "registro_tarefa_gravar", { id: registroId, projeto: PROJETO, titulo: `Reativação do grupo ${grupo} (${conta.label}) com o programa e o fluxo novos`, camada: "diretor", estado: "em_andamento", conta_label: conta.label, grupo, agente_slug: machine?.slug, ultimo_ponto: "E1: atualização enviada aos bots; aguardando a confirmação do Grok Machine" }));
+      await acompanhar("notificacao", () => notificar(deps, { chave: `retorno:${run}:iniciado`, urgencia: "info", titulo: `Atlas começou a reativar o grupo ${grupo} (${conta.label})`, corpo: `A conta renovou em ${dataBr(String(conta.limit_resets_at))}. Enviei a atualização (programa novo e fluxo novo, MDs e prompts) a ${bots.length} bot(s). Próximo passo: o Grok Machine confirmar e conferir os webhooks.` }, r));
     }
     return r;
   }
@@ -287,9 +295,9 @@ async function conduzir(deps: DepsDoRetorno, conta: Conta, grupo: string, bots: 
   // ---- fim: conta de volta ao normal, registro fechado, notificação de conclusão
   if (!deps.seco) {
     await chamar(banco, "set_account_state", { p_label: conta.label, p_state: "active" });
-    await marcarFinalizada(banco, registroId, deps.agora);
     await auditar(banco, { acao: "retorno_grupo_concluido", alvo: run, registros: bots.length, projetos: [PROJETO], detalhes: { webhooks: resposta, confirmados: bots.filter((b) => !semConfirmar.includes(b.slug)).map((b) => b.slug), sem_confirmar: semConfirmar, e2_confirmado: e2Confirmado } }, deps.agora);
-    await notificar(deps, { chave: `retorno:${run}:concluido`, urgencia: "info", titulo: `Grupo ${grupo} (${conta.label}) reativado com o programa e o fluxo novos`, corpo: `${bots.length - semConfirmar.length} de ${bots.length} bot(s) confirmaram a atualização${semConfirmar.length ? ` (sem confirmar: ${semConfirmar.join(", ")})` : ""}. Webhooks conferidos. A conta ${conta.label} voltou a "ativa"; o trabalho continua no grupo que já estava valendo.` }, r);
+    await acompanhar("registro", () => marcarFinalizada(banco, registroId, deps.agora));
+    await acompanhar("notificacao", () => notificar(deps, { chave: `retorno:${run}:concluido`, urgencia: "info", titulo: `Grupo ${grupo} (${conta.label}) reativado com o programa e o fluxo novos`, corpo: `${bots.length - semConfirmar.length} de ${bots.length} bot(s) confirmaram a atualização${semConfirmar.length ? ` (sem confirmar: ${semConfirmar.join(", ")})` : ""}. Webhooks conferidos. A conta ${conta.label} voltou a "ativa"; o trabalho continua no grupo que já estava valendo.` }, r));
   }
   r.acoes.push("concluido");
   r.etapa = "concluida";

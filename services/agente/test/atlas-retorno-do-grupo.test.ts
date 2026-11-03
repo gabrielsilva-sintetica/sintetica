@@ -139,6 +139,22 @@ describe("retorno do grupo antigo (conta renovada)", () => {
     assert.equal(banco.tabelas["notificacoes"]!.filter((n) => n["urgencia"] === "urgente").length, 1);
   });
 
+  it("o registro da tarefa falhar não repete a E1 (achado no ensaio real: grupo fora de principal/secundaria derruba o registro)", async () => {
+    const banco = criarBancoFalso(cenario());
+    const rpc = banco.rpc.bind(banco);
+    banco.rpc = async (fn, corpo) => {
+      if (fn === "registro_tarefa_gravar") throw new Error('violates check constraint "registro_tarefas_grupo_check"');
+      return rpc(fn, corpo);
+    };
+    const r = await verificarRetorno(depsDe(banco, "2026-11-05T03:05:00Z"));
+    assert.ok(r[0]!.acoes.some((a) => a.startsWith("registro: falhou")), "a falha aparece nas ações");
+    assert.equal(banco.falarCom.length, 5);
+    await verificarRetorno(depsDe(banco, "2026-11-05T03:10:00Z"));
+    await verificarRetorno(depsDe(banco, "2026-11-05T03:15:00Z"));
+    assert.equal(banco.falarCom.length, 5, "nenhuma mensagem repetida nas passadas seguintes");
+    assert.ok(banco.tabelas["atlas_auditoria"]!.some((a) => a["acao"] === "retorno_grupo_e1"));
+  });
+
   it("modo seco: monta as mensagens e não envia, não grava e não notifica", async () => {
     const banco = criarBancoFalso(cenario());
     const r = await verificarRetorno(depsDe(banco, "2026-11-05T03:05:00Z", { seco: true }));
@@ -175,6 +191,7 @@ describe("textos e regras puras", () => {
     const t = montarPedidoDeWebhooks(bot, [bot], ["grok-machine"], "grok-1");
     assert.match(t, /NÃO cole a chave/);
     assert.match(t, /sem_chave/);
+    assert.match(t, /ordem nova do Gabriel/);
   });
   it("pendências: rótulo fresco resolve qualquer resposta; velho + 'mantido' ou sem resposta vale; 'enviado' sem chegar e ausente pendem", () => {
     const e2 = { quando: "2026-11-05T03:30:00Z", faltavam: [] };
