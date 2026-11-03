@@ -29,6 +29,8 @@
 !services/painel-api
 !infra/start.sh
 !agentes/grokbot/cli
+# estado dos agentes gerenciados: a conexao claude-platform confere ids e versoes por ele
+!agentes/camadas-piloto/estado.json
 # D3: o conhecimento do Distilla (só os MDs; clones e material bruto ficam fora)
 !agentes/distilla/**/*.md
 **/target

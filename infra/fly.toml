@@ -6,6 +6,7 @@ app = "sintetica-painel"
 primary_region = "gru"
 
 [env]
+  PAINEL_CAMADAS_ESTADO = "/app/camadas-estado.json"
   RUST_LOG = "painel_api=info,tower_http=info"
   PAINEL_REPOS_PERMITIDOS = "*"
   PAINEL_AUTOAPROVAR = "*"

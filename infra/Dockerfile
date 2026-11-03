@@ -62,6 +62,8 @@ RUN curl -fsSL https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh && flyct
 # CLI `a2a` (a mesma do Grok) dentro da máquina: o agente conversa com o Supabase por ela.
 COPY agentes/grokbot/cli /opt/a2a
 RUN cd /opt/a2a && npm ci --omit=dev && chmod +x bin/a2a.js && ln -s /opt/a2a/bin/a2a.js /usr/local/bin/a2a
+# ids e versoes esperadas dos agentes gerenciados (conexao claude-platform; PAINEL_CAMADAS_ESTADO em fly.toml)
+COPY agentes/camadas-piloto/estado.json /app/camadas-estado.json
 COPY infra/start.sh /usr/local/bin/start-painel
 RUN sed -i 's/\r$//' /usr/local/bin/start-painel && chmod +x /usr/local/bin/start-painel
 EXPOSE 8080
