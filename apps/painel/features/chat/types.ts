@@ -107,7 +107,8 @@ export interface SubagenteRodada {
 export interface SubagenteExecucao {
   /** Liga ao tool_call do Vega que o chamou. */
   toolUseId: string;
-  agent: 'distilla';
+  /** O Distilla (front-end, dentro do Vega) ou o Atlas (camada 1, atendendo o VEGA ou o Edwin gerenciados). */
+  agent: 'distilla' | 'atlas';
   name: string;
   mode?: 'plano' | 'polimento' | 'consulta';
   totalRounds?: number;

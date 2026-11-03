@@ -44,7 +44,7 @@ export interface ConversaCarregada {
 
 /**
  * Execuções gravadas pela painel-api junto da resposta (bloco `{type:'execucoes'}` do `content`): as ferramentas do Vega
- * e os subagentes (o Distilla) com as rodadas. Assim a conversa reaberta mostra o mesmo que se viu ao vivo.
+ * e os subagentes (o Distilla e o Atlas) com as rodadas. Assim a conversa reaberta mostra o mesmo que se viu ao vivo.
  */
 export function execucoesDoConteudo(conteudo: unknown): { toolCalls: ToolCallItem[]; subagentes: SubagenteExecucao[] } {
   const bloco = Array.isArray(conteudo) ? conteudo.find((b) => eObj(b) && b.type === 'execucoes') : undefined;
@@ -64,14 +64,14 @@ export function execucoesDoConteudo(conteudo: unknown): { toolCalls: ToolCallIte
   const modos = ['plano', 'polimento', 'consulta'] as const;
   const estados = ['running', 'done', 'partial', 'failed'] as const;
   const subagentes = (Array.isArray(bloco.subagentes) ? bloco.subagentes.filter(eObj) : [])
-    .filter((x) => x.agent === 'distilla')
+    .filter((x) => x.agent === 'distilla' || x.agent === 'atlas')
     .map((x): SubagenteExecucao => {
       const mode = str(x.mode) as (typeof modos)[number];
       const status = str(x.status) as (typeof estados)[number];
       return {
         toolUseId: str(x.tool_use_id),
-        agent: 'distilla',
-        name: str(x.name) || 'Distilla',
+        agent: x.agent === 'atlas' ? 'atlas' : 'distilla',
+        name: str(x.name) || (x.agent === 'atlas' ? 'Atlas' : 'Distilla'),
         ...(modos.includes(mode) ? { mode } : {}),
         ...(typeof x.total_rounds === 'number' ? { totalRounds: x.total_rounds } : {}),
         ...(typeof x.mission === 'string' ? { mission: x.mission } : {}),

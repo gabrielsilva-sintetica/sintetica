@@ -143,9 +143,9 @@ describe("VEGA gerenciado no chat", () => {
     assert.equal((ev.find((e) => e.event === "done")?.data as { stop_reason: string }).stop_reason, "end_turn");
   });
 
-  it("sem estado.json valem os padrões do MCP (VEGA v4, Edwin v1, ambiente do MCP e cofre)", () => {
+  it("sem estado.json valem os padrões do MCP (VEGA v5, Edwin v2, ambiente do MCP e cofre)", () => {
     const a = carregarAgentesGerenciados("/nao/existe.json");
-    assert.equal(a.get("vega-gerenciado")?.versao, 4);
+    assert.equal(a.get("vega-gerenciado")?.versao, 5);
     assert.equal(a.get("vega-gerenciado")?.environmentId, "env_015e2axzJnFkGfPCe5aXg4M8");
     assert.deepEqual(a.get("vega-gerenciado")?.vaultIds, ["vlt_011Cgf5wDQq1LgvMZ1Gc8zhh"]);
     assert.equal(a.get("edwin-gerenciado")?.agentId, "agent_019L6wSkvfvH79dvtJ2psdHL");

@@ -1,7 +1,7 @@
 // Agentes gerenciados da Claude Platform (conta do Fernando, `ANTHROPIC_API_KEY_VEGA`) que o chat do painel pode usar no
 // lugar do Vega de sempre (ordem do Gabriel, 02/11: "VEGA e Edwin como os agentes em produção no painel, para testar em
 // execuções MUITO simples e baratas, mas reais"). Os ids moram em `agentes/camadas-piloto/estado.json` (o chat do piloto
-// atualiza); sem o arquivo (Fly), valem os abaixo, de 02/11 (VEGA v4 e Edwin v1 com o Atlas por MCP). Ids não são segredo.
+// atualiza); sem o arquivo (Fly), valem os abaixo, de 02/11 (VEGA v5 e Edwin v2 com o Atlas por MCP e a skill de índice). Ids não são segredo.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -28,9 +28,9 @@ const PADRAO: Estado = {
   cofre_atlas: "vlt_011Cgf5wDQq1LgvMZ1Gc8zhh",
   memoria: "memstore_01B6uAZzyGuYBQPvK3GFaVMG",
   agente: "agent_015AKJPaYcXSVeANUCPDFxoC",
-  versao: 4,
+  versao: 5,
   edwin: "agent_019L6wSkvfvH79dvtJ2psdHL",
-  edwin_versao: 1,
+  edwin_versao: 2,
   memoria_edwin: "memstore_01Nnv2miF3xGyPNfbxain9Sm",
 };
 
