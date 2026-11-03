@@ -211,6 +211,7 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Env:** no Fly: `ATLAS_MCP_TOKEN`, `ANTHROPIC_API_KEY_VEGA`, `ANTHROPIC_API_KEY` (Distilla), `PAINEL_API_URL` (`https://srv2113244.hstgr.cloud`, painel-api da VPS), `PAINEL_INTERNAL_KEY`, `PAINEL_DATABASE_URL` (pooler; `psql` do terminal), `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `GEMINI_API_KEY`, `CURSOR_API_KEY_SINTETICA`, `CURSOR_API_KEY`, `GITHUB_READ_TOKEN`; `[env]` em `infra/atlas/fly.toml`. Na VPS: `ATLAS_MCP_URL`, `ATLAS_MCP_TOKEN` em `~/.sintetica/painel-prod.env`.
 - **Cofre:** `atlas-mcp` (`painel.acessos`); na Claude Platform, cofre `atlas-mcp` (`vlt_011Cgf5wDQq1LgvMZ1Gc8zhh`, credencial `static_bearer` ligada à URL).
 - **Checar:** `curl https://sintetica-atlas.fly.dev/healthz`; `flyctl logs -a sintetica-atlas` (linha `pedir_ao_atlas` com custo e passos de cada pedido).
+- **Retorno do grupo antigo (05/11):** a rotina de 5 min do Atlas (`retorno-do-grupo.ts`) atualiza os bots da conta que renovou (grok-1) com o programa e o fluxo novos, pede os webhooks ao Grok Machine e grava notificação URGENTE (`/notificacoes`) se sobrar passo manual; ensaio sem enviar: `POST /rotinas/retorno?seco=1&forcar=1&conta=grok-1` (bearer do MCP). Contrato: `docs/integracoes/registro-de-tarefas-e-troca-de-contas.md` §4.
 - **Se cair:** `flyctl status|machine start -a sintetica-atlas`; 401 = bearer diferente entre Fly e cofre da plataforma (trocar nos dois e em `painel.acessos`); erro ao abrir a conversa = conferir `A2A_SUPABASE_*`.
 
 ### distilla-gerenciada
