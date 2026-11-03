@@ -34,7 +34,7 @@ Também em 01/11: `EXECUTOR_MODELO_DISTILLA` do executor da VPS passou de opus p
 ## 02/11: hierarquia, VPS e pendências resolvidas
 - `processo/10_HIERARQUIA_E_TERCEIRIZACAO.md` (hierarquia, terceirização L6, camadas, fluxo, multiplicidade e §7 A VPS: serviços, fila por tipo com modelo/esforço, como operar), ligado ao `processo/09` §H. O aviso curto (`aviso-do-metodo.txt`) não foi alterado: testes comparam cópias exatas.
 - Mapa das conexões: seções `cursor-sintetica` e `cursor-cli` criadas; testes do agente na VPS 191 de 191.
-- `llm_usage.conta` já existe (migration 20261101050000_painel_llm_usage_conta): vega e spider (conta nova), distilla (conta atual), assinatura (VPS).
+- `llm_usage.conta` já existe (migration 20261101050050_painel_llm_usage_conta): vega e spider (conta nova), distilla (conta atual), assinatura (VPS).
 - Indexação de memória: a cota do Gemini voltou; `memoria:indexar` gravou vetores em loop na VPS (log `~/memoria-indexar-02-11.log`); sobra continua buscável por palavras.
 - Enviado às sessões com contexto: BASE com 09 e 10, correção do "leitor" e modelos antigos, turno real da Distilla (aviso-no-cache); leitura do Cursor que voltou "sem acesso ao repositório" (cursor-cli-garantia).
 
