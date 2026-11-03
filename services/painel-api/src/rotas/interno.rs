@@ -1273,8 +1273,9 @@ struct DonoIn {
 }
 
 /// Conversa aberta por um agente (o Atlas abre uma "Atlas: …" por pedido) passa a ter o mesmo dono da conversa da pessoa:
-/// o teto do Vega por usuário (`usuarios::gasto_do_vega`) soma o uso pelo dono das mensagens, então o custo do Atlas
-/// entra no teto de quem pediu. Só preenche o que está vazio (nunca troca um dono que já existe).
+/// o teto do Vega por usuário (`usuarios::gasto_do_vega`) soma o uso pelo dono das mensagens e, na conversa sem mensagem
+/// da pessoa (a do Atlas), pelo dono da conversa; assim o custo do Atlas entra no teto de quem pediu. Só preenche o que
+/// está vazio (nunca troca um dono que já existe).
 async fn herdar_dono_da_conversa(
     State(state): State<AppState>,
     _s: Sessao,
