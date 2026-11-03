@@ -1,7 +1,7 @@
 # Log do job `vid-abertos`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `95cab5cb-e5fe-4cb6-8c52-8d71e4713d98`  ·  **Duração:** 25 min 9 s  ·  **Batimentos:** 5
+- **Execução (run_id):** `95cab5cb-e5fe-4cb6-8c52-8d71e4713d98`  ·  **Duração:** 30 min 9 s  ·  **Batimentos:** 6
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 1 item(ns) já concluído(s)
 - **Itens concluídos agora:** 1
@@ -9,9 +9,6 @@
 
 ## Últimas linhas da saída
 ```text
-Guiders are currently an experimental feature under active development. The API is subject to breaking changes in future releases.
-
-Loading pipeline components...:   0%|          | 0/8 [00:00<?, ?it/s]
 
 Loading weights:   0%|          | 0/111 [00:00<?, ?it/s][A
 
@@ -69,4 +66,7 @@ Loading pipeline components...: 100%|██████████| 8/8 [00:01<
  87%|████████▋ | 26/30 [18:45<02:53, 43.39s/it]
  90%|█████████ | 27/30 [19:30<02:11, 43.77s/it]
  93%|█████████▎| 28/30 [20:14<01:27, 43.76s/it]
+ 97%|█████████▋| 29/30 [20:56<00:43, 43.34s/it]
+100%|██████████| 30/30 [21:41<00:00, 43.74s/it]
+100%|██████████| 30/30 [21:41<00:00, 43.37s/it]
 ```
