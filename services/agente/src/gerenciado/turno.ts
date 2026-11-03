@@ -463,7 +463,30 @@ export async function rodarTurnoGerenciado(
       sessao.registradoUsd += custo;
     }
     const tabela = Number(u?.list_cost?.amount ?? 0) / 100;
-    const falta = tabela - sessao.registradoUsd;
+    let falta = tabela - sessao.registradoUsd;
+    // o fio de um agente do time não manda as chamadas ao fluxo principal: o custo de tabela de cada fio (cumulativo, em
+    // centavos) vira a linha daquele agente, e só o resto fica no ajuste (conselheiro, arredondamento)
+    if (falta > 0.01 && quemDoFio.size) {
+      const porFio = (sessao.porFio ??= {});
+      for await (const fio of g.cliente.beta.sessions.threads.list(sessionId)) {
+        const quem = quemDoFio.get(fio.id) ?? (fio.agent as { name?: string }).name;
+        const doTime = quemDoTime(quem, agente);
+        if (!fio.parent_thread_id || doTime.purpose === agente.chave || quem === "advisor") continue;
+        const custo = Number(fio.usage?.list_cost?.amount ?? 0) / 100 - (porFio[fio.id] ?? 0);
+        if (custo <= 0) continue;
+        await registrar({
+          model: doTime.modelo,
+          uso: { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+          custo,
+          requestId: `${sessionId}:${fio.id}:${fio.usage?.list_cost?.amount ?? "0"}`,
+          purpose: doTime.purpose,
+          layer: "manager",
+        });
+        porFio[fio.id] = (porFio[fio.id] ?? 0) + custo;
+        sessao.registradoUsd += custo;
+        falta -= custo;
+      }
+    }
     // o custo de tabela vem arredondado ao centavo: só concilia diferença acima de um centavo
     if (falta > 0.01) {
       await registrar({

@@ -16,7 +16,7 @@ import type { LinhaDeUso, PainelApi } from "../src/painel/client.ts";
 
 type Ev = Record<string, unknown>;
 
-function clienteFalso(roteiro: (enviado: Ev[]) => Ev[]) {
+function clienteFalso(roteiro: (enviado: Ev[]) => Ev[], fios: Ev[] = []) {
   const criadas: Ev[] = [];
   const enviados: Ev[] = [];
   let fila: Ev[] = [];
@@ -30,6 +30,11 @@ function clienteFalso(roteiro: (enviado: Ev[]) => Ev[]) {
         },
         async retrieve() {
           return { status: "idle", usage: { active_seconds: 2, list_cost: { amount: "0" } } };
+        },
+        threads: {
+          async *list() {
+            yield* fios;
+          },
         },
         events: {
           async stream() {
@@ -233,6 +238,28 @@ describe("VEGA gerenciado no chat", () => {
     assert.deepEqual(quemDoTime("Distilla", vega), { modelo: "claude-sonnet-5-5", purpose: "distilla-gerenciada" });
     assert.deepEqual(quemDoTime("advisor", vega), { modelo: "claude-opus-5-5", purpose: "vega-gerenciado:conselheiro" });
     assert.deepEqual(quemDoTime(undefined, vega), { modelo: "claude-haiku-5-5", purpose: "vega-gerenciado" });
+  });
+
+  it("no time do VEGA, o custo de tabela do fio da Distilla vira a linha dela e só o resto fica no ajuste", async () => {
+    const pasta = mkdtempSync(path.join(os.tmpdir(), "gerenciados-"));
+    const arquivo = path.join(pasta, "estado.json");
+    writeFileSync(arquivo, JSON.stringify({ ambiente_mcp: "env_mcp", ambiente_front: "env_front", agente: "agent_v", versao: 7, distilla: "agent_d", vega_com_distilla: true }));
+    const agentes = carregarAgentesGerenciados(arquivo);
+    const fios = [
+      { id: "sthr_principal", parent_thread_id: null, agent: { name: "VEGA" }, usage: { list_cost: { amount: "1" } } },
+      { id: "sthr_d", parent_thread_id: "sthr_principal", agent: { name: "Distilla" }, usage: { list_cost: { amount: "6" } } },
+    ];
+    const f = clienteFalso(
+      (evs) => (evs[0]?.["type"] === "user.message" ? [{ type: "session.thread_created", id: "ev1", session_thread_id: "sthr_d", agent_name: "Distilla" }, { type: "session.thread_status_idle", session_thread_id: "sthr_d" }, ...fimDoTurno("7")] : []),
+      fios,
+    );
+    const p = painelFalso();
+    await rodarTurnoGerenciado({ ...deps(f.cliente), agentes }, p.painel, criarLogger("error"), { ...pedido("t9"), agente: agentes.get("vega-gerenciado")! }, () => undefined);
+    const daDistilla = p.usos.filter((u) => u.purpose === "distilla-gerenciada");
+    assert.equal(daDistilla.length, 1);
+    assert.equal(daDistilla[0]?.model, "claude-sonnet-5-5");
+    assert.ok(Math.abs((daDistilla[0]?.cost_usd ?? 0) - 0.06) < 1e-9);
+    assert.ok(!p.usos.some((u) => u.purpose === "vega-gerenciado:ajuste"), "o resto ficou abaixo de um centavo");
   });
 
   it("orçamento atingido na Platform vira cost_ceiling", async () => {
