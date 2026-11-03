@@ -14,11 +14,14 @@ import { Seletor } from '@painel/ui';
 import { useDitado, juntarTexto } from '../../../lib/use-ditado';
 import { BotaoDoMicrofone, BotaoLerTudo, ErroDoDitado, FaixaDoDitado, usePreferenciasDeVoz } from '../../../components/voz/Voz';
 import {
+  DETALHE_DO_AGENTE,
+  NOME_DO_AGENTE,
   NOME_DO_ESFORCO,
   OPCOES_PADRAO,
   gravarOpcoes,
   lerOpcoes,
   opcoesSaoPadrao,
+  type AgenteDoChat,
   type Esforco,
   type ExtrasDaMensagem,
   type OpcoesDoVega,
@@ -43,6 +46,13 @@ const OPCOES_DE_ESFORCO = (Object.keys(NOME_DO_ESFORCO) as Esforco[]).map((valor
   valor,
   rotulo: NOME_DO_ESFORCO[valor],
   ...(DETALHE_DO_ESFORCO[valor] ? { detalhe: DETALHE_DO_ESFORCO[valor] } : {}),
+}));
+
+// O Edwin gerenciado entra aqui quando o piloto tiver o agente na Claude Platform (o agente avisa se ainda não está).
+export const OPCOES_DE_AGENTE = (['vega', 'vega-gerenciado'] as AgenteDoChat[]).map((valor) => ({
+  valor,
+  rotulo: NOME_DO_AGENTE[valor],
+  detalhe: DETALHE_DO_AGENTE[valor],
 }));
 
 export const ChatComposer: React.FC<ChatComposerProps> = ({
@@ -225,6 +235,15 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 aoMudar={(v) => mudarOpcoes({ ...opcoes, esforco: v as Esforco })}
                 rotulo="Quanto o Vega pensa"
                 data-testid="chat-composer-esforco"
+              />
+              <Seletor
+                variante="filtro"
+                className={c.seletorDeAgente}
+                valor={opcoes.agente}
+                opcoes={OPCOES_DE_AGENTE}
+                aoMudar={(v) => mudarOpcoes({ ...opcoes, agente: v as AgenteDoChat })}
+                rotulo="Quem responde"
+                data-testid="chat-composer-agente"
               />
             </div>
           )}

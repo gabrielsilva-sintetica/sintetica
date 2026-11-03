@@ -25,9 +25,25 @@ export interface OpcoesDoVega {
   codigo: boolean;
   /** `auto` = o Vega decide (conversa medium, plano high) */
   esforco: Esforco;
+  /** Quem responde: o Vega de sempre ou um agente gerenciado da Claude Platform (02/11). */
+  agente: AgenteDoChat;
 }
 
-export const OPCOES_PADRAO: OpcoesDoVega = { web: false, codigo: false, esforco: 'auto' };
+export type AgenteDoChat = 'vega' | 'vega-gerenciado' | 'edwin-gerenciado';
+
+export const NOME_DO_AGENTE: Record<AgenteDoChat, string> = {
+  vega: 'Vega',
+  'vega-gerenciado': 'VEGA gerenciado',
+  'edwin-gerenciado': 'Edwin gerenciado',
+};
+
+export const DETALHE_DO_AGENTE: Record<AgenteDoChat, string> = {
+  vega: 'o de sempre, com todas as ferramentas',
+  'vega-gerenciado': 'Claude Platform, teste barato; lê pelo Atlas',
+  'edwin-gerenciado': 'Claude Platform, teste do Edwin',
+};
+
+export const OPCOES_PADRAO: OpcoesDoVega = { web: false, codigo: false, esforco: 'auto', agente: 'vega' };
 
 export interface ExtrasDaMensagem {
   anexos?: AnexoEnviado[];
@@ -53,6 +69,7 @@ export function lerOpcoes(): OpcoesDoVega {
       web: !!o.web,
       codigo: !!o.codigo,
       esforco: o.esforco && o.esforco in NOME_DO_ESFORCO ? o.esforco : 'auto',
+      agente: o.agente && o.agente in NOME_DO_AGENTE ? o.agente : 'vega',
     };
   } catch {
     return OPCOES_PADRAO;
@@ -67,7 +84,7 @@ export function gravarOpcoes(o: OpcoesDoVega): void {
   }
 }
 
-export const opcoesSaoPadrao = (o: OpcoesDoVega) => !o.web && !o.codigo && o.esforco === 'auto';
+export const opcoesSaoPadrao = (o: OpcoesDoVega) => !o.web && !o.codigo && o.esforco === 'auto' && o.agente === 'vega';
 
 /** O que vai no corpo da mensagem para a painel-api (`options`), ou nada quando é tudo padrão. */
 export function opcoesParaAApi(o: OpcoesDoVega | undefined): Record<string, unknown> | undefined {
@@ -76,6 +93,7 @@ export function opcoesParaAApi(o: OpcoesDoVega | undefined): Record<string, unkn
     ...(o.web ? { web: true } : {}),
     ...(o.codigo ? { codigo: true } : {}),
     ...(o.esforco !== 'auto' ? { esforco: o.esforco } : {}),
+    ...(o.agente !== 'vega' ? { agente: o.agente } : {}),
   };
 }
 

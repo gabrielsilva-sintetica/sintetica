@@ -10,6 +10,7 @@
 // As opções ligam as ferramentas do servidor: pesquisa e leitura na web, execução de código e o esforço do pensamento.
 import { Anthropic } from "./claude.ts";
 import type { Effort } from "./camadas.ts";
+import type { AgenteDoChat } from "./gerenciado/agentes.ts";
 
 export interface Anexo {
   url: string;
@@ -25,6 +26,8 @@ export interface OpcoesDoTurno {
   codigo?: boolean | undefined;
   /** esforço do pensamento do Vega nesta mensagem */
   esforco?: Effort | undefined;
+  /** Quem responde: o Vega de sempre (padrão) ou um agente gerenciado da Claude Platform (`gerenciado/`). */
+  agente?: AgenteDoChat | undefined;
 }
 
 export type TipoDeAnexo = "imagem" | "pdf" | "texto" | "arquivo";

@@ -11,6 +11,8 @@ export interface Config {
   port: number;
   /** Teto de custo por conversa, em US$. */
   costCeilingUsd: number;
+  /** Teto de uma sessão de agente gerenciado (VEGA/Edwin gerenciados), em US$; vira o orçamento da sessão na Claude Platform. */
+  tetoGerenciadoUsd: number;
   /** Máximo de voltas de ferramenta por mensagem do usuário (padrão 40; no máximo 60). */
   maxToolRounds: number;
   /** Duração do cache de prompt: 1 hora (padrão, com o renovador) ou 5 minutos. */
@@ -32,6 +34,7 @@ const esquemaEnv = z.object({
   PAINEL_INTERNAL_KEY: z.string().min(16, "PAINEL_INTERNAL_KEY ausente ou curta demais"),
   AGENTE_PORT: z.coerce.number().int().min(1).max(65535).default(8081),
   AGENTE_COST_CEILING_USD: z.coerce.number().positive().default(20),
+  AGENTE_GERENCIADO_TETO_USD: z.coerce.number().positive().default(1),
   AGENTE_MAX_TOOL_ROUNDS: z.coerce.number().int().min(1).max(60).default(40),
   // 1 h por padrão (31/10): o agente da VPS subiu sem a variável, ficou em 5 min e sem renovador, e a BASE (~230 mil
   // tokens) expirava 5 minutos depois de cada conversa.
@@ -65,6 +68,7 @@ export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     painelInternalKey: e.PAINEL_INTERNAL_KEY,
     port: e.AGENTE_PORT,
     costCeilingUsd: e.AGENTE_COST_CEILING_USD,
+    tetoGerenciadoUsd: e.AGENTE_GERENCIADO_TETO_USD,
     maxToolRounds: e.AGENTE_MAX_TOOL_ROUNDS,
     cacheTtl: e.AGENTE_CACHE_TTL,
     baseFile: e.AGENTE_BASE_FILE,

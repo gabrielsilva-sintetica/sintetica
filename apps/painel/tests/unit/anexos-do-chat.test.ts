@@ -8,8 +8,9 @@ describe('anexos do chat', () => {
   it('opções padrão não vão no corpo; as ligadas vão com os nomes da API', () => {
     expect(opcoesParaAApi(OPCOES_PADRAO)).toBeUndefined();
     expect(opcoesParaAApi(undefined)).toBeUndefined();
-    expect(opcoesParaAApi({ web: true, codigo: false, esforco: 'auto' })).toEqual({ web: true });
-    expect(opcoesParaAApi({ web: false, codigo: true, esforco: 'max' })).toEqual({ codigo: true, esforco: 'max' });
+    expect(opcoesParaAApi({ web: true, codigo: false, esforco: 'auto', agente: 'vega' })).toEqual({ web: true });
+    expect(opcoesParaAApi({ web: false, codigo: true, esforco: 'max', agente: 'vega' })).toEqual({ codigo: true, esforco: 'max' });
+    expect(opcoesParaAApi({ web: false, codigo: false, esforco: 'auto', agente: 'vega-gerenciado' })).toEqual({ agente: 'vega-gerenciado' });
   });
 
   it('lê os anexos gravados no content da mensagem', () => {

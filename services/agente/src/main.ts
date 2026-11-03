@@ -12,6 +12,9 @@ import { criarMemoria } from "./memoria.ts";
 import { carregarConfig } from "./config.ts";
 import { criarLogger, registrarSegredo } from "./log.ts";
 import { montarServidor } from "./wiring.ts";
+import Anthropic from "@anthropic-ai/sdk";
+import { carregarAgentesGerenciados } from "./gerenciado/agentes.ts";
+import { ArmazemDeSessoes } from "./gerenciado/sessoes.ts";
 import type { Conhecimento } from "./distilla/base.ts";
 
 const arquivoDeAmbiente = process.env["AGENTE_ENV_FILE"];
@@ -58,7 +61,18 @@ const memoria =
     : undefined;
 if (config.supabaseKey) registrarSegredo(config.supabaseKey);
 if (config.geminiApiKey) registrarSegredo(config.geminiApiKey);
-const servidor = montarServidor({ config, base, claude, claudeDistilla: duasContas ? claudeAtual : undefined, log, distilla, renovador, renovadorDistilla, memoria });
+// Agentes gerenciados da Claude Platform (seletor do chat): só na conta do Vega; o Atlas usa o mesmo cliente do Vega.
+const agentesGerenciados = carregarAgentesGerenciados();
+const gerenciado = config.anthropicApiKeyVega
+  ? {
+      cliente: new Anthropic({ apiKey: config.anthropicApiKeyVega, maxRetries: 2 }),
+      claude,
+      agentes: agentesGerenciados,
+      sessoes: new ArmazemDeSessoes(pastaDeEstado ? path.join(pastaDeEstado, "sessoes-gerenciadas.json") : undefined),
+      tetoDaSessaoUsd: config.tetoGerenciadoUsd,
+    }
+  : undefined;
+const servidor = montarServidor({ config, base, claude, claudeDistilla: duasContas ? claudeAtual : undefined, log, distilla, renovador, renovadorDistilla, memoria, gerenciado });
 servidor.listen(config.port, "0.0.0.0", () => {
   log.info("agente_no_ar", {
     porta: config.port,
@@ -68,6 +82,7 @@ servidor.listen(config.port, "0.0.0.0", () => {
     ferramentas_sha: digitalDoPrefixo({ model: "", system: [], tools: FERRAMENTAS }),
     teto_usd: config.costCeilingUsd,
     cache_ttl: config.cacheTtl,
+    gerenciados: gerenciado ? [...agentesGerenciados.keys()] : "sem conta do Vega",
     contas_de_api: duasContas ? { vega: "nova", distilla: "atual" } : { vega: "atual", distilla: "atual" },
     distilla: distilla ? { base_chars: distilla.base.length, pedacos: distilla.conhecimento.pedacos.length } : "ausente",
   });

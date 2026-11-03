@@ -19,6 +19,7 @@ import { rodarDistilla } from "./distilla/laco.ts";
 import { NOME_DO_DISTILLA } from "./distilla/nomes.ts";
 import type { MemoriaPort } from "./memoria.ts";
 import { blocoDeOpcoes, blocosDosAnexos, FERRAMENTAS_DO_SERVIDOR, type Anexo, type OpcoesDoTurno } from "./anexos.ts";
+import { rodarTurnoGerenciado, type DependenciasGerenciadas } from "./gerenciado/turno.ts";
 
 export type EntradaDeMensagem =
   | { kind: "user_text"; text: string; attachments?: Anexo[] | undefined }
@@ -54,6 +55,8 @@ export interface Dependencias {
   renovadorDistilla?: RenovadorDeCache | undefined;
   /** Memória por projeto (painel.memoria): lembrar, memorizar e as execuções do Distilla. */
   memoria?: MemoriaPort | undefined;
+  /** Agentes gerenciados da Claude Platform (VEGA gerenciado, Edwin gerenciado), escolhidos no seletor do chat. */
+  gerenciado?: DependenciasGerenciadas | undefined;
 }
 
 // Lista de ferramentas calculada uma vez, com as do servidor sempre junto: mesma ordem e mesmos bytes em toda chamada
@@ -140,11 +143,45 @@ export async function executarTurno(dep: Dependencias, pedido: PedidoDeTurno, em
   if (estado.ocupado) throw new ConversaOcupadaError(pedido.threadId);
   estado.ocupado = true;
   try {
-    await rodar(dep, pedido, estado, emit, signal);
+    const escolhido = pedido.options?.agente;
+    if (escolhido && escolhido !== "vega") await rodarGerenciado(dep, pedido, estado, escolhido, emit, signal);
+    else await rodar(dep, pedido, estado, emit, signal);
   } finally {
     estado.ocupado = false;
     dep.threads.tocar(estado);
   }
+}
+
+/** Turno com um agente gerenciado (seletor do chat). O Vega de sempre continua como está para quem não escolheu. */
+async function rodarGerenciado(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaConversa, escolhido: string, emit: Emit, signal?: AbortSignal): Promise<void> {
+  const fim = (code: ErroCodigo, message: string): void => {
+    emit({ event: "error", data: { code, message } });
+    emit({ event: "done", data: { stop_reason: "error", turn_cost_usd: 0, thread_spent_usd: round6(estado.gastoUsd), tool_rounds: 0 } });
+  };
+  const g = dep.gerenciado;
+  if (!g) return fim("upstream_auth", "Os agentes gerenciados precisam da conta do Vega (ANTHROPIC_API_KEY_VEGA) neste servidor. Troque para o Vega no seletor.");
+  const agente = g.agentes.get(escolhido);
+  if (!agente) return fim("validation_failed", `O ${escolhido === "edwin-gerenciado" ? "Edwin gerenciado" : escolhido} ainda não está pronto na Claude Platform. Troque para o Vega no seletor.`);
+  if (pedido.message.kind !== "user_text") return fim("validation_failed", "Agente gerenciado não usa confirmação do painel; responda com uma mensagem nova.");
+  estado.gastoUsd = Math.max(estado.gastoUsd, pedido.threadSpentUsd ?? 0);
+  const r = await rodarTurnoGerenciado(
+    g,
+    dep.painelPara(pedido.sessionId),
+    dep.log,
+    {
+      threadId: pedido.threadId,
+      agente,
+      texto: pedido.message.text,
+      mode: pedido.mode,
+      attachments: pedido.message.attachments,
+      history: pedido.history,
+      gastoUsd: estado.gastoUsd,
+      tetoUsd: dep.config.costCeilingUsd,
+    },
+    emit,
+    signal,
+  );
+  estado.gastoUsd += r.custoUsd;
 }
 
 async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaConversa, emit: Emit, signal?: AbortSignal): Promise<void> {

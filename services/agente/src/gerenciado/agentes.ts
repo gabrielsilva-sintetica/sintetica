@@ -1,0 +1,83 @@
+// Agentes gerenciados da Claude Platform (conta do Fernando, `ANTHROPIC_API_KEY_VEGA`) que o chat do painel pode usar no
+// lugar do Vega de sempre (ordem do Gabriel, 02/11: "VEGA e Edwin como os agentes em produção no painel, para testar em
+// execuções MUITO simples e baratas, mas reais"). Os ids moram em `agentes/camadas-piloto/estado.json` (o chat do piloto
+// atualiza); sem o arquivo (Fly), valem os do VEGA abaixo. Ids não são segredo.
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+export type AgenteDoChat = "vega" | "vega-gerenciado" | "edwin-gerenciado";
+export const AGENTES_DO_CHAT = ["vega", "vega-gerenciado", "edwin-gerenciado"] as const;
+
+export interface AgenteGerenciado {
+  chave: Exclude<AgenteDoChat, "vega">;
+  nome: string;
+  agentId: string;
+  /** Sem versão, a sessão usa a última do agente. */
+  versao?: number | undefined;
+  environmentId: string;
+  memoryStoreId?: string | undefined;
+  /** Modelo principal do agente (para o custo por chamada; o conselheiro Opus entra pela conciliação da sessão). */
+  modelo: string;
+}
+
+const PADRAO = {
+  ambiente: "env_01AaMFrNmLx4Vb9SfqpvA2rN",
+  memoria: "memstore_01B6uAZzyGuYBQPvK3GFaVMG",
+  agente: "agent_015AKJPaYcXSVeANUCPDFxoC",
+};
+
+type Estado = Record<string, unknown>;
+
+function lerEstado(arquivo: string | undefined): Estado {
+  const candidatos = [
+    arquivo,
+    path.resolve(process.cwd(), "../../agentes/camadas-piloto/estado.json"),
+    path.resolve(process.cwd(), "agentes/camadas-piloto/estado.json"),
+  ].filter((p): p is string => !!p);
+  for (const p of candidatos) {
+    try {
+      if (existsSync(p)) return JSON.parse(readFileSync(p, "utf8")) as Estado;
+    } catch {
+      /* arquivo ruim: tenta o próximo e, no fim, os ids do VEGA */
+    }
+  }
+  return {};
+}
+
+const texto = (e: Estado, ...chaves: string[]): string | undefined => {
+  for (const k of chaves) if (typeof e[k] === "string" && (e[k] as string).trim()) return (e[k] as string).trim();
+  return undefined;
+};
+const numero = (e: Estado, ...chaves: string[]): number | undefined => {
+  for (const k of chaves) if (typeof e[k] === "number") return e[k] as number;
+  return undefined;
+};
+
+/** Lê os agentes gerenciados disponíveis. O Edwin só entra quando o estado do piloto tem o id dele. */
+export function carregarAgentesGerenciados(arquivo = process.env["AGENTE_GERENCIADOS_ESTADO"]): Map<AgenteGerenciado["chave"], AgenteGerenciado> {
+  const e = lerEstado(arquivo);
+  const ambiente = texto(e, "ambiente") ?? PADRAO.ambiente;
+  const mapa = new Map<AgenteGerenciado["chave"], AgenteGerenciado>();
+  mapa.set("vega-gerenciado", {
+    chave: "vega-gerenciado",
+    nome: "VEGA gerenciado",
+    agentId: texto(e, "agente") ?? PADRAO.agente,
+    versao: numero(e, "versao"),
+    environmentId: ambiente,
+    memoryStoreId: texto(e, "memoria") ?? PADRAO.memoria,
+    modelo: "claude-haiku-5-5",
+  });
+  const edwin = texto(e, "edwin_agente", "agente_edwin", "edwin");
+  if (edwin) {
+    mapa.set("edwin-gerenciado", {
+      chave: "edwin-gerenciado",
+      nome: "Edwin gerenciado",
+      agentId: edwin,
+      versao: numero(e, "edwin_versao", "versao_edwin"),
+      environmentId: texto(e, "edwin_ambiente", "ambiente_edwin") ?? ambiente,
+      memoryStoreId: texto(e, "edwin_memoria", "memoria_edwin", "memoria"),
+      modelo: "claude-haiku-5-5",
+    });
+  }
+  return mapa;
+}
