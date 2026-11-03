@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+// Grava as regras do Gabriel por extenso (docs/integracoes/regras-do-gabriel-para-o-vega.txt) como memória fixa do Vega:
+// uma entrada por projeto em painel.memoria (fonte=metodo, chave regras-do-gabriel:<projeto>:vega). Idempotente (upsert).
+// Roda na VPS: node scripts/avisos/gravar-regras-na-memoria.mjs [--seco]. Env (só nome): PAINEL_DATABASE_URL.
+import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const url = process.env.PAINEL_DATABASE_URL;
+if (!url) { console.error('falta PAINEL_DATABASE_URL'); process.exit(2); }
+const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const texto = readFileSync(path.join(raiz, 'docs/integracoes/regras-do-gabriel-para-o-vega.txt'), 'utf8').replace(/\r\n/g, '\n').trimEnd();
+const tag = `r${randomBytes(6).toString('hex')}`;
+const psql = (sql) => {
+  const r = spawnSync('psql', [url, '-v', 'ON_ERROR_STOP=1', '-At'], { input: sql, encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.status !== 0) throw new Error((r.stderr || '').split(url)[0].slice(0, 400));
+  return r.stdout.trim();
+};
+if (process.argv.includes('--seco')) { console.log(psql('select count(distinct projeto) from painel.memoria')); process.exit(0); }
+psql(`
+insert into painel.memoria (projeto, agente, fonte, chave, titulo, resumo, texto, caminho, meta)
+select p.projeto, 'vega', 'metodo', 'regras-do-gabriel:' || p.projeto || ':vega', 'Regras do Gabriel (por extenso)',
+       'Regras do Gabriel para o Vega: nunca afirmar sem testar, terceirizar com a frota, método do leitor, ler_md_repositorio para MDs, nenhum agente abre o Vega, nenhuma compra, cofre de acessos, pedido exato.',
+       $${tag}$${texto}$${tag}$, 'docs/integracoes/regras-do-gabriel-para-o-vega.txt', jsonb_build_object('fixa', true, 'versao', 1)
+  from (select distinct projeto from painel.memoria) p
+on conflict (fonte, chave) do update set texto = excluded.texto, resumo = excluded.resumo, meta = excluded.meta, atualizado_em = now();`);
+console.log(psql(`select count(*) || ' entradas; iguais ao texto: ' || count(*) filter (where texto = $${tag}$${texto}$${tag}$) from painel.memoria where fonte = 'metodo' and chave like 'regras-do-gabriel:%'`));
