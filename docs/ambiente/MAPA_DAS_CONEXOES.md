@@ -253,6 +253,12 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **O que é:** Gemini API (AI Studio, nível gratuito; sem compra): transcrição de voz do Vega (`app/api/voz/transcrever`), rádio, upscaling pelo Gemini do navegador.
 - **Env:** `GEMINI_API_KEY`, `GEMINI_RADIO_MODELOS`. **Checar:** `curl -s -H "x-goog-api-key: $GEMINI_API_KEY" https://generativelanguage.googleapis.com/v1beta/models`.
 
+### catalogo-workers-e-vms
+- **O que é:** catálogo (pesquisa de 03/11/2026) dos Workers e VMs gratuitos que ainda não estavam no painel (Kimi, Qwen, Z.ai, Dola, Le Chat, Perplexity, Copilot, Meta AI, NotebookLM, DeepWiki, Jina, Groq, OpenRouter, Cloudflare Workers AI, NVIDIA NIM, Kaggle, Lightning, Modal, Codespaces, Hugging Face). Cada um tem ficha em `painel.manual_de_bordo` e 2 a 3 vagas de conta em `painel.ai_accounts` (estado `pending_login`, sem credencial). Pesquisa, rodízio entre máquinas e passo a passo: `docs/integracoes/catalogo-workers-e-vms.md`.
+- **Falar:** chat de navegador = Worker (`a2a worker upsert`); API = HTTP com chave do cofre (rótulo = label da vaga). Rastro de cada conta: `painel.conta_rastro_gravar` e `painel.contas_rastro_listar` (RPC, só `service_role`; recusa chave com cara de senha).
+- **Cofre:** o rótulo de cada conta é o label da vaga (`kimi-1`, `kaggle-2`...); senha só no cofre. **Estado:** nenhuma conta criada ainda; nada foi chamado.
+- **Checar:** `a2a manual` (fichas) e `painel.contas_rastro_listar('{}')` (etapa de cada conta). **Se cair:** o limite real está na tela de uso da própria conta; anote em `limite_visto`.
+
 ### openai-e-xai
 - **O que é:** `OPENAI_API_KEY` (organização Personal, **sem crédito**: chamada de modelo falha) e `XAI_API_KEY` (não criada; a frota usa o Grok pelo app). Codex CLI usa o login do ChatGPT (`env -u OPENAI_API_KEY codex ...`).
 

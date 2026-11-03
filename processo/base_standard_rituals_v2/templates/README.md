@@ -11,6 +11,7 @@
 
 Arquivos desta pasta (R3):
 
+- `CONTEXTO_DA_EMPRESA.md` e `CONTEXTO_DO_PROJETO.md`: os 2 MDs base de todo projeto (padrão em `processo/11_*`)
 - `MD_EXECUCAO_BRANCH.md`
 - `RISCOS_ASSUMIDOS.md`
 - `TASK_PACKET.md`

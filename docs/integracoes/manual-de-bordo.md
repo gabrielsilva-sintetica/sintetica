@@ -97,14 +97,15 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 - **Candidatas** (gratuitas, sem cartão):
   - Kaggle Notebooks: cerca de 30 h de GPU por semana;
   - GitHub Codespaces: 120 horas-núcleo por mês, só CPU;
-  - Lightning AI e Modal: ainda a conferir. O Modal fica fora se pedir cartão.
+  - Lightning AI e Modal: limites vistos em 03/11/2026 em `catalogo-workers-e-vms.md` (Lightning: até 30 créditos, Studio grátis sem cartão; Modal: se pedir cartão, fica fora);
+  - Hugging Face ZeroGPU: usar Spaces é grátis; hospedar exige plano pago.
   A Google Cloud e a Azure pedem cartão: estão fora.
 
 ### Workers
 - **DeepSeek** (`deepseek_web`, Google pessoal do Gabriel): o primeiro destino de texto.
 - **Gemini** (`gemini_web`), **ChatGPT** (`chatgpt_web`, `gpt-pessoal`), **Grok** (`grok_web`; conta `grok-2` da Sintetica primeiro, 4x de uso; `grok-1` de reserva) e **Claude** (`claude_web`): cada um na sua faixa.
 - **Origin** (`origin_web`, provedor `cursor`): repositório pontual pelo navegador (conta `cursor-2` da Sintetica primeiro; `cursor-1` de reserva).
-- **Candidatos:** Kimi (documentos longos e pesquisa), Qwen Chat (multiuso, inclusive imagem), GLM do z.ai (código e artefatos) e Doubao (imagem rápida), todos com chat web gratuito. Já se usam onde for possível (pedido do Gabriel); o status diz só se o Grok Machine já criou a conta e testou.
+- **Candidatos:** Kimi (documentos longos e pesquisa), Qwen Chat (multiuso, inclusive imagem), GLM do z.ai (código e artefatos) e Doubao (hoje Dola, o internacional, porque o doubao.com bloqueia por região; imagem rápida), todos com chat web gratuito. A pesquisa de 03/11/2026 acrescentou Le Chat, Perplexity, Copilot, Meta AI, NotebookLM, DeepWiki (leitor de repositório público), Jina Reader, Ideogram, Leonardo e as APIs gratuitas (Gemini, Groq, OpenRouter, Cloudflare, NVIDIA, Mistral), com 2 a 3 vagas de conta cada: limites, classificação por uso e passo a passo em `docs/integracoes/catalogo-workers-e-vms.md`. Já se usam onde for possível (pedido do Gabriel); o status diz só se o Grok Machine já criou a conta e testou.
 - **Workers extras, o tempo inteiro.** Os gratuitos (DeepSeek, Kimi, Qwen, GLM e Doubao) servem para:
   - elementos gráficos básicos;
   - análise de documentos;
