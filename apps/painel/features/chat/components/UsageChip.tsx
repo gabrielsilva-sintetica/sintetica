@@ -10,7 +10,8 @@ interface UsageChipProps {
   usage: UsageMetrics | null;
 }
 
-/** Custo e cache da conversa como o chip do site (mono, ponto de luz); abre o detalhe em vidro com a barra do teto. */
+/** Custo e cache da conversa como o chip do site (mono, ponto de luz); abre o detalhe em vidro com a barra do teto.
+ *  Abaixo de um centavo mostra 4 casas (os turnos do VEGA gerenciado custam frações de centavo). */
 export const UsageChip: React.FC<UsageChipProps> = ({ usage: usoRecebido }) => {
   const [showDetails, setShowDetails] = useState(false);
   const semDados = usoRecebido === null;
@@ -52,7 +53,7 @@ export const UsageChip: React.FC<UsageChipProps> = ({ usage: usoRecebido }) => {
         className={`${c.usoChip} ${isNearCeiling ? c.usoChipAlerta : ''}`}
       >
         <span className={c.usoPonto} aria-hidden="true" />
-        <span>{semDados ? '—' : `$${usage.threadSpentUsd.toFixed(2)}`}</span>
+        <span>{semDados ? '—' : `$${usage.threadSpentUsd.toFixed(usage.threadSpentUsd > 0 && usage.threadSpentUsd < 0.01 ? 4 : 2)}`}</span>
         <span className={c.usoApagado}>/ {usage.ceilingUsd > 0 ? `$${usage.ceilingUsd.toFixed(2)}` : '—'}</span>
         <span className={c.usoSeparador} aria-hidden="true" />
         <span className={cacheNaMeta ? c.usoOk : undefined}>{semDados ? '—' : `${cacheHitPercent}%`} cache</span>
