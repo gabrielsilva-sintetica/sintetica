@@ -22,6 +22,7 @@ import {
   nomeDaConta,
   testarConta,
   type Conta,
+  type ServicoDoCatalogo,
 } from "./api";
 import s from "./contas.module.css";
 
@@ -41,7 +42,7 @@ function Linha({ rotulo, children }: { rotulo: string; children: React.ReactNode
   );
 }
 
-function CartaoDaConta({ c, aoColar, aoMudou }: { c: Conta; aoColar: (c: Conta) => void; aoMudou: () => void }) {
+function CartaoDaConta({ c, servico, aoColar, aoMudou }: { c: Conta; servico: ServicoDoCatalogo | undefined; aoColar: (c: Conta) => void; aoMudou: () => void }) {
   const toast = useToast();
   const [ocupada, setOcupada] = useState<string | null>(null);
   const estado = ROTULOS_DO_ESTADO[c.estado];
@@ -93,7 +94,7 @@ function CartaoDaConta({ c, aoColar, aoMudou }: { c: Conta; aoColar: (c: Conta) 
         {c.limitResetsAt ? <Linha rotulo="Renova">{dataHora(c.limitResetsAt)}</Linha> : null}
         {t ? (
           <Linha rotulo="Último teste">
-            {t.ok === true ? "passou" : t.ok === false ? <span className={s.aviso}>falhou</span> : "sem prova automática"}
+            {t.ok === true ? "passou" : t.ok === false ? <span className={s.aviso}>falhou</span> : t.motivo ?? "sem prova automática"}
             {t.http !== null ? ` · HTTP ${t.http}` : ""}
             {t.ms !== null ? ` · ${t.ms} ms` : ""}
             {t.em ? ` · ${dataHora(t.em)}` : ""}
@@ -102,16 +103,16 @@ function CartaoDaConta({ c, aoColar, aoMudou }: { c: Conta; aoColar: (c: Conta) 
       </dl>
       {c.notas ? <p className={s.notas}>{c.notas}</p> : null}
       <footer className={s.contaAcoes}>
-        {c.servico ? (
+        {servico ? (
           <Button size="sm" variant="secondary" icon={<RefreshCw size={14} />} loading={ocupada === "testar"} onClick={() => void testar()}>Testar de novo</Button>
         ) : null}
-        {c.tipo === "api_modelo" && c.servico ? (
+        {servico && c.tipo === "api_modelo" ? (
           <Button size="sm" variant={c.estado === "pending_login" ? "primary" : "ghost"} icon={<KeyRound size={14} />} onClick={() => aoColar(c)}>
             {c.segredoNoCofre ? "Trocar chave" : "Colar chave"}
           </Button>
         ) : null}
-        {c.estado === "pending_login" && c.tipo !== "api_modelo" ? (
-          <Button size="sm" variant="primary" loading={ocupada === "login"} onClick={() => void loginFeito()}>Login feito</Button>
+        {c.estado === "pending_login" && (c.tipo !== "api_modelo" || (servico && !servico.temTeste && c.segredoNoCofre)) ? (
+          <Button size="sm" variant="primary" loading={ocupada === "login"} onClick={() => void loginFeito()}>{c.tipo === "api_modelo" ? "Marcar como ativa" : "Login feito"}</Button>
         ) : null}
       </footer>
     </article>
@@ -168,12 +169,12 @@ export function Contas() {
           <div className={s.numeros}>
             <StatTile title="Contas" value={String(r.contas.length)} subtitle={`${grupos.length} tipos`} />
             <StatTile title="Ativas" value={String(ativas)} subtitle="com teste ou login confirmado" />
-            <StatTile title="Aguardando login ou chave" value={String(pendentes.length)} subtitle={pendentes.length ? pendentes.map((p) => p.label).join(", ") : "nenhuma vaga pendente"} />
+            <StatTile title="Aguardando login ou chave" value={String(pendentes.length)} subtitle={pendentes.length ? "vagas listadas abaixo" : "nenhuma vaga pendente"} />
           </div>
 
           {pendentes.length ? (
             <div className={s.faixa} role="status">
-              <strong>{pendentes.length === 1 ? "1 vaga aguardando" : `${pendentes.length} vagas aguardando`}:</strong> {pendentes.map((p) => p.label).join(", ")}. Cole a chave ou confirme o login no cartão da conta.
+              <strong>{pendentes.length === 1 ? "1 vaga aguardando" : `${pendentes.length} vagas aguardando`}:</strong> {pendentes.slice(0, 6).map((p) => p.label).join(", ")}{pendentes.length > 6 ? ` e mais ${pendentes.length - 6}` : ""}. Cole a chave ou confirme o login no cartão da conta.
             </div>
           ) : null}
 
@@ -185,7 +186,7 @@ export function Contas() {
               <p className={s.descricao}>{NOMES_DOS_TIPOS[g.tipo].descricao}</p>
               <div className={s.grade}>
                 {g.contas.map((c) => (
-                  <CartaoDaConta key={c.label} c={c} aoColar={colarChave} aoMudou={recurso.refresh} />
+                  <CartaoDaConta key={c.label} c={c} servico={catalogo.data?.find((x) => x.slug === c.servico)} aoColar={colarChave} aoMudou={recurso.refresh} />
                 ))}
               </div>
             </section>
