@@ -1,5 +1,7 @@
 # Rotina diária de memórias (uma por bot, uma vez por dia)
 
+> **SUSPENSA em 03/11/2026 (ordem do Gabriel: proibida qualquer cronicidade).** Nenhum bot cria esta rotina. Como as memórias passam a ser gravadas (por exemplo, quando o Atlas acordar o bot pelo webhook) fica para o Gabriel decidir; nada foi definido.
+
 > Pedido do Gabriel (03/11/2026): uma vez por dia, cada Grok Bot grava as memórias relevantes das últimas 24 h de execução num MD do repositório. O Atlas lê esses MDs (`ler_md_repositorio`; o espelho sincroniza a cada 10 min) para a troca de contas. Contrato: `docs/integracoes/registro-de-tarefas-e-troca-de-contas.md` (seção 2.5). Vale para os dois grupos (principal e secundária).
 
 ## Rotina
