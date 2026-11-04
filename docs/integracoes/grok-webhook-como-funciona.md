@@ -41,3 +41,24 @@
 ---
 > Mensagem do Gabriel (03/11/2026). **Não crie nenhuma rotina, automação ou webhook; só leia e responda.** Objetivo: saber se existe, nesta máquina, algum jeito de iniciar uma execução de bot a partir de um programa local, sem webhook e sem rotina. Rode e cole o resultado (sem segredos): 1) `ps aux | grep -i -E "grok|bot"` e a lista de processos do app do Grok Bot; 2) `ss -ltnp` (portas locais abertas e o processo de cada uma); 3) `ls ~ ~/.grok* ~/.config 2>/dev/null` e `which -a grok grokbot grok-bot 2>/dev/null`; 4) `xdg-mime query default x-scheme-handler/grokbot` e se `xdg-open "grokbot://"` tem tratador (não abra nada); 5) existe pasta que o bot **observa sozinho** (arquivo novo que vira mensagem ou execução)? 6) o Grok Bot tem execução local ("local execution") nesta máquina e em que modo? 7) um processo em segundo plano (`nohup ... &`) sobrevive ao fim da execução do bot, e por quanto tempo? 8) qual o tempo máximo de uma ferramenta de shell numa execução? Responda com `a2a responder` e diga, para cada item, "vi: <o que apareceu>" ou "não consegui".
 ---
+
+## 6. Os dois testes (ordem do Gabriel, 03/11/2026): rotina só por clique ou webhook, e o programa acordando o Grok
+**Onde rodar:** na conta nova (`grok-3`), porque a `grok-2` está no limite semanal e a `grok-1` só renova em 05/11 (00h de Brasília). Cada teste é feito pelo Grok Machine dessa conta, uma vez, e ninguém cria rotina fora do que está escrito.
+
+### Teste A: rotina SEM agenda, que só roda por clique (Test) ou webhook
+**O que a doc permite [VISTO]:** "uma rotina roda por agenda **ou** quando algo acontece"; o **Test** roda na hora; rotina nova **não roda ao ser criada**; webhook é um dos gatilhos de evento. **O que a doc não diz:** se o app **salva** uma rotina com só o gatilho de webhook (um relato de terceiro diz que sim). Só o teste responde.
+
+Mensagem ao Grok Machine da `grok-3` (cole abaixo da linha):
+---
+> Mensagem do Gabriel (03/11/2026). Teste A, **uma única rotina**, sem agenda. 1) Crie a rotina "Despertar por webhook" com **somente o gatilho de webhook** e **nenhum gatilho de agenda/cron**; instrução: "carregar ~/.sintetica/grok-bots/.env.<seu-slug>; rodar `a2a comandos` (só os seus), executar cada um, `a2a responder`, `a2a ack`; se não houver comando, encerrar sem fazer mais nada". 2) Abra a rotina e confira, na tela **When to run / Quando executar**, que **não existe agenda**; diga exatamente o que a tela mostra. Se o app **exigir** agenda para salvar, **não salve com agenda**: apague o rascunho e me avise. 3) Não copie URL nem chave (o Gabriel as entrega ao cofre: `a2a acesso gravar --rotulo webhook-ciclo-<slug> --servico "Grok rotina" --url <URL> --senha <chave>`). 4) Clique em **Test** uma vez e diga se rodou e quanto tempo levou. 5) Espere 30 minutos **sem mexer em nada** e diga se a rotina rodou sozinha (deve ser zero execuções) olhando o histórico dela. 6) Responda "funcionou: <o que viu>" ou "não testei".
+---
+**Como conferir sem IA:** `painel.events` do bot (não pode aparecer nenhum evento sem comando) e o uso semanal em grok.com antes e depois (anotar o %). **Depois do teste:** o ouvinte dispara o webhook com `a2a ouvinte testar --bot <slug>` e mede o tempo de resposta (esperado 10 a 20 s, medida de 30/10).
+**Se o app não salvar sem agenda:** não há rotina só por clique; sobra o webhook da rotina existente ou o gatilho de **e-mail para o endereço do Bot**, que também é gatilho de rotina (sem agenda) e o ouvinte poderia acionar enviando um e-mail. **[NÃO TESTEI]**; mesma pergunta: o app salva sem agenda?
+
+### Teste B: o programa instalado "acordando" o Grok
+**Premissa honesta [VISTO no repositório]:** nada que o programa grave ou envie localmente inicia uma execução do bot; ele só enfileira, coleta e envia ao Supabase. "Treinar" o Grok no conceito não cria um jeito de ele ouvir: uma execução só começa por webhook, evento de rotina, pessoa no chat ou **Test**. O que dá para **medir** sem criar rotina:
+1. **Inventário do box** (mensagem da seção 5): se existir tratador local, porta ou pasta observada, há caminho; se não, o Teste A é o caminho.
+2. **Execução aberta esperando comando:** uma pessoa abre o chat do bot e manda "rode `a2a comandos --esperar` e responda a cada comando"; medir (a) quanto o bot sobrevive, (b) quantos tokens/ % de uso por hora ele gasta parado e (c) o que acontece quando chega um comando. O `--esperar` atual nunca termina (`cli/bin/a2a.js:349`); pode precisar de uma versão que **termine ao receber o comando**. Só medindo se sabe se compensa; **não** liga por tempo.
+3. **Instrução no prompt** (já vale): bot não cria rotina com agenda; ao ser acordado, vai direto ao `a2a comandos`.
+
+**Critério de sucesso (ambos):** o Grok executa **só** quando há comando; zero eventos e zero execuções com a fila vazia; tempo de resposta medido; uso semanal anotado antes e depois.
