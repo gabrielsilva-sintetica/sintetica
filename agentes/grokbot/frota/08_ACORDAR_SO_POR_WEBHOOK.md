@@ -10,16 +10,14 @@ O Grok **nunca acorda por tempo**. Toda rotina de bot no Grok tem **só o gatilh
 | **Comando novo na fila** para o bot | o `a2a ouvinte` (código, espia a fila a cada 3 s) dispara o webhook da rotina do bot (cofre `webhook-ciclo-<slug>`) | só o turno do bot, e só com trabalho |
 | **Atlas** (troca de conta, retorno de grupo, criação de chats) | webhook do bot | idem |
 | **Memórias diárias** | 1 rotina por bot, 1 vez por dia (já é assim) | 1 turno por dia por bot |
-| Observação por tempo, "Ciclo A2A", qualquer cron de 5 min | **nada disso existe mais** | zero |
+| Observação por tempo, "Ciclo A2A", qualquer rotina ou cron de 5 min | **nada disso existe mais** (proibido) | zero |
 
 O que a "Observação" fazia por tempo (olhar execuções, soltar dados no programa local) passa a ser **código**: o `a2a ouvinte` já coleta máquina, bots vivos, commits e registro de tarefas sem modelo (`coleta.js`) e envia ao Supabase. Se for preciso o bot olhar uma execução em andamento, é o turno dele que olha, aberto por comando ou webhook.
 
-## 2. Quem mantém o ouvinte vivo sem rotina de IA
-A rotina de 5 min chamava `a2a ouvinte ligar` para garantir o programa. Sem ela, **um cron do sistema** (código, zero IA), na máquina onde o ouvinte roda:
-```cron
-* * * * * a2a ouvinte ligar >> ~/.a2a/ouvinte-guarda.log 2>&1
-```
-(`ligar` só inicia se não estiver rodando.) Conferir: `a2a ouvinte estado` e o agente "Ouvinte da fila" na frota. **Não testei** esse cron: o ouvinte roda na VM do Grok, não aqui.
+## 2. Quem mantém o ouvinte vivo (sem rotina e sem cron)
+Ordem do Gabriel (03/11/2026): **proibida qualquer solução que dependa de rotina de 5 minutos**, porque ciclos por tempo podem virar referência circular (o bot escreve, o escrito acorda alguém, que escreve de novo) e gastar tokens até acabar todos. Por isso o ouvinte não é religado por agendamento: roda como **serviço do sistema que reinicia sozinho se cair** (systemd `Restart=always`, ou o equivalente da máquina), sem polling por tempo e sem IA. Conferir: `a2a ouvinte estado` e o agente "Ouvinte da fila" na frota. **Não instalei nem testei:** o ouvinte roda na VM do Grok, não aqui.
+
+**Cuidado com laço:** o ouvinte só pode acordar o bot por **comando de outra origem** (painel, Atlas, outro bot). Comando, evento ou aviso que o próprio bot gravou **não** pode gerar webhook para ele mesmo. **Não verifiquei** no código do ouvinte se isso já é garantido; conferir antes de religar os bots.
 
 ## 3. Se o webhook falhar
 Não há rotina de reserva. O ouvinte repete o webhook (até 3 vezes) e, se continuar falhando, o comando fica `pending` e o Atlas abre uma notificação ao Gabriel (painel `/notificacoes`). Webhook novo = URL e chave novas no cofre (`webhook-ciclo-<slug>`).
@@ -37,5 +35,8 @@ Hoje o navegador do app não está logado no Grok, e login é com o Gabriel. Dua
 - `a2a ouvinte estado`: fila_ok, entregas e tempo mediano.
 - grok.com/automations de cada conta: só webhook e memória diária.
 
-## 6. Próximo passo de código (sugestão, não feito)
-Se quiserem que a observação de uma **execução longa** continue por tempo, o `a2a ouvinte` pode disparar o webhook do bot a cada N minutos **somente enquanto houver `registro_tarefas` em andamento daquele bot**, e nunca com fila e execuções vazias. Depende da decisão do Gabriel.
+## 6. O que continua proibido
+Nenhum acordar por tempo, nem por código: nada de rotina de 5 minutos, nem "só enquanto houver tarefa", nem reserva de cron. Se o webhook cair, vale a seção 3.
+
+## 7. Para decidir (não mexi)
+Rotinas que ainda existem por tempo e envolvem o Grok: **Memórias diárias** (1 por dia por bot; mantidas) e a **Nota do dia da Central de Comando, a cada 4 h pelo Grok Machine** (`rotinas/central_nota_do_dia.md`). A **Amostra da Central** (cron */5) é código sem IA (`rotinas/central_amostra.md`), mas é um agendamento de 5 min: diga se também sai.
