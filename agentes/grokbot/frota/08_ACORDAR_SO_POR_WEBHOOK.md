@@ -40,3 +40,6 @@ Nenhum acordar por tempo, nem por código: nada de rotina de 5 minutos, nem "só
 
 ## 7. Para decidir (não mexi)
 Rotinas que ainda existem por tempo e envolvem o Grok: **Memórias diárias** (1 por dia por bot; mantidas) e a **Nota do dia da Central de Comando, a cada 4 h pelo Grok Machine** (`rotinas/central_nota_do_dia.md`). A **Amostra da Central** (cron */5) é código sem IA (`rotinas/central_amostra.md`), mas é um agendamento de 5 min: diga se também sai.
+
+## 8. Conta nova (`grok-3`): nenhuma rotina de qualquer tipo
+Ordem do Gabriel (03/11/2026): na próxima conta do Grok, **não criar rotina nenhuma** no Grok Bot (nem webhook, nem memória diária). Como o webhook é gatilho de uma rotina, essa conta **não pode ser acordada por código**; as opções estão em `docs/integracoes/grok-webhook-como-funciona.md`, seção 4. Até ele decidir, **nenhum bot e nenhuma rotina** nasce nela.
