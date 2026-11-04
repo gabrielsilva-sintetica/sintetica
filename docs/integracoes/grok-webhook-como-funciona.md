@@ -26,3 +26,18 @@
 - Sem rotina não existe webhook (o gatilho mora na rotina) e, portanto, **não há acordar por código**. Isso inclui as "Memórias diárias" (também são rotinas).
 - Opções (decisão do Gabriel): **(a)** conta `grok-3` só como Worker de chat (uso por navegador, sem Grok Bot nenhum); **(b)** Grok Bot sem rotinas, que só age quando alguém escreve nele; **(c)** abrir **uma única** rotina só com webhook, sem agenda, em cada bot que precise ser acordado pelo ouvinte/Atlas (exceção à ordem; fica por conta dele).
 - Enquanto não decidir, a vaga `grok-3` não cria bot nem rotina.
+
+## 5. Tudo pelo programa instalado (ouvinte) e envio de webhook; e ligar sem webhook? (ordem do Gabriel, 03/11/2026)
+**Entendido:** toda comunicação passa pelo software instalado na máquina do Grok (o `a2a ouvinte`, que espia a fila e agora também envia dados ao Supabase) e pelo **envio** do webhook; nada de rotina por tempo, e na conta nova nenhuma rotina.
+
+**O que o ouvinte já faz sem Grok (código, zero crédito):** espia a fila a cada 3 s; coleta máquina, bots vivos, commits e registro de tarefas (`coleta.js`); envia ao Supabase o que o bot soltou em `~/.a2a/outbox` (idempotente, com reenvio). Esse é o caminho para **tirar trabalho mecânico dos bots**: se é coleta, envio ou registro, o programa faz; o Grok só entra quando precisa **pensar**.
+
+**Ligar o bot sem o webhook dele:**
+- **O que sei [VISTO no repositório]:** a investigação do Grok Machine (30/10, `00_METODO_DA_FROTA.md`, "Quem acorda quem") concluiu que **não há como acordar um Grok Bot de dentro da máquina**: sem CLI, socket ou tratador do `grokbot://` no box. O ouvinte envia dados **para o Supabase** (saída); nenhum dado enviado ou gravado localmente **inicia uma execução** do bot. Uma execução só começa por webhook de rotina, por uma pessoa escrevendo no chat ou pelo botão **Test**.
+- **Ideia a testar [NÃO TESTEI]:** uma execução que fica **aberta e bloqueada** esperando comando (`a2a comandos --esperar`), iniciada uma vez por uma pessoa. Não vira rotina nem ciclo por tempo. **Duvidas reais:** o `--esperar` atual **nunca termina** (laço de 10 s dentro do comando, `cli/bin/a2a.js:349`), então o bot teria de ler a saída de um processo em andamento, e cada leitura gasta tokens; a execução pode ser cortada por limite de tempo da ferramenta; e a saída que volta ao contexto cresce. Só vale se medido.
+- **Teste proposto (leitura, sem criar rotina):** pedir ao Grok Machine B, uma vez, o inventário do box e as respostas abaixo; ele não cria nada.
+
+### Mensagem de inventário (para o Grok Machine B; cole abaixo da linha)
+---
+> Mensagem do Gabriel (03/11/2026). **Não crie nenhuma rotina, automação ou webhook; só leia e responda.** Objetivo: saber se existe, nesta máquina, algum jeito de iniciar uma execução de bot a partir de um programa local, sem webhook e sem rotina. Rode e cole o resultado (sem segredos): 1) `ps aux | grep -i -E "grok|bot"` e a lista de processos do app do Grok Bot; 2) `ss -ltnp` (portas locais abertas e o processo de cada uma); 3) `ls ~ ~/.grok* ~/.config 2>/dev/null` e `which -a grok grokbot grok-bot 2>/dev/null`; 4) `xdg-mime query default x-scheme-handler/grokbot` e se `xdg-open "grokbot://"` tem tratador (não abra nada); 5) existe pasta que o bot **observa sozinho** (arquivo novo que vira mensagem ou execução)? 6) o Grok Bot tem execução local ("local execution") nesta máquina e em que modo? 7) um processo em segundo plano (`nohup ... &`) sobrevive ao fim da execução do bot, e por quanto tempo? 8) qual o tempo máximo de uma ferramenta de shell numa execução? Responda com `a2a responder` e diga, para cada item, "vi: <o que apareceu>" ou "não consegui".
+---
