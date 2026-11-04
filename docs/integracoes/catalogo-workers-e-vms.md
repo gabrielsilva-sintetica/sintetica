@@ -14,6 +14,10 @@
 Muitos serviços não publicam o limite do gratuito: o número exato só aparece logado, na tela de uso da conta. Por isso o campo `limite_visto` do rastro (seção 8) existe: quem criar a conta anota o que a tela mostrou.
 
 ## 1. Mapa rápido
+
+> Dois grupos, que não se misturam: **Workers** = chats que o agente usa **por navegador logado** (uma conta por perfil do Chrome); **APIs de modelo** = chamadas HTTP com chave, usadas por código. **Esta rodada foca só nos Workers** (seção 1A). As APIs (1B) e as VMs (seção 2) ficam para depois.
+
+### 1A. Workers (chat de navegador)
 | Serviço | O que é grátis hoje (resumo) | Bom em | Login | Worker pelo navegador | Por onde o Atlas/CLI chega | Confiança |
 |---|---|---|---|---|---|---|
 | **Kimi** | plano Free: 1 tarefa de Agente por vez, 2 projetos de 500 MB, 2 tarefas agendadas; chat comum de limite não publicado | documento longo, PDF, pesquisa | Google | sim (abre sem login) | só navegador | VISTO (preços) / TERCEIROS (chat) |
@@ -21,12 +25,20 @@ Muitos serviços não publicam o limite do gratuito: o número exato só aparece
 | **Z.ai (GLM)** | chat grátis (GLM-5.3-Flash); API: GLM-4.7-Flash, 4.5-Flash e 4.6V-Flash grátis | código, artefatos, visão (4.6V) | "Sign in" | sim | API HTTP com chave | VISTO (docs.z.ai) |
 | **Dola (Doubao internacional)** | grátis; limite e modelo de imagem não publicados | imagem rápida, texto curto | "Entrar" | sim | só navegador | VISTO (abre) / NÃO CONFIRMEI (limites) |
 | **Mistral Le Chat** | Free: mensagens, buscas e sessões de código "limitadas", imagem básica, 100+ conectores | texto, busca, imagem básica | e-mail ou Google | sim, mas o navegador do app pegou verificação anti-bot | API (plano Experiment) | VISTO (sem números) |
-| **Mistral API** | nível gratuito de limites baixos; números só no console | embeddings, texto | mesma conta | n/a | HTTP com chave | TERCEIROS |
 | **Perplexity** | busca padrão livre; cerca de 3 a 5 buscas Pro por dia | pesquisa com fontes citadas | Google | sim | só navegador | TERCEIROS |
 | **Microsoft Copilot** | grátis com conta Microsoft; cerca de 15 imagens rápidas por dia | texto, imagem simples | conta Microsoft | sim | só navegador | VISTO (exige login) / TERCEIROS |
 | **Meta AI** | grátis com conta Meta; vídeo só a partir de imagem; Brasil incerto | imagem, conversa | Facebook/Instagram | página não renderizou no navegador do app | só navegador | NÃO CONFIRMEI |
 | **NotebookLM ("Gemini Notebook")** | 100 cadernos, 50 fontes por caderno, 500 mil palavras ou 200 MB por fonte, cerca de 50 consultas por dia | ler muitos documentos juntos com citação | Google | sim | só navegador | VISTO (rename) / TERCEIROS (limites) |
 | **DeepWiki** | MCP e site grátis, sem login, repositórios públicos já indexados | **repositório externo público** | nenhum | n/a | **MCP** `https://mcp.deepwiki.com/mcp` | VISTO (docs da Devin e site) |
+| **Ideogram** | cerca de 10 prompts/dia (terceiros) | imagem com texto legível | Google | sim | só navegador | TERCEIROS |
+| **Leonardo** | cerca de 150 créditos/dia (terceiros) | imagem em volume | Google | sim | só navegador | TERCEIROS |
+
+**Workers que já estão homologados** (ver `manual-de-bordo.md`): DeepSeek, Gemini, ChatGPT, Grok, Claude e Origin (Cursor). Na lista desta rodada eles só **ganham vagas e têm o login conferido**.
+
+### 1B. APIs de modelo (depois)
+| Serviço | O que é grátis hoje (resumo) | Bom em | Login | Worker pelo navegador | Por onde o Atlas/CLI chega | Confiança |
+|---|---|---|---|---|---|---|
+| **Mistral API** | nível gratuito de limites baixos; números só no console | embeddings, texto | mesma conta | n/a | HTTP com chave | TERCEIROS |
 | **Jina Reader / embeddings** | sem chave: 20 req/min; chave nova: 10 milhões de tokens | **site ou PDF vira markdown**; embeddings | chave | n/a | HTTP `r.jina.ai/<url>` | TERCEIROS |
 | **Gemini API (AI Studio)** | nível gratuito por projeto; Pro sem gratuito (terceiros); números só no AI Studio | texto longo, visão, PDF, embeddings | Google | n/a | HTTP com chave (`gemini-api` já no cofre) | VISTO (regra por projeto) / TERCEIROS (números divergem) |
 | **Groq** | terceiros: 30 req/min, 1.000/dia, 200 mil tokens/dia | texto rápido, JSON | Google | n/a | HTTP estilo OpenAI | TERCEIROS |
@@ -35,8 +47,6 @@ Muitos serviços não publicam o limite do gratuito: o número exato só aparece
 | **NVIDIA NIM** | cerca de 40 req/min, sem cartão (terceiros) | modelos abertos | conta de desenvolvedor | n/a | HTTP estilo OpenAI | TERCEIROS |
 | **GitHub Models** | playground e API grátis, em prévia pública | código simples | GitHub | n/a | HTTP com token do GitHub | NÃO CONFIRMEI (um terceiro diz que foi desligado em 30/07/2026) |
 | **Cerebras** | provável só avaliação de 30 dias e meio de pagamento exigido | texto muito rápido | conta | n/a | HTTP estilo OpenAI | TERCEIROS; **se pedir cartão, fora** |
-| **Ideogram** | cerca de 10 prompts/dia (terceiros) | imagem com texto legível | Google | sim | só navegador | TERCEIROS |
-| **Leonardo** | cerca de 150 créditos/dia (terceiros) | imagem em volume | Google | sim | só navegador | TERCEIROS |
 
 Já homologados e fora desta lista: DeepSeek (sem limite), Gemini, ChatGPT, Grok, Claude e Origin (ver `manual-de-bordo.md`).
 
@@ -123,6 +133,8 @@ Exceções já gravadas no painel (`metadata.email_planejado` de cada vaga; não
 | **Perplexity** (`perplexity-1,2`) | https://www.perplexity.ai | Google | recusar o teste de Pro |
 | **Copilot** (`copilot-1,2`) | https://copilot.com | conta Microsoft com e-mail real | recusar Microsoft 365/Copilot Pro |
 | **Meta AI** (`meta-1,2`) | https://www.meta.ai | só se o Gabriel aceitar usar conta Meta | disponibilidade no Brasil não confirmada; abrir primeiro e ver se há chat |
+| **Ideogram** (`ideogram-1,2`) | https://ideogram.ai | Google; plano gratuito | recusar assinatura |
+| **Leonardo** (`leonardo-1,2`) | https://leonardo.ai | Google; plano gratuito | recusar assinatura |
 | **NotebookLM** (`notebooklm-1,2`) | https://notebooklm.google.com (vai para notebook.google.com) | Google | recusar planos Plus/Pro |
 | **Jina** (`jina-1,2`) | https://jina.ai (aba da API) | pegar a chave grátis | recusar recarga de tokens |
 | **Groq** (`groq-1,2`) | https://console.groq.com | Google | o limite é por organização: chave extra na mesma conta não soma |
