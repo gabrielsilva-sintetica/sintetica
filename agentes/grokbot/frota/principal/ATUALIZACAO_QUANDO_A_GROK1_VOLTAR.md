@@ -5,7 +5,7 @@ A `grok-1` está sem créditos até 05/11 (renova à 00h de Brasília). Os 5 bot
 ## Passo a passo (quando a conta voltar)
 1. Logar na `grok-1` no Grok (feito pelo Gabriel). Abrir cada bot em Bots.
 2. Mandar ao bot a mensagem abaixo, trocando `<slug>` e `<Papel>`.
-3. Conferir em grok.com/automations, por bot, que sobraram só: **Observação `<slug>`** (cron de 5 min + webhook, uma só) e **Memórias diárias `<slug>`**. Nenhuma "Ciclo A2A" antiga. A Cobaia: só Memórias diárias e "Webhook do Atlas" (sem rotina de 5 min enquanto desligada).
+3. Conferir em grok.com/automations, por bot, que sobraram só: **Observação `<slug>`** (só webhook, sem cron, uma só; ver 08_ACORDAR_SO_POR_WEBHOOK.md) e **Memórias diárias `<slug>`**. Nenhuma "Ciclo A2A" antiga. A Cobaia: só Memórias diárias e "Webhook do Atlas" (sem rotina de 5 min enquanto desligada).
 4. O Gabriel copia a URL e a chave do webhook de cada "Observação" (se mudaram) e elas vão ao cofre `webhook-ciclo-<slug>` com `a2a acesso gravar`.
 5. Teste real, o mesmo de 03/11: mandar a cada bot um comando de teste pela fila (`a2a falar --agente <slug> --texto "..."`) e disparar o webhook; conferir em `painel.commands` e `painel.agent_messages` que o bot acordou, executou, respondeu e fechou (`done`).
 
