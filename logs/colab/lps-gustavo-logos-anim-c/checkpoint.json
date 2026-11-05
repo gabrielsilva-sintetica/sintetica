@@ -1,8 +1,10 @@
 {
  "done": [
   "ac-assinatura-s52a",
+  "ac-assinatura-s53b",
   "ac-horizontal-s71a",
   "ac-horizontal-s72b",
+  "ac-horizontal-s73c",
   "gustavo-farois-s31a",
   "gustavo-farois-s32b"
  ],
@@ -89,6 +91,40 @@
    "geracao_s": 152.0,
    "vram_pico_gib": 12.39,
    "seed": 32,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "ac-horizontal-s73c": {
+   "nome": "ac-horizontal-s73c",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 640,
+   "dtype": "fp16",
+   "lado": 224,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": true,
+   "carga_s": 58.1,
+   "geracao_s": 130.1,
+   "vram_pico_gib": 12.33,
+   "seed": 73,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "ac-assinatura-s53b": {
+   "nome": "ac-assinatura-s53b",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 704,
+   "dtype": "fp16",
+   "lado": 128,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": true,
+   "carga_s": 58.1,
+   "geracao_s": 89.3,
+   "vram_pico_gib": 12.2,
+   "seed": 53,
    "cfg": 5.0,
    "negativo_proprio": true
   }
