@@ -3,15 +3,86 @@
  "name": "lps-gustavo-fotos4k",
  "project": "painel-a2a",
  "run_id": "65ac5831-1010-48ba-b54e-c4a1eb66e89e",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 304,
+ "duration_seconds": 435,
  "heartbeats": 1,
  "resumed_items": 0,
- "items_done": 8,
- "artifacts": [],
- "updated_at": "2026-11-05T12:49:29Z",
+ "items_done": 13,
+ "artifacts": [
+  {
+   "name": "carrossel-01__realesrnet-x4__3840.png",
+   "size": 8134328,
+   "sha256": "9a5ca26e7c274407866ea6758f0f2775f9e70a5a2d07c6dbd46d8b62ace1f88e"
+  },
+  {
+   "name": "carrossel-02__realesrnet-x4__3840.png",
+   "size": 10483317,
+   "sha256": "99b2c6a764bcdebb8fb3bf0c044a96caf306386dd8f255ece8beb967429e367b"
+  },
+  {
+   "name": "carrossel-03__realesrnet-x4__3840.png",
+   "size": 4920365,
+   "sha256": "0e8a1042160a380f7a1006855fdfbb5710283257eb33e421aeb0c45cefd9150a"
+  },
+  {
+   "name": "carrossel-04__realesrnet-x4__3840.png",
+   "size": 3996434,
+   "sha256": "fc496c9ccd7d2b862bde422fbf685ad46774288527c39571d6438872d6cd1d25"
+  },
+  {
+   "name": "carrossel-05__realesrnet-x4__3840.png",
+   "size": 6677594,
+   "sha256": "c15ac118cada560b3cd2d4d2d598f46e1ead5db7f4c1a9307a195be92d21b0f7"
+  },
+  {
+   "name": "carrossel-06__realesrnet-x4__3840.png",
+   "size": 8019048,
+   "sha256": "7d82c812d2701c8d4ed013a3e74c81e1222fd0436c2eb33375da50c441dcff68"
+  },
+  {
+   "name": "carrossel-07__realesrnet-x4__3840.png",
+   "size": 7104743,
+   "sha256": "b61bde8e570a9a0547a21897d04507e601df00585d51bfb3a16d977f3a1d8ffe"
+  },
+  {
+   "name": "carrossel-08__realesrnet-x4__3840.png",
+   "size": 6542686,
+   "sha256": "d50f99503981725447f53954360a30dc3c848f574a2a2451ab55561cb1c3ae22"
+  },
+  {
+   "name": "carrossel-09__realesrnet-x4__3840.png",
+   "size": 5823606,
+   "sha256": "ef532e1413ca321a7171a4b48dac0752f1bec610c1c58e4d5d0ceef971b30b97"
+  },
+  {
+   "name": "carrossel-10__realesrnet-x4__3840.png",
+   "size": 5109542,
+   "sha256": "b81a05134b0e8f99c33fdb1d1eba3d6bcf480129c094eb26c598c9918d5a3386"
+  },
+  {
+   "name": "carrossel-11__realesrnet-x4__3840.png",
+   "size": 5517385,
+   "sha256": "641cffdcfa094d97b8530d8d8b3bef724506b9cc4e2d0b2a94f725af91e29a2f"
+  },
+  {
+   "name": "escritorio-k2con__realesrnet-x4__3840.png",
+   "size": 1764295,
+   "sha256": "ca403a51626fd33870d8ebb00abcac979637dc4f517512b3352624ec9e4ffbf8"
+  },
+  {
+   "name": "hero-gustavo__realesrnet-x4__3840.png",
+   "size": 2555602,
+   "sha256": "d4a102689c33cdae9a8721c14cf2d131f26fda25a791e09e170270586c97a11f"
+  },
+  {
+   "name": "resultado.json",
+   "size": 12371,
+   "sha256": "dc87e78abdccf21d6fd0d6c03489ab43b4d0ef09ed5891dadca148a70e81df85"
+  }
+ ],
+ "updated_at": "2026-11-05T12:51:40Z",
  "log_pushed": true
 }

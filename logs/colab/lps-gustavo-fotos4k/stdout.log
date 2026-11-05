@@ -8,3 +8,9 @@ RESULTADO {"foto": "carrossel-03", "modelo": "realesrnet-x4", "saida": [3840, 25
 RESULTADO {"foto": "carrossel-04", "modelo": "realesrnet-x4", "saida": [3840, 2514], "psnr_consistencia_luma_db": 42.85, "tempo_s": 26.8}
 RESULTADO {"foto": "carrossel-05", "modelo": "realesrnet-x4", "saida": [3840, 2514], "psnr_consistencia_luma_db": 36.87, "tempo_s": 27.5}
 RESULTADO {"foto": "carrossel-06", "modelo": "realesrnet-x4", "saida": [3840, 2514], "psnr_consistencia_luma_db": 36.96, "tempo_s": 28.3}
+RESULTADO {"foto": "carrossel-07", "modelo": "realesrnet-x4", "saida": [3840, 2514], "psnr_consistencia_luma_db": 37.28, "tempo_s": 28.4}
+RESULTADO {"foto": "carrossel-08", "modelo": "realesrnet-x4", "saida": [3840, 2514], "psnr_consistencia_luma_db": 40.94, "tempo_s": 27.6}
+RESULTADO {"foto": "carrossel-09", "modelo": "realesrnet-x4", "saida": [3840, 2514], "psnr_consistencia_luma_db": 38.75, "tempo_s": 27.2}
+RESULTADO {"foto": "carrossel-10", "modelo": "realesrnet-x4", "saida": [3840, 2514], "psnr_consistencia_luma_db": 40.12, "tempo_s": 26.9}
+RESULTADO {"foto": "carrossel-11", "modelo": "realesrnet-x4", "saida": [3840, 2514], "psnr_consistencia_luma_db": 34.55, "tempo_s": 27.3}
+UPSCALE_OK itens=13
