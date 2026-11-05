@@ -3,7 +3,8 @@
   "ac-assinatura-s52a",
   "ac-horizontal-s71a",
   "ac-horizontal-s72b",
-  "gustavo-farois-s31a"
+  "gustavo-farois-s31a",
+  "gustavo-farois-s32b"
  ],
  "meta": {
   "ac-horizontal-s71a": {
@@ -71,6 +72,23 @@
    "geracao_s": 89.3,
    "vram_pico_gib": 12.2,
    "seed": 52,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "gustavo-farois-s32b": {
+   "nome": "gustavo-farois-s32b",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 480,
+   "dtype": "fp16",
+   "lado": 352,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": true,
+   "carga_s": 58.1,
+   "geracao_s": 152.0,
+   "vram_pico_gib": 12.39,
+   "seed": 32,
    "cfg": 5.0,
    "negativo_proprio": true
   }
