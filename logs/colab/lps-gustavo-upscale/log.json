@@ -3,15 +3,41 @@
  "name": "lps-gustavo-upscale",
  "project": "painel-a2a",
  "run_id": "b1a2d0ef-d042-4d9f-9d7e-9aab6f4a274e",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 2,
+ "duration_seconds": 172,
  "heartbeats": 0,
  "resumed_items": 0,
- "items_done": 0,
- "artifacts": [],
- "updated_at": "2026-11-05T12:34:06Z",
- "log_pushed": false
+ "items_done": 4,
+ "artifacts": [
+  {
+   "name": "carros-panorama-original__controle-lanczos__3840.png",
+   "size": 4956364,
+   "sha256": "a69fbde12548fb68880a47d5c506e7201ecf263382104c1e7f3367eafe1651b4"
+  },
+  {
+   "name": "carros-panorama-original__realesrgan-x2__3840.png",
+   "size": 7828432,
+   "sha256": "43af1c55af7f47686e1f85b5df67040c5115d8a55bfa2be9db6f03cd9463ff88"
+  },
+  {
+   "name": "carros-panorama-original__realesrgan-x4__3840.png",
+   "size": 7837950,
+   "sha256": "564fa250fa60f9f7358818bd495e33f26136c7f92b15902ed191cfc065dbaac4"
+  },
+  {
+   "name": "carros-panorama-original__realesrnet-x4__3840.png",
+   "size": 5728710,
+   "sha256": "a92adc4097259b4605b14b0aaf8b05d52ed0b2673aa6ae37fc9bf33c524eb74c"
+  },
+  {
+   "name": "resultado.json",
+   "size": 3425,
+   "sha256": "07ae1dbe42b78a42c214c53f7ecec9a0dec93b118170d0feb6b22fa3fba6c4ab"
+  }
+ ],
+ "updated_at": "2026-11-05T12:36:56Z",
+ "log_pushed": true
 }

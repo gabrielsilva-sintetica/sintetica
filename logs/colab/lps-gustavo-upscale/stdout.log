@@ -1,1 +1,9 @@
-
+AMBIENTE {"torch": "2.11.0+cu130", "spandrel": "0.4.2", "gpu": "Tesla T4"}
+RESULTADO {"foto": "carros-panorama-original", "modelo": "controle-lanczos", "saida": [3840, 1650], "psnr_consistencia_luma_db": 46.94, "tempo_s": 1.9}
+PESOS realesrnet-x4 sha256=a820b9bde89a874d7599d545567308ce6c128fc8754a53208eda016d40aa81df
+RESULTADO {"foto": "carros-panorama-original", "modelo": "realesrnet-x4", "saida": [3840, 1650], "psnr_consistencia_luma_db": 38.32, "tempo_s": 64.0}
+PESOS realesrgan-x4 sha256=4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1
+RESULTADO {"foto": "carros-panorama-original", "modelo": "realesrgan-x4", "saida": [3840, 1650], "psnr_consistencia_luma_db": 33.16, "tempo_s": 69.4}
+PESOS realesrgan-x2 sha256=49fafd45f8fd7aa8d31ab2a22d14d91b536c34494a5cfe31eb5d89c2fa266abb
+RESULTADO {"foto": "carros-panorama-original", "modelo": "realesrgan-x2", "saida": [3840, 1650], "psnr_consistencia_luma_db": 34.99, "tempo_s": 21.0}
+UPSCALE_OK itens=4

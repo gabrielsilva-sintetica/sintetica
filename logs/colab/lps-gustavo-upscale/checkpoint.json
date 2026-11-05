@@ -1,0 +1,26 @@
+{
+ "done": [
+  "carros-panorama-original:controle-lanczos",
+  "carros-panorama-original:realesrgan-x2",
+  "carros-panorama-original:realesrgan-x4",
+  "carros-panorama-original:realesrnet-x4"
+ ],
+ "meta": {
+  "carros-panorama-original:controle-lanczos": {
+   "saida_sha256": "a69fbde12548fb68880a47d5c506e7201ecf263382104c1e7f3367eafe1651b4",
+   "psnr_consistencia_luma_db": 46.94
+  },
+  "carros-panorama-original:realesrnet-x4": {
+   "saida_sha256": "a92adc4097259b4605b14b0aaf8b05d52ed0b2673aa6ae37fc9bf33c524eb74c",
+   "psnr_consistencia_luma_db": 38.32
+  },
+  "carros-panorama-original:realesrgan-x4": {
+   "saida_sha256": "564fa250fa60f9f7358818bd495e33f26136c7f92b15902ed191cfc065dbaac4",
+   "psnr_consistencia_luma_db": 33.16
+  },
+  "carros-panorama-original:realesrgan-x2": {
+   "saida_sha256": "43af1c55af7f47686e1f85b5df67040c5115d8a55bfa2be9db6f03cd9463ff88",
+   "psnr_consistencia_luma_db": 34.99
+  }
+ }
+}
