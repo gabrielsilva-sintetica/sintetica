@@ -3,15 +3,31 @@
  "name": "lps-gustavo-logos-anim",
  "project": "painel-a2a",
  "run_id": "df17f7c2-4df0-497b-8cab-2ac4a97eb164",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 305,
+ "duration_seconds": 333,
  "heartbeats": 1,
  "resumed_items": 0,
- "items_done": 0,
- "artifacts": [],
- "updated_at": "2026-11-05T13:51:46Z",
+ "items_done": 1,
+ "artifacts": [
+  {
+   "name": "ac-horizontal-s71a-quadros.zip",
+   "size": 8446174,
+   "sha256": "0e443eff169cc9301be55530be0aea133a009a0b3f5dbe711371789148758b36"
+  },
+  {
+   "name": "ac-horizontal-s71a.mp4",
+   "size": 90400,
+   "sha256": "fcbe3770133b6b3ace04c9093618e7c3ad0612ca162659df3f25d4723d4854e8"
+  },
+  {
+   "name": "resultado.json",
+   "size": 336,
+   "sha256": "4a87fbbe94dd4f778b28c024150347cfbd26e83449006d602e3cfb22c47833f1"
+  }
+ ],
+ "updated_at": "2026-11-05T13:52:14Z",
  "log_pushed": true
 }

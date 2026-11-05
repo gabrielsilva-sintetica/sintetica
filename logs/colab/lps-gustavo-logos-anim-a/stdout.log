@@ -64,3 +64,5 @@ Loading pipeline components...: 100%|██████████| 4/4 [00:06<
  96%|█████████▌| 24/25 [01:03<00:02,  2.59s/it]
 100%|██████████| 25/25 [01:05<00:00,  2.61s/it]
 100%|██████████| 25/25 [01:05<00:00,  2.63s/it]
+RESULTADO {"nome": "ac-horizontal-s71a", "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "modo": "i2v", "largura": 640, "dtype": "fp16", "lado": 224, "frames": 49, "passos": 25, "ultimo_quadro": true, "carga_s": 76.9, "geracao_s": 128.1, "vram_pico_gib": 12.33, "seed": 71, "cfg": 5.0, "negativo_proprio": true}
+WAN_OK pecas=1

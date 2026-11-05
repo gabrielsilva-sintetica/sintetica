@@ -1,16 +1,20 @@
 # Log do job `lps-gustavo-logos-anim`
 
-- **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `df17f7c2-4df0-497b-8cab-2ac4a97eb164`  ·  **Duração:** 5 min 5 s  ·  **Batimentos:** 1
+- **Projeto:** painel-a2a  ·  **Estado:** succeeded  ·  **Fase:** finalizando
+- **Execução (run_id):** `df17f7c2-4df0-497b-8cab-2ac4a97eb164`  ·  **Duração:** 5 min 33 s  ·  **Batimentos:** 1
 - **Repositório:** `-` em `-`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
-- **Itens concluídos agora:** 0
-- **Último passo informado:** gerando ac-horizontal-s71a  ·  **Percentual:** 0
+- **Itens concluídos agora:** 1
+- **Último passo informado:** pronto ac-horizontal-s71a  ·  **Percentual:** 100
+- **Código de saída:** 0  ·  **Motivo:** -
+
+## Artefatos (peso fica fora do Git)
+- `ac-horizontal-s71a-quadros.zip` — 8446174 bytes · sha256 `0e443eff169c…`
+- `ac-horizontal-s71a.mp4` — 90400 bytes · sha256 `fcbe3770133b…`
+- `resultado.json` — 336 bytes · sha256 `4a87fbbe94dd…`
 
 ## Últimas linhas da saída
 ```text
-
-Loading weights:   0%|          | 0/242 [00:00<?, ?it/s]
 Loading weights: 100%|██████████| 242/242 [00:00<00:00, 3418.21it/s]
 /usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
   warnings.warn(
@@ -69,4 +73,6 @@ Loading pipeline components...: 100%|██████████| 4/4 [00:06<
  96%|█████████▌| 24/25 [01:03<00:02,  2.59s/it]
 100%|██████████| 25/25 [01:05<00:00,  2.61s/it]
 100%|██████████| 25/25 [01:05<00:00,  2.63s/it]
+RESULTADO {"nome": "ac-horizontal-s71a", "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "modo": "i2v", "largura": 640, "dtype": "fp16", "lado": 224, "frames": 49, "passos": 25, "ultimo_quadro": true, "carga_s": 76.9, "geracao_s": 128.1, "vram_pico_gib": 12.33, "seed": 71, "cfg": 5.0, "negativo_proprio": true}
+WAN_OK pecas=1
 ```
