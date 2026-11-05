@@ -3,15 +3,26 @@
  "name": "lps-gustavo-fundo4k",
  "project": "painel-a2a",
  "run_id": "eeaefd47-606e-4a2a-9fbe-d9dd41489eba",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 2,
+ "duration_seconds": 196,
  "heartbeats": 0,
  "resumed_items": 0,
- "items_done": 0,
- "artifacts": [],
- "updated_at": "2026-11-05T12:56:54Z",
- "log_pushed": false
+ "items_done": 1,
+ "artifacts": [
+  {
+   "name": "fundo-montanha-gemini-v2__realesrnet-x4__3840.png",
+   "size": 6955171,
+   "sha256": "1a48a8898add1935f33bb18d0010b53f4c57732744cd0b836018e8f981f55836"
+  },
+  {
+   "name": "resultado.json",
+   "size": 967,
+   "sha256": "4d6c54164064a01039c4248a83314f9190946aa02e587af34fcbb53d448057f0"
+  }
+ ],
+ "updated_at": "2026-11-05T13:00:08Z",
+ "log_pushed": true
 }

@@ -1,0 +1,11 @@
+{
+ "done": [
+  "fundo-montanha-gemini-v2:realesrnet-x4"
+ ],
+ "meta": {
+  "fundo-montanha-gemini-v2:realesrnet-x4": {
+   "saida_sha256": "1a48a8898add1935f33bb18d0010b53f4c57732744cd0b836018e8f981f55836",
+   "psnr_consistencia_luma_db": 36.3
+  }
+ }
+}

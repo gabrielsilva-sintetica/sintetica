@@ -1,1 +1,4 @@
-
+AMBIENTE {"torch": "2.11.0+cu130", "spandrel": "0.4.2", "gpu": "Tesla T4"}
+PESOS realesrnet-x4 sha256=a820b9bde89a874d7599d545567308ce6c128fc8754a53208eda016d40aa81df
+RESULTADO {"foto": "fundo-montanha-gemini-v2", "modelo": "realesrnet-x4", "saida": [3840, 1629], "psnr_consistencia_luma_db": 36.3, "tempo_s": 179.1}
+UPSCALE_OK itens=1
