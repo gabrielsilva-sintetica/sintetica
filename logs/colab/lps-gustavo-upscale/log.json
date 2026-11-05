@@ -1,0 +1,17 @@
+{
+ "schema": "a2a.colab-log.v1",
+ "name": "lps-gustavo-upscale",
+ "project": "painel-a2a",
+ "run_id": "b1a2d0ef-d042-4d9f-9d7e-9aab6f4a274e",
+ "state": "running",
+ "phase": "executando",
+ "exit_code": null,
+ "reason": null,
+ "duration_seconds": 2,
+ "heartbeats": 0,
+ "resumed_items": 0,
+ "items_done": 0,
+ "artifacts": [],
+ "updated_at": "2026-11-05T12:34:06Z",
+ "log_pushed": false
+}
