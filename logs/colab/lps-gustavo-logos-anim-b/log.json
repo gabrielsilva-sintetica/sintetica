@@ -3,15 +3,61 @@
  "name": "lps-gustavo-logos-anim",
  "project": "painel-a2a",
  "run_id": "2e216092-b8ce-45bc-9802-dff1107f6830",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 303,
+ "duration_seconds": 549,
  "heartbeats": 1,
  "resumed_items": 0,
- "items_done": 2,
- "artifacts": [],
- "updated_at": "2026-11-05T13:58:59Z",
+ "items_done": 4,
+ "artifacts": [
+  {
+   "name": "ac-assinatura-s52a-quadros.zip",
+   "size": 4361154,
+   "sha256": "4db19a87fc780ca61f81c012077417eedfd847c33bd133cb93e815c28339a638"
+  },
+  {
+   "name": "ac-assinatura-s52a.mp4",
+   "size": 99596,
+   "sha256": "50a11e3f95801e4851265a92a1508cdc4dba0884b5c58d2da455c1176b9bd3ac"
+  },
+  {
+   "name": "ac-horizontal-s71a-quadros.zip",
+   "size": 8446174,
+   "sha256": "0e443eff169cc9301be55530be0aea133a009a0b3f5dbe711371789148758b36"
+  },
+  {
+   "name": "ac-horizontal-s71a.mp4",
+   "size": 90400,
+   "sha256": "fcbe3770133b6b3ace04c9093618e7c3ad0612ca162659df3f25d4723d4854e8"
+  },
+  {
+   "name": "ac-horizontal-s72b-quadros.zip",
+   "size": 8351886,
+   "sha256": "ab8b9b708704da254e2156cf6f8086d2f3f8320aeb0062da72cd78a511aeda37"
+  },
+  {
+   "name": "ac-horizontal-s72b.mp4",
+   "size": 171442,
+   "sha256": "8d6e5c9d2e71a75121d760e55ad4e258ee008a7c775e7393713423fdbf493442"
+  },
+  {
+   "name": "gustavo-farois-s31a-quadros.zip",
+   "size": 6625490,
+   "sha256": "85ade3e9401a527ef61177eaf800c1202ff271731198a79c58ca61d391297b95"
+  },
+  {
+   "name": "gustavo-farois-s31a.mp4",
+   "size": 59051,
+   "sha256": "b2bfdb2e26cf7d5bf2860c7c5b901b5915131a6e55d3ea6384260c5891f7a81b"
+  },
+  {
+   "name": "resultado.json",
+   "size": 1337,
+   "sha256": "09ddf14fd989b8748d08619ceab05a28e2e75a19d87f0c069dabd5d99e1c1c67"
+  }
+ ],
+ "updated_at": "2026-11-05T14:03:05Z",
  "log_pushed": true
 }
