@@ -3,15 +3,161 @@
  "name": "lps-gustavo-logos-anim",
  "project": "painel-a2a",
  "run_id": "f2e681c2-a4b9-49c7-a735-88cd4669bf1b",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 603,
+ "duration_seconds": 872,
  "heartbeats": 2,
  "resumed_items": 0,
- "items_done": 12,
- "artifacts": [],
- "updated_at": "2026-11-05T14:32:27Z",
+ "items_done": 14,
+ "artifacts": [
+  {
+   "name": "ac-assinatura-apaga-s105-quadros.zip",
+   "size": 4897253,
+   "sha256": "1c463d02d8d6174277ece3cd7b34a16cac0388e6ae3ffc84fe8079f07f3f980b"
+  },
+  {
+   "name": "ac-assinatura-apaga-s105.mp4",
+   "size": 151113,
+   "sha256": "cdec59a700d5912e9c873ce9c06a268db188063c88f027a92bffae0ef3712b75"
+  },
+  {
+   "name": "ac-assinatura-s52a-quadros.zip",
+   "size": 4361154,
+   "sha256": "4db19a87fc780ca61f81c012077417eedfd847c33bd133cb93e815c28339a638"
+  },
+  {
+   "name": "ac-assinatura-s52a.mp4",
+   "size": 99596,
+   "sha256": "50a11e3f95801e4851265a92a1508cdc4dba0884b5c58d2da455c1176b9bd3ac"
+  },
+  {
+   "name": "ac-assinatura-s53b-quadros.zip",
+   "size": 5260617,
+   "sha256": "42d0ad3d75f49e5989ffef63ad3da34df5d196461ff39c660296bba89db99c2c"
+  },
+  {
+   "name": "ac-assinatura-s53b.mp4",
+   "size": 147408,
+   "sha256": "0f2803ebc7127fd75e173514048143857bb6e8a9e15bd39707b1b37d92c1cdaa"
+  },
+  {
+   "name": "ac-horizontal-apaga-s101-quadros.zip",
+   "size": 6549031,
+   "sha256": "41a8114629ba945e252a9212b5c1926bf19cce348cd8cb2315ccb603473e59f8"
+  },
+  {
+   "name": "ac-horizontal-apaga-s101.mp4",
+   "size": 86031,
+   "sha256": "53ed927941bf6e87a3bc37aa45600ea58196866aaca4c9c86885adf06f230f5b"
+  },
+  {
+   "name": "ac-horizontal-apaga-s102-quadros.zip",
+   "size": 8670883,
+   "sha256": "40d4570fb085db4de5b35895578d42cddebf7717f36cb0c98169e2ea7bc23693"
+  },
+  {
+   "name": "ac-horizontal-apaga-s102.mp4",
+   "size": 131478,
+   "sha256": "f73e1e653aed91efc136400260de982560b7aa569f22cefaa327c81033aa0180"
+  },
+  {
+   "name": "ac-horizontal-s71a-quadros.zip",
+   "size": 8446174,
+   "sha256": "0e443eff169cc9301be55530be0aea133a009a0b3f5dbe711371789148758b36"
+  },
+  {
+   "name": "ac-horizontal-s71a.mp4",
+   "size": 90400,
+   "sha256": "fcbe3770133b6b3ace04c9093618e7c3ad0612ca162659df3f25d4723d4854e8"
+  },
+  {
+   "name": "ac-horizontal-s72b-quadros.zip",
+   "size": 8351886,
+   "sha256": "ab8b9b708704da254e2156cf6f8086d2f3f8320aeb0062da72cd78a511aeda37"
+  },
+  {
+   "name": "ac-horizontal-s72b.mp4",
+   "size": 171442,
+   "sha256": "8d6e5c9d2e71a75121d760e55ad4e258ee008a7c775e7393713423fdbf493442"
+  },
+  {
+   "name": "ac-horizontal-s73c-quadros.zip",
+   "size": 7802285,
+   "sha256": "e82200ce0ecf8ff70e1e0da1f4f9cf5e335cfc1a07334832e79e393569e5f6bd"
+  },
+  {
+   "name": "ac-horizontal-s73c.mp4",
+   "size": 82210,
+   "sha256": "d2b4ec7b708ca660c405658b65fe03a07b488d606615ddb6919c9e87cb5f75fe"
+  },
+  {
+   "name": "gustavo-apaga-s103-quadros.zip",
+   "size": 7553151,
+   "sha256": "eb8725aa04e5d5961e4d64e6fbc1d3a45fa76c0d6977d1789e7f721dfb9dc710"
+  },
+  {
+   "name": "gustavo-apaga-s103.mp4",
+   "size": 91289,
+   "sha256": "d9332bdd2bc7028a0e8205ba2ec028eff6be1898b911c3f3d8aad04df113e033"
+  },
+  {
+   "name": "gustavo-apaga-s104-quadros.zip",
+   "size": 7546867,
+   "sha256": "172f18c5d7d2610ed880e0a9cbf7d1487b959e1436ecb2850b4a2e48c17ccf7e"
+  },
+  {
+   "name": "gustavo-apaga-s104.mp4",
+   "size": 69455,
+   "sha256": "6008b17c094571fb25de3b468dceb4850c2e4c7bf6c87c284e491a8a3c228d0d"
+  },
+  {
+   "name": "gustavo-farois-s31a-quadros.zip",
+   "size": 6625490,
+   "sha256": "85ade3e9401a527ef61177eaf800c1202ff271731198a79c58ca61d391297b95"
+  },
+  {
+   "name": "gustavo-farois-s31a.mp4",
+   "size": 59051,
+   "sha256": "b2bfdb2e26cf7d5bf2860c7c5b901b5915131a6e55d3ea6384260c5891f7a81b"
+  },
+  {
+   "name": "gustavo-farois-s32b-quadros.zip",
+   "size": 5762352,
+   "sha256": "75948d4c32b826e1e1178f47bd5a4e9f3216d851c224aedf0cd5b2c03c2c0c56"
+  },
+  {
+   "name": "gustavo-farois-s32b.mp4",
+   "size": 63621,
+   "sha256": "ea6b29f2b123671e64b114764e970ef555d190260009d74708e91dda895a610a"
+  },
+  {
+   "name": "placa-brilho-s81a-quadros.zip",
+   "size": 3289165,
+   "sha256": "bed1b4bbd9084fb10d9d17a11c298e7498e4186b9e3863602e8191b00db57871"
+  },
+  {
+   "name": "placa-brilho-s81a.mp4",
+   "size": 14852,
+   "sha256": "c34b69f400d17d0a72ade02b42a87bfe554baf2622bbf33c216668fce2508b4e"
+  },
+  {
+   "name": "placa-farois-s91a-quadros.zip",
+   "size": 582994,
+   "sha256": "da5b720764f0ad807df291c1d1a626ac5a5140492a547ce4329cc2e29f8132c2"
+  },
+  {
+   "name": "placa-farois-s91a.mp4",
+   "size": 7757,
+   "sha256": "e1e77810273a306a4a78ad5df6e9123e9dee1dc18bf1ec52217b3d2d034d2462"
+  },
+  {
+   "name": "resultado.json",
+   "size": 4700,
+   "sha256": "2f80c13bcf5b77bc44547ed04587e1fe143dfdd5ffe75c5a6d53f492b6155c0f"
+  }
+ ],
+ "updated_at": "2026-11-05T14:36:56Z",
  "log_pushed": true
 }

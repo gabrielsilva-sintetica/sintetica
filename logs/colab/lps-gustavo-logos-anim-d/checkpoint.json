@@ -1,5 +1,6 @@
 {
  "done": [
+  "ac-assinatura-apaga-s105",
   "ac-assinatura-s52a",
   "ac-assinatura-s53b",
   "ac-horizontal-apaga-s101",
@@ -8,6 +9,7 @@
   "ac-horizontal-s72b",
   "ac-horizontal-s73c",
   "gustavo-apaga-s103",
+  "gustavo-apaga-s104",
   "gustavo-farois-s31a",
   "gustavo-farois-s32b",
   "placa-brilho-s81a",
@@ -215,6 +217,40 @@
    "geracao_s": 157.4,
    "vram_pico_gib": 12.39,
    "seed": 103,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "gustavo-apaga-s104": {
+   "nome": "gustavo-apaga-s104",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 480,
+   "dtype": "fp16",
+   "lado": 352,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": false,
+   "carga_s": 44.5,
+   "geracao_s": 158.3,
+   "vram_pico_gib": 12.39,
+   "seed": 104,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "ac-assinatura-apaga-s105": {
+   "nome": "ac-assinatura-apaga-s105",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 704,
+   "dtype": "fp16",
+   "lado": 128,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": false,
+   "carga_s": 44.5,
+   "geracao_s": 90.8,
+   "vram_pico_gib": 12.2,
+   "seed": 105,
    "cfg": 5.0,
    "negativo_proprio": true
   }
