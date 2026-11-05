@@ -6,7 +6,9 @@
   "ac-horizontal-s72b",
   "ac-horizontal-s73c",
   "gustavo-farois-s31a",
-  "gustavo-farois-s32b"
+  "gustavo-farois-s32b",
+  "placa-brilho-s81a",
+  "placa-farois-s91a"
  ],
  "meta": {
   "ac-horizontal-s71a": {
@@ -125,6 +127,40 @@
    "geracao_s": 89.3,
    "vram_pico_gib": 12.2,
    "seed": 53,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "placa-brilho-s81a": {
+   "nome": "placa-brilho-s81a",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 640,
+   "dtype": "fp16",
+   "lado": 224,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": true,
+   "carga_s": 58.1,
+   "geracao_s": 133.2,
+   "vram_pico_gib": 12.33,
+   "seed": 81,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "placa-farois-s91a": {
+   "nome": "placa-farois-s91a",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 480,
+   "dtype": "fp16",
+   "lado": 352,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": true,
+   "carga_s": 58.1,
+   "geracao_s": 157.7,
+   "vram_pico_gib": 12.39,
+   "seed": 91,
    "cfg": 5.0,
    "negativo_proprio": true
   }
