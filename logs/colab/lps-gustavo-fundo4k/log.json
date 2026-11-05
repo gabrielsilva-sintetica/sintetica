@@ -1,0 +1,17 @@
+{
+ "schema": "a2a.colab-log.v1",
+ "name": "lps-gustavo-fundo4k",
+ "project": "painel-a2a",
+ "run_id": "eeaefd47-606e-4a2a-9fbe-d9dd41489eba",
+ "state": "running",
+ "phase": "executando",
+ "exit_code": null,
+ "reason": null,
+ "duration_seconds": 2,
+ "heartbeats": 0,
+ "resumed_items": 0,
+ "items_done": 0,
+ "artifacts": [],
+ "updated_at": "2026-11-05T12:56:54Z",
+ "log_pushed": false
+}
