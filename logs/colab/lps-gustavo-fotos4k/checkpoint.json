@@ -1,0 +1,46 @@
+{
+ "done": [
+  "carrossel-01:realesrnet-x4",
+  "carrossel-02:realesrnet-x4",
+  "carrossel-03:realesrnet-x4",
+  "carrossel-04:realesrnet-x4",
+  "carrossel-05:realesrnet-x4",
+  "carrossel-06:realesrnet-x4",
+  "escritorio-k2con:realesrnet-x4",
+  "hero-gustavo:realesrnet-x4"
+ ],
+ "meta": {
+  "hero-gustavo:realesrnet-x4": {
+   "saida_sha256": "d4a102689c33cdae9a8721c14cf2d131f26fda25a791e09e170270586c97a11f",
+   "psnr_consistencia_luma_db": 43.15
+  },
+  "escritorio-k2con:realesrnet-x4": {
+   "saida_sha256": "ca403a51626fd33870d8ebb00abcac979637dc4f517512b3352624ec9e4ffbf8",
+   "psnr_consistencia_luma_db": 43.8
+  },
+  "carrossel-01:realesrnet-x4": {
+   "saida_sha256": "9a5ca26e7c274407866ea6758f0f2775f9e70a5a2d07c6dbd46d8b62ace1f88e",
+   "psnr_consistencia_luma_db": 33.63
+  },
+  "carrossel-02:realesrnet-x4": {
+   "saida_sha256": "99b2c6a764bcdebb8fb3bf0c044a96caf306386dd8f255ece8beb967429e367b",
+   "psnr_consistencia_luma_db": 31.98
+  },
+  "carrossel-03:realesrnet-x4": {
+   "saida_sha256": "0e8a1042160a380f7a1006855fdfbb5710283257eb33e421aeb0c45cefd9150a",
+   "psnr_consistencia_luma_db": 43.72
+  },
+  "carrossel-04:realesrnet-x4": {
+   "saida_sha256": "fc496c9ccd7d2b862bde422fbf685ad46774288527c39571d6438872d6cd1d25",
+   "psnr_consistencia_luma_db": 42.85
+  },
+  "carrossel-05:realesrnet-x4": {
+   "saida_sha256": "c15ac118cada560b3cd2d4d2d598f46e1ead5db7f4c1a9307a195be92d21b0f7",
+   "psnr_consistencia_luma_db": 36.87
+  },
+  "carrossel-06:realesrnet-x4": {
+   "saida_sha256": "7d82c812d2701c8d4ed013a3e74c81e1222fd0436c2eb33375da50c441dcff68",
+   "psnr_consistencia_luma_db": 36.96
+  }
+ }
+}
