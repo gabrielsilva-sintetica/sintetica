@@ -7,11 +7,11 @@
  "phase": "executando",
  "exit_code": null,
  "reason": null,
- "duration_seconds": 1,
- "heartbeats": 0,
+ "duration_seconds": 302,
+ "heartbeats": 1,
  "resumed_items": 0,
- "items_done": 9,
+ "items_done": 10,
  "artifacts": [],
- "updated_at": "2026-11-05T14:22:25Z",
- "log_pushed": false
+ "updated_at": "2026-11-05T14:27:26Z",
+ "log_pushed": true
 }

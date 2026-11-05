@@ -2,6 +2,7 @@
  "done": [
   "ac-assinatura-s52a",
   "ac-assinatura-s53b",
+  "ac-horizontal-apaga-s101",
   "ac-horizontal-s71a",
   "ac-horizontal-s72b",
   "ac-horizontal-s73c",
@@ -161,6 +162,23 @@
    "geracao_s": 157.7,
    "vram_pico_gib": 12.39,
    "seed": 91,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "ac-horizontal-apaga-s101": {
+   "nome": "ac-horizontal-apaga-s101",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 640,
+   "dtype": "fp16",
+   "lado": 224,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": false,
+   "carga_s": 44.5,
+   "geracao_s": 131.7,
+   "vram_pico_gib": 12.33,
+   "seed": 101,
    "cfg": 5.0,
    "negativo_proprio": true
   }
