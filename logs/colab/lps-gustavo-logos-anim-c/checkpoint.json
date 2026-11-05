@@ -1,0 +1,78 @@
+{
+ "done": [
+  "ac-assinatura-s52a",
+  "ac-horizontal-s71a",
+  "ac-horizontal-s72b",
+  "gustavo-farois-s31a"
+ ],
+ "meta": {
+  "ac-horizontal-s71a": {
+   "nome": "ac-horizontal-s71a",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 640,
+   "dtype": "fp16",
+   "lado": 224,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": true,
+   "carga_s": 76.9,
+   "geracao_s": 128.1,
+   "vram_pico_gib": 12.33,
+   "seed": 71,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "ac-horizontal-s72b": {
+   "nome": "ac-horizontal-s72b",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 640,
+   "dtype": "fp16",
+   "lado": 224,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": true,
+   "carga_s": 60.1,
+   "geracao_s": 129.3,
+   "vram_pico_gib": 12.33,
+   "seed": 72,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "gustavo-farois-s31a": {
+   "nome": "gustavo-farois-s31a",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 480,
+   "dtype": "fp16",
+   "lado": 352,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": true,
+   "carga_s": 60.1,
+   "geracao_s": 153.2,
+   "vram_pico_gib": 12.39,
+   "seed": 31,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  },
+  "ac-assinatura-s52a": {
+   "nome": "ac-assinatura-s52a",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 704,
+   "dtype": "fp16",
+   "lado": 128,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": true,
+   "carga_s": 60.1,
+   "geracao_s": 89.3,
+   "vram_pico_gib": 12.2,
+   "seed": 52,
+   "cfg": 5.0,
+   "negativo_proprio": true
+  }
+ }
+}

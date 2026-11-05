@@ -1,0 +1,17 @@
+{
+ "schema": "a2a.colab-log.v1",
+ "name": "lps-gustavo-logos-anim",
+ "project": "painel-a2a",
+ "run_id": "d3fe7eff-73c9-48da-b078-4f7a93f8ee1a",
+ "state": "running",
+ "phase": "executando",
+ "exit_code": null,
+ "reason": null,
+ "duration_seconds": 1,
+ "heartbeats": 0,
+ "resumed_items": 0,
+ "items_done": 4,
+ "artifacts": [],
+ "updated_at": "2026-11-05T14:06:44Z",
+ "log_pushed": false
+}
