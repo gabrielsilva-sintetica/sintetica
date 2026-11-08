@@ -24,7 +24,11 @@ export function silencio(d, cfg, agora = Date.now()) {
     const visto = minutosDesde(a.ultimo_sinal, agora);
     if (visto === null || visto > 120) continue; // sem sinal há horas é o `agente_preso` da varredura de saúde
     const f = filas.get(a.slug);
-    const trabalhando = a.status === 'busy' || (f && (f.abertos > 0 || f.aceitos > 0));
+    const filaAberta = !!f && (f.abertos > 0 || f.aceitos > 0);
+    const comRun = (a.execucoes?.total ?? 0) > 0; // runs da janela (o dossiê não separa "ativo")
+    // busy sem run, sem comando em andamento e fila vazia é agente ocioso: não há o que logar
+    if (a.status === 'busy' && !comRun && !filaAberta) continue;
+    const trabalhando = a.status === 'busy' || filaAberta;
     if (!trabalhando) continue;
     const ultimo = Math.max(Date.parse(a.ultimo_evento_em ?? '') || 0, Date.parse(a.ultima_mensagem_em ?? '') || 0);
     const quieto = ultimo ? (agora - ultimo) / 60000 : Infinity;

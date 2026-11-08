@@ -39,16 +39,36 @@ const dossie = () => ({
 test('silencio: quem trabalha ou tem fila sem log vira pedido; quem mandou log há pouco não', () => {
   const a = silencio(dossie(), cfg, AGORA);
   // grok-machine mandou evento há 5 min: fora. vega-chat tem fila aberta e nenhum log: dentro.
-  assert.deepEqual(a.map((x) => x.alvo).sort(), ['task-giver', 'vega-chat', 'worker-x']);
+  assert.deepEqual(a.map((x) => x.alvo).sort(), ['task-giver', 'vega-chat']);
   const tg = a.find((x) => x.alvo === 'task-giver');
   assert.equal(tg.conserto, 'pedir_log');
-  assert.equal(a.find((x) => x.alvo === 'worker-x').conserto, 'nenhum'); // worker não está em pedirLogCamadas
+  assert.equal(a.find((x) => x.alvo === 'worker-x'), undefined); // busy ocioso (ver testes abaixo)
 });
 
 test('silencio: sem fila e sem trabalho, o Diretor online e quieto não entra', () => {
   const d = dossie();
   d.filas = d.filas.filter((f) => f.alvo !== 'vega-chat');
   assert.equal(silencio(d, cfg, AGORA).find((x) => x.alvo === 'vega-chat'), undefined);
+});
+
+test('silencio: busy sem run, sem comando e fila vazia (abertos=0, aceitos=0) não gera log_ausente', () => {
+  const d = dossie();
+  d.filas.push({ alvo: 'worker-x', abertos: 0, aceitos: 0 });
+  assert.equal(silencio(d, cfg, AGORA).find((x) => x.alvo === 'worker-x'), undefined);
+});
+
+test('silencio: busy com trabalho aberto ou aceito mantém o aviso', () => {
+  for (const fila of [{ abertos: 1, aceitos: 0 }, { abertos: 0, aceitos: 1 }]) {
+    const d = dossie();
+    d.filas.push({ alvo: 'worker-x', ...fila });
+    assert.equal(silencio(d, cfg, AGORA).find((x) => x.alvo === 'worker-x')?.check, 'log_ausente');
+  }
+});
+
+test('silencio: busy com run sem log mantém o aviso', () => {
+  const d = dossie();
+  d.agentes.find((x) => x.slug === 'worker-x').execucoes.total = 1;
+  assert.equal(silencio(d, cfg, AGORA).find((x) => x.alvo === 'worker-x')?.check, 'log_ausente');
 });
 
 test('erros: n >= 3 vira achado, com dica do playbook; n >= 10 é alerta', () => {
