@@ -35,11 +35,11 @@ Dá ao Gabriel (Sintetica) um mapa fundamentado de **como a plataforma funciona*
 **Em andamento (09/11 noite):** pastas `logica_plataformas/` dos Tópicos 1–4 (agentes temáticos escrevendo; arquivos parciais); fatia 3 do laboratório (LAB-16..24).
 
 **Próximo ato (ordem):**
-1. 10/11 09:47: conferir a aba logada do navegador embutido e liberar o Tópico 1 para **observar passivamente 10:00–10:20** (E1–E3 nos lotes Inter 02379–02383) → capturas anonimizadas em `_material_bruto/capturas_tempo_real/`; depois Tópico 3 interpreta (M13 §13.7); só então marcar E1–E4 em `00_pendencias_acesso.md` e resolver CD-01 (soft close). E4 em 11/11 10:00.
+1. **Observação passiva E1–E4 (10/11 10:00–10:20 e 11/11 10:00): suspensa** (o Gabriel mandou cancelar os lembretes em 09/11 ~19h; só se ele pedir de novo; roteiro em `docs/01_funcional/CONTINUIDADE.md` §5). Quando ocorrer: capturas anonimizadas em `_material_bruto/capturas_tempo_real/`, Tópico 3 interpreta (M13 §13.7), só então marcar E1–E4 e resolver CD-01.
 2. Gabriel envia o **briefing da reunião**: gravar, cruzar com M13 §10.3 (38 perguntas) e D1/D3/D6/D7, avisar os 4 tópicos, plano v1.1.
 3. Cruzar backlog do Tópico 1 × LAB/RC; lentes 4–5 do Distilla; regerar inventário §14 (`python docs\_ferramentas\inventario.py`).
 
-**Bloqueios / dependem do Gabriel:** login/liberação da conta de teste no navegador embutido (T1); trilha A × B; orçamento e equipe (3–4 devs, Q-33); validação jurídica/contábil/DPO; projeto Supabase próprio quando o cliente pagar (≈ US$ 10/mês, só com OK); remodelagem pela VPS (timing).
+**Bloqueios / dependem do Gabriel:** login/liberação da conta de teste e pedido para retomar a observação (T1); trilha A × B; orçamento e equipe (3–4 devs, Q-33); validação jurídica/contábil/DPO; projeto Supabase próprio quando o cliente pagar (≈ US$ 10/mês, só com OK); remodelagem pela VPS (timing).
 
 ## 5. Decisões
 | Data | Decisão | Quem | Porquê | Onde |
@@ -70,7 +70,7 @@ Dá ao Gabriel (Sintetica) um mapa fundamentado de **como a plataforma funciona*
 - **Segredos:** valores só no cofre do painel e na Vercel; os repositórios levam só nomes de variáveis. Antes de `git add -A`, conferir `git status` (o `.gitignore` do estudo cobre `.env*`, `.claude/`, `qa/shots`).
 - O laboratório usa o **mesmo projeto Supabase do painel** (`sintetica-painel`, papel `lab_app`, ≤ 2 conexões): não rodar migration fora de `npm run db:migrar` do laboratório; desfazer: `drop owned by lab_app; drop role lab_app;`.
 - Estimativas e requisitos jurídico/fiscais **não validados**: não decidir nada com base neles sem advogado/contador.
-- Lembretes de 10/11 e 11/11 (09:47) estão agendados **só na máquina/sessão do Gabriel**; se perderem, observar à mão.
+- Os lembretes de 10/11 e 11/11 foram **cancelados** por ordem do Gabriel (09/11); sem observação, o soft close do laboratório (CD-01) segue hipótese.
 - 2ª praça > 1ª em 3 lotes públicos (02389/001, 02376/001, 02375/LOTE 001): dado do site, conferir no edital.
 
 ## 8. A confirmar

@@ -32,7 +32,7 @@ Leiloeira de Belo Horizonte/MG (site público `https://www.francoleiloes.com.br`
 | Laboratório (recriação como teste) | Repositório `leilao-lab` + Vercel protegida, marca neutra, Postgres no Supabase | **em andamento** (fatias 1–3) | Tópico 4 |
 | Plano executivo do ecossistema | `docs/06_plano_executivo/01_plano_executivo_ecossistema_v1.md` (trilhas A, B, C) | v1 vigente; v1.1 aguarda o briefing da reunião | coordenador |
 
-**Situação comercial (contrato, escopo fechado, valor): a confirmar com o Gabriel.** Nada consta nas fontes além de: o Gabriel disse em 09/11/2026 que "são clientes meus" e que "o cliente vai pagar os custos até o fim da semana" (não está dito neste texto se o pagador é a Franco).
+**Situação comercial: no painel a Franco entra como cliente `active` (decisão do Gabriel, 09/11/2026). Contrato, escopo fechado e valor: a confirmar com o Gabriel.** Nada consta nas fontes além de: o Gabriel disse em 09/11/2026 que "são clientes meus" e que "o cliente vai pagar os custos até o fim da semana" (não está dito neste texto se o pagador é a Franco).
 
 ## 3. Objetivos dela com o serviço
 - **Objetivo do Gabriel (09/11/2026):** conhecer a fundo o sistema da Franco para construir depois um **ecossistema enorme** em torno dela.
@@ -60,7 +60,7 @@ Leiloeira de Belo Horizonte/MG (site público `https://www.francoleiloes.com.br`
 | Contrato, proposta, escopo | **a confirmar** |
 
 ## 6. A confirmar
-- [ ] Situação comercial: a Franco é cliente pagante do estudo/ecossistema ou prospecção? Contrato e valor — Gabriel.
+- [ ] Contrato e valor (o status no painel é `active`, decidido em 09/11/2026) — Gabriel.
 - [ ] Objetivos declarados pela Franco na reunião de 09/11/2026 — Gabriel (briefing).
 - [ ] Participação da Degrau (dona da plataforma) em qualquer acordo — Gabriel.
 - [ ] Quem decide na Franco e contato (só ponteiro para o CRM) — Gabriel.
