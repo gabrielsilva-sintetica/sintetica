@@ -28,7 +28,7 @@ Dá ao Gabriel (Sintetica) um mapa fundamentado de **como a plataforma funciona*
 - Benchmark: C1 Leilão Imóvel, C2 Portal Zuk, C3 Mega Leilões + síntese (adotar 20 / evitar 10 / lacunas 12; backlog LAB-01..25).
 - Plano executivo v1 reconciliado (ondas E0–E4 × P0–P7; MVP próprio ≈ 208 pessoas-semana, ≈ 17–22 meses com 3 devs; estimativas ±33%, não validadas).
 - Protótipo Distilla (local, 5 rotas × 3 larguras, axe 0 violações). Faltam lentes 4–5 (som/microanimação, LCP/imagens) e aparelho real.
-- Laboratório: último commit conhecido `3a03a04` (LAB-17 proposta/compra direta/decisão do comitente), = `origin/main`; Postgres + Realtime Supabase medido em 1,4 s; divergências D-LAB-01/03/06 corrigidas, 02/05 aguardam observação E1/E3; rastreabilidade e cobertura documentadas.
+- Laboratório: último código: `3a03a04` (LAB-17); HEAD `52b8c51` (só docs, congelado) = `origin/main`; Postgres + Realtime Supabase medido em 1,4 s; divergências D-LAB-01/03/06 corrigidas, 02/05 aguardam observação E1/E3; rastreabilidade e cobertura documentadas.
 - Processo implantado, repositório do estudo criado e publicado (`5e4e03e` … ver `git log`), **cadastro no painel** (este arquivo).
 - Reunião com a Franco **realizada em 09/11/2026**.
 
@@ -60,6 +60,7 @@ Dá ao Gabriel (Sintetica) um mapa fundamentado de **como a plataforma funciona*
 | Para quê | Onde | Quem lê |
 |---|---|---|
 | **Primeira coisa ao retomar** | `docs/PENDENCIAS_ABERTAS.md` (o que perguntar ao Gabriel na primeira resposta; ordem dele, 09/11/2026) |
+| Índice e mapa (onde está cada coisa, glossário, onde entram os briefings) | `docs/_painel/franco-leiloes/INDICE_E_CONTEXTO_BASICO.md` |
 | Retomada completa | `docs/CONTINUIDADE_GERAL.md` (§12 passo a passo) e `docs/PROMPTS_DE_CONTINUIDADE.md` (prompt do chat principal e um por tópico) | qualquer agente, primeiro |
 | Processo e rituais | `docs/_processo/00_INDICE.md` → `04_RITUAL_DE_SESSAO.md`; fonte: `docs/_processo/referencia_sintetica/` | Gerente/Diretor |
 | Estado do dia | `docs/diario/RITUAL_DE_SESSAO_RESUMO.md`, `docs/diario/2026-11-10/PRIMEIRAS_ACOES_DO_DIA.md`, `docs/diario/CRITICAL_DEBUGS.md` | quem abre a sessão |

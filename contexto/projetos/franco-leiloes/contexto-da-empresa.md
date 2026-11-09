@@ -50,7 +50,8 @@ Leiloeira de Belo Horizonte/MG (site público `https://www.francoleiloes.com.br`
 |---|---|
 | Repositório do estudo (privado) | `https://github.com/gabrielsilva-sintetica/franco-leiloes-estudo` (branch `main`); local `C:\dev\franco_leiloes` |
 | Repositório do laboratório (privado) | `https://github.com/gabrielsilva-sintetica/leilao-lab` (branch `main`); local `C:\dev\leilao_lab`; Vercel `leilao-lab`, time `sintetica-solutions` |
-| Ler primeiro (retomada) | `docs/CONTINUIDADE_GERAL.md`, depois `docs/_processo/00_INDICE.md` e o `CONTINUIDADE.md` da pasta (01–06) |
+| Ler primeiro (retomada) | `docs/PENDENCIAS_ABERTAS.md`, `docs/CONTINUIDADE_GERAL.md`, depois `docs/_processo/00_INDICE.md` e o `CONTINUIDADE.md` da pasta (01–06) |
+| Índice e contexto básico do projeto | `docs/_painel/franco-leiloes/INDICE_E_CONTEXTO_BASICO.md` |
 | Catálogo de API da plataforma | `docs/03_engenharia_reversa/00a_catalogo_api.md` (~79 endpoints) |
 | Modelo de dados | `docs/03_engenharia_reversa/00b_modelo_de_dados.md` |
 | Plano executivo | `docs/06_plano_executivo/01_plano_executivo_ecossistema_v1.md` |
