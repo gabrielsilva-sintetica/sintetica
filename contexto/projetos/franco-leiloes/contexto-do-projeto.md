@@ -59,6 +59,7 @@ Dá ao Gabriel (Sintetica) um mapa fundamentado de **como a plataforma funciona*
 ## 6. Ponteiros exatos
 | Para quê | Onde | Quem lê |
 |---|---|---|
+| **Primeira coisa ao retomar** | `docs/PENDENCIAS_ABERTAS.md` (o que perguntar ao Gabriel na primeira resposta; ordem dele, 09/11/2026) |
 | Retomada completa | `docs/CONTINUIDADE_GERAL.md` (§12 passo a passo) e `docs/PROMPTS_DE_CONTINUIDADE.md` (prompt do chat principal e um por tópico) | qualquer agente, primeiro |
 | Processo e rituais | `docs/_processo/00_INDICE.md` → `04_RITUAL_DE_SESSAO.md`; fonte: `docs/_processo/referencia_sintetica/` | Gerente/Diretor |
 | Estado do dia | `docs/diario/RITUAL_DE_SESSAO_RESUMO.md`, `docs/diario/2026-11-10/PRIMEIRAS_ACOES_DO_DIA.md`, `docs/diario/CRITICAL_DEBUGS.md` | quem abre a sessão |
