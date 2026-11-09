@@ -43,6 +43,7 @@ Disco e Git valem mais que o relato de qualquer sessão. Onde algo não consta e
 | O que foi decidido e quando | `docs/diario/VERSION_COMPARISON_DAILY.md` |
 | O que cada sessão aprendeu | `docs/memorias/` (`README.md` é o índice) |
 | Processo (regras R1–R13, rituais de abertura e fechamento) | `docs/_processo/00_INDICE.md`, `04_RITUAL_DE_SESSAO.md`; fonte em `docs/_processo/referencia_sintetica/` |
+| Proposta comercial, forma de trabalho, objetivos, tarefas (esqueleto; cadastro em espera até preencher) | `docs/_painel/franco-leiloes/PROPOSTA_E_ESCOPO.md` |
 | Comandos do painel (cadastro e espelho) | `docs/_painel/franco-leiloes/COMANDOS_DO_PAINEL.md` |
 | Material bruto capturado (HTML, JS, imagens) | `_material_bruto/` (inclui JS de terceiros: manter ou tirar é a pergunta 6 das pendências) |
 | Laboratório (código, ambiente, estado) | repositório `leilao-lab`, local `C:\dev\leilao_lab`: `docs/RETOMADA.md`, `LAB_LOG.md`, `RASTREABILIDADE.md`, `COBERTURA.md`, `ENV_E_CHAVES.md` (só nomes), `ambiente/MUDANCAS_INFRA.md` |
