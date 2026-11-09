@@ -9,11 +9,13 @@ Este arquivo:   índice + contexto mínimo + mapa de "onde cada coisa nova entra
 Fonte da verdade: este arquivo no Git (gabrielsilva-sintetica/franco-leiloes-estudo, pasta docs/_painel/franco-leiloes/); o espelho do painel fica em contexto/projetos/franco-leiloes/ do repositório gabrielsilva-sintetica/sintetica.
 ```
 
+> **FASE DO PROJETO: ESTUDO e BENCHMARKING (pré-proposta).** Tudo o que existe é estudo do sistema da Franco, benchmark de concorrentes e o que deriva deles (plano executivo, protótipo, laboratório). Proposta, contrato, valor, escopo e tarefas comerciais ainda não existem: o Gabriel traz aos poucos (`PROPOSTA_E_ESCOPO.md`). **O índice detalhado, arquivo por arquivo, está em `indice/00_LEIA_PRIMEIRO_INDICE.md`** (partes `I01` a `I08`; formato `indice` do painel; mapa de campos do painel: seção 2 dele).
+
 ## 1. Como ler (3 camadas, da mais barata à mais cara)
 | Camada | O que é | Quando ler |
 |---|---|---|
 | **A. Os 2 MDs base** (`contexto-da-empresa.md`, `contexto-do-projeto.md`, ≤ 12 KB cada) | Quem é a empresa, o que fazemos, em que ponto está, decisões, ponteiros | **Sempre** (o painel anexa os dois a todo pedido) |
-| **B. Este índice** | Mapa, glossário, onde entram os briefings, como interpretar as marcas de certeza | Quando o pedido tocar o projeto e o agente precisar achar o arquivo certo |
+| **B. Este índice** (curto) e o **índice detalhado** `indice/` (8 partes, ~530 linhas, 1 por arquivo) | Mapa, glossário, onde entram os briefings, marcas de certeza; no detalhado: do que trata cada arquivo, entidades, por que importa | Quando o pedido tocar o projeto e o agente precisar achar o arquivo certo |
 | **C. O repositório do estudo** (`docs/…`) | O conteúdo: ~430 arquivos por tópico | Só o arquivo que o ponteiro indicar (arquivo e seção) |
 
 **Se o agente só puder ler um arquivo além dos 2 base: `docs/PENDENCIAS_ABERTAS.md`** (o que está aberto e o que perguntar ao Gabriel). **Para retomar o trabalho: `docs/CONTINUIDADE_GERAL.md`.**

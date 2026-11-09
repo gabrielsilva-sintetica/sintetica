@@ -4,7 +4,8 @@
 Projeto:        franco-leiloes   (painel.projects.slug; kind = client)
 Empresa:        Franco Leilões (leiloeira de Belo Horizonte/MG)
 Atualizado em:  2026-11-09
-Atualizado por: coordenador do estudo (Claude, sessão "coordenador"), cadastro no painel A2A
+Atualizado por: coordenador do estudo (Claude, sessão "coordenador")
+FASE:           ESTUDO e BENCHMARKING (pré-proposta). Tudo que a Sintetica entregou até aqui é estudo, benchmark e derivados; proposta, contrato, valor e escopo comercial: a confirmar. Índice: indice/00_LEIA_PRIMEIRO_INDICE.md
 Fontes:         docs/CONTINUIDADE_GERAL.md (§1, §6, §10, §11), docs/01_funcional/00b_panorama_operacional.md,
                 docs/02_mercado_juridico/ (M01, M13), docs/03_engenharia_reversa/00a_catalogo_api.md,
                 docs/04_benchmark_concorrentes/99_sintese_o_que_aprender.md, docs/06_plano_executivo/01_plano_executivo_ecossistema_v1.md,
@@ -23,7 +24,7 @@ Leiloeira de Belo Horizonte/MG (site público `https://www.francoleiloes.com.br`
 - Caixa 2.637 lotes e Inter 2.048 lotes (~72% do volume).
 - Venda: duas praças vendem ~11%, contra 20–27% em praça única/pós-leilão; com financiamento a taxa de venda é 24,8% contra 14,1% sem; 36% dos arremates têm um lance só; ágio mediano +8,3%; desconto mediano da 2ª praça 24%; 9,3 lances por lote arrematado; média de 1.189 visitas por lote.
 
-## 2. Serviços que a Sintetica faz para ela
+## 2. Serviços que a Sintetica faz para ela (fase ESTUDO e BENCHMARKING; contratação formal: a confirmar)
 | Serviço | O que entregamos | Estado | Quem toca (Sintetica) |
 |---|---|---|---|
 | Estudo profundo do sistema (funcional, mercado/jurídico, engenharia reversa passiva) | 3 tópicos de MDs massivos em PT-BR, por módulo (M01–M13), mais pendências de acesso | **feito** (09/11/2026), com `[verificar]` em conteúdo jurídico/fiscal | Gabriel + 4 sessões de IA (tópicos 1–4) |

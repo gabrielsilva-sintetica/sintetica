@@ -3,7 +3,7 @@
 ```
 Projeto:        franco-leiloes   (cliente active no painel; cadastro EM ESPERA)
 Criado em:      2026-11-09 (noite), pelo coordenador, a pedido do Gabriel
-Estado:         ESQUELETO. Só entra aqui o que já consta em fonte; o resto está "a confirmar" e é o Gabriel (ou o briefing da reunião de 09/11/2026) quem preenche.
+Estado:         ESQUELETO, EM ESPERA: o Gabriel ainda não tem estes dados e os passará aos poucos, em outra conta (ordem de 09/11/2026). Hoje tudo é ESTUDO e BENCHMARKING. Só entra aqui o que já consta em fonte; o resto está "a confirmar" e é o Gabriel (ou o briefing da reunião de 09/11/2026) quem preenche.
 Por que existe: ordem do Gabriel (09/11/2026): o projeto só vai ao painel (tabelas) depois de ter proposta comercial, forma de trabalho, objetivos e tarefas, para ir com o contexto completo.
 Destino:        painel.crm_deals (title, stage, ticket_cents, ticket_kind, offer_md, pains_md, next_step, owner, source), painel.crm_proposals (kind facilitada|contrato; fields), painel.tasks e demandas (a2a demanda upsert), e os 2 MDs base.
 ```

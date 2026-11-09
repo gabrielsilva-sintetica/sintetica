@@ -3,9 +3,9 @@
 ```
 Projeto:        franco-leiloes   (painel.projects.slug; kind = client)
 Atualizado em:  2026-11-09 (noite)
-Atualizado por: coordenador do estudo (Claude), cadastro no painel A2A
-Fontes:         docs/CONTINUIDADE_GERAL.md, docs/_processo/00_INDICE.md, docs/diario/ (Version Comparison 001–004, Critical Debugs, Riscos assumidos, 2026-11-09 e 2026-11-10),
-                docs/memorias/, CONTINUIDADE.md das pastas 01–06, C:\dev\leilao_lab\docs\ (LAB_LOG, RASTREABILIDADE, COBERTURA, ENV_E_CHAVES, ambiente/MUDANCAS_INFRA), git dos dois repositórios.
+Atualizado por: coordenador do estudo (Claude)
+FASE:           ESTUDO e BENCHMARKING (pré-proposta). Proposta, escopo, valor e tarefas comerciais: a confirmar (PROPOSTA_E_ESCOPO.md). Índice detalhado: indice/00_LEIA_PRIMEIRO_INDICE.md
+Fontes:         docs/CONTINUIDADE_GERAL.md, docs/_processo/00_INDICE.md, docs/diario/, docs/memorias/, CONTINUIDADE.md das pastas 01–06, C:\dev\leilao_lab\docs\, git dos dois repositórios.
 ```
 
 ## 1. O que é o projeto
