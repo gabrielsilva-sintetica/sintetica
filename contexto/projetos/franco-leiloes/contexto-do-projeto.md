@@ -32,7 +32,13 @@ Dá ao Gabriel (Sintetica) um mapa fundamentado de **como a plataforma funciona*
 - Processo implantado, repositório do estudo criado e publicado (`5e4e03e` … ver `git log`), **cadastro no painel** (este arquivo).
 - Reunião com a Franco **realizada em 09/11/2026**.
 
-**Em andamento (09/11 noite):** pastas `logica_plataformas/` dos Tópicos 1–4 (agentes temáticos escrevendo; arquivos parciais); fatia 3 do laboratório (LAB-16..24).
+**Em andamento:** fatia 3 do laboratório (LAB-16..24) está congelada; as sessões fecharam a rodada abaixo.
+**Nova rodada (09/11 noite, objetivo do Gabriel: entender a lógica das plataformas de leilão, o que está ruim e planejar a engenharia reversa; NÃO construir plataforma agora). Escrita por agentes em uma passada, sem revisão linha a linha:**
+- **T1:** `01_funcional/catalogo_telas_e_botoes/` (8 MDs, ~598 elementos), `logica_plataformas/` (14), `engenharia_concorrentes/` (5: síntese do que está ruim + scripts de C1, C2 Zuk, C3 Mega + sala da Mega); JS públicos baixados em `_material_bruto/concorrentes_js/` (código de terceiros, nunca executar).
+- **T2:** `02_mercado_juridico/`: `logica_plataformas/L01–L15`, `regras_de_negocio/R01–R11` (~970 regras `RB-`), `D01–D09` (estudos de domínio), `INVARIANTES.md` (214 candidatas), `CONTRADICOES.md`; ~295 mil palavras; **conteúdo jurídico sem validação profissional**; falta conferência de qualidade.
+- **T3:** `03_engenharia_reversa/logica_plataformas/` (docs 01–17; contador da Zuk com relógio do aparelho e resync de 60 s; habilitação da Mega por GET com `termo` vindo do cliente; habilitação da Zuk decidida no servidor).
+- **T4:** `04_benchmark_concorrentes/logica_plataformas/` (L01–L17, ~262 itens "o que está ruim"), `P01` (plano de engenharia reversa, aprovado em 09/11: captura B/A, regras de conduta) e `P02` (cartilha de contas/exportações), fichas das Ondas 3 da Zuk e da Mega; laboratório congelado como apoio (último commit conhecido `88ced76`). **Desvio:** usou o navegador embutido (CD-07, reincidente).
+- **Depende do Gabriel (P02):** caixa de e-mail do estudo, contas N1 nos concorrentes, exportações Superbid/SOLD, leituras no Brasil.
 
 **Próximo ato (ordem):**
 1. **Observação passiva E1–E4 (10/11 10:00–10:20 e 11/11 10:00): suspensa** (o Gabriel mandou cancelar os lembretes em 09/11 ~19h; só se ele pedir de novo; roteiro em `docs/01_funcional/CONTINUIDADE.md` §5). Quando ocorrer: capturas anonimizadas em `_material_bruto/capturas_tempo_real/`, Tópico 3 interpreta (M13 §13.7), só então marcar E1–E4 e resolver CD-01.
