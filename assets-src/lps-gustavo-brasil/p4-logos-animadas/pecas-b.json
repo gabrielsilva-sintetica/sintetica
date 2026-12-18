@@ -1,0 +1,41 @@
+[
+ {
+  "nome": "ac-horizontal-s72b",
+  "imagem": "/content/in/wan/ac-horizontal.png",
+  "dtype": "fp16",
+  "lado": 224,
+  "largura": 640,
+  "frames": 49,
+  "passos": 25,
+  "ultimo": true,
+  "seed": 72,
+  "prompt": "Looping animated plate of the attached retro 'AutoCollection' wordmark, a smooth glossy highlight gliding once across the letters. SUBJECT: the exact same wordmark with its fat cream script letters, dark brown inner outline, orange outer outline and the small 'K2CON' mark under the right end, nothing added or removed. COMPOSITION: wordmark centered at the exact same position, size and shape as the image, fixed locked camera, pure black background #000000 filling the whole frame, 640x224 wide frame. LIGHT: only the surface shine changes, a soft white-gold highlight slowly glides across the cream letters from the left end to the right end, like sunlight reflecting off polished chrome of a classic car, the highlight stays inside the letters and does not leave the wordmark, then it fades and the letters look exactly as at the start. TREATMENT: flat retro print look, palette #F5DDB5 cream #F3750A orange #351908 brown #BC330F rust #000000 black, no other colors. REGISTER: calm and premium, 2 seconds. AVOID: camera movement, zoom, rotation, morphing, changing letter shapes, new or missing letters, light outside the wordmark, colored noise or blocks in the black background, blue or green tint, cartoon look.",
+  "negativo": "camera motion, zoom, pan, rotation, morphing, deformation, changed letter shapes, new letters, missing letters, redrawn lettering, altered outlines, blur, new objects, cars, people, faces, background texture, colored noise, blue tint, green tint, purple tint, recolored lettering, whole-image flicker, overexposed, static video, worst quality, jpeg artifacts, vertical beams of light, pillars of light, flames, candles, sparks, light leaks, orange glow in the background, green streaks, glowing blobs in the background"
+ },
+ {
+  "nome": "gustavo-farois-s31a",
+  "imagem": "/content/in/wan/gustavo.png",
+  "dtype": "fp16",
+  "lado": 352,
+  "largura": 480,
+  "frames": 49,
+  "passos": 25,
+  "ultimo": true,
+  "seed": 31,
+  "prompt": "Looping animated plate of the attached vintage car grille emblem, the two headlights switch on and off once. SUBJECT: the exact same emblem with its yellow fenders, vertical chrome grille bars, two round white headlights, the yellow arch with red script lettering, the thin dark ray lines above and the black rounded label with its small caption, nothing added or removed. COMPOSITION: emblem centered at the exact same position, size and shape as the image, fixed locked camera, pure black background #000000 filling the whole frame, 480x352 frame. LIGHT: only the two headlights change, they glow brighter, a soft warm white bloom and a small four-point star flare appear around each headlight and thin soft rays of white-yellow light fan out upward and outward into the black background, hold briefly, then everything dims back to the original look; the grille, yellow body, red lettering and black label stay perfectly still and unchanged. TREATMENT: flat retro print look, palette #FDC905 yellow #D10801 red #FCFCF8 white #030202 black, the added light is warm white only. REGISTER: calm and nostalgic, 2 seconds. AVOID: camera movement, zoom, rotation, morphing, changing the emblem shape or lettering, new objects, colored noise or blocks in the black background, blue or green tint, cartoon look.",
+  "negativo": "camera motion, zoom, pan, rotation, morphing, deformation, changed shapes, redrawn emblem, altered grille, altered lettering, new letters, missing letters, blur, new objects, cars, people, faces, background texture, colored noise, blue tint, green tint, purple tint, recolored emblem, whole-image flicker, overexposed, static video, worst quality, jpeg artifacts, vertical beams of light, pillars of light, flames, candles, sparks, light leaks, orange glow in the background, green streaks, glowing blobs in the background"
+ },
+ {
+  "nome": "ac-assinatura-s52a",
+  "imagem": "/content/in/wan/ac-assinatura.png",
+  "dtype": "fp16",
+  "lado": 128,
+  "largura": 704,
+  "frames": 49,
+  "passos": 25,
+  "ultimo": true,
+  "seed": 52,
+  "prompt": "Looping animated plate of the attached thin retro signature strip, a checkered start flag rippling once. SUBJECT: the exact same strip with a row of cream and black checkered squares like a racing flag on the left, the small cream script 'AutoCollection' in the middle, then the word 'BY' and 'K2CON' on the right, nothing added or removed. COMPOSITION: strip centered at the exact same position, size and shape as the image, fixed locked camera, pure black background #000000 filling the whole frame, very wide 704x128 frame. LIGHT: only light moves, a soft ripple of light runs across the checkered squares from left to right as if the flag just waved at the start line, then one gentle glint of warm white light glides over the cream script, then everything returns to its original look; the squares never flip and no letter changes. TREATMENT: flat retro print look, palette #F6DDB6 cream and #000000 black only. REGISTER: calm and discreet, 2 seconds. AVOID: camera movement, zoom, rotation, morphing, flipping squares, changing letter shapes, new objects, colored noise or blocks in the black background, blue or green tint, cartoon look.",
+  "negativo": "camera motion, zoom, pan, rotation, morphing, deformation, changed shapes, flipped checkers, altered lettering, new letters, missing letters, blur, new objects, cars, people, faces, background texture, colored noise, blue tint, green tint, purple tint, recolored strip, whole-image flicker, overexposed, static video, worst quality, jpeg artifacts, vertical beams of light, pillars of light, flames, candles, sparks, light leaks, orange glow in the background, green streaks, glowing blobs in the background"
+ }
+]

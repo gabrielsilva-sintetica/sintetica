@@ -1,0 +1,114 @@
+{
+  "schema": "a2a.colab-job.v1",
+  "name": "lps-gustavo-fotos4k",
+  "project": "painel-a2a",
+  "requested_by": "claude-code-lps-gustavo-brasil",
+  "runtime": {
+    "gpu": "T4"
+  },
+  "setup": {
+    "pip": [
+      "spandrel==0.4.2"
+    ]
+  },
+  "inputs": [
+    {
+      "local": "C:/dev/Sintetica/agentes/colab/receitas/upscale_fidelidade.py",
+      "dest": "/content/in/upscale/upscale_fidelidade.py"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/hero-gustavo.png",
+      "dest": "/content/in/upscale/hero-gustavo.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/escritorio-k2con.png",
+      "dest": "/content/in/upscale/escritorio-k2con.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-01.png",
+      "dest": "/content/in/upscale/carrossel-01.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-02.png",
+      "dest": "/content/in/upscale/carrossel-02.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-03.png",
+      "dest": "/content/in/upscale/carrossel-03.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-04.png",
+      "dest": "/content/in/upscale/carrossel-04.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-05.png",
+      "dest": "/content/in/upscale/carrossel-05.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-06.png",
+      "dest": "/content/in/upscale/carrossel-06.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-07.png",
+      "dest": "/content/in/upscale/carrossel-07.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-08.png",
+      "dest": "/content/in/upscale/carrossel-08.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-09.png",
+      "dest": "/content/in/upscale/carrossel-09.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-10.png",
+      "dest": "/content/in/upscale/carrossel-10.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p1-fotos-reais/entrada/carrossel-11.png",
+      "dest": "/content/in/upscale/carrossel-11.png"
+    }
+  ],
+  "run": {
+    "command": [
+      "python3",
+      "-u",
+      "/content/in/upscale/upscale_fidelidade.py"
+    ],
+    "args": [
+      "--entrada",
+      "/content/in/upscale/hero-gustavo.png",
+      "/content/in/upscale/escritorio-k2con.png",
+      "/content/in/upscale/carrossel-01.png",
+      "/content/in/upscale/carrossel-02.png",
+      "/content/in/upscale/carrossel-03.png",
+      "/content/in/upscale/carrossel-04.png",
+      "/content/in/upscale/carrossel-05.png",
+      "/content/in/upscale/carrossel-06.png",
+      "/content/in/upscale/carrossel-07.png",
+      "/content/in/upscale/carrossel-08.png",
+      "/content/in/upscale/carrossel-09.png",
+      "/content/in/upscale/carrossel-10.png",
+      "/content/in/upscale/carrossel-11.png",
+      "--largura",
+      "3840",
+      "--modelos",
+      "realesrnet-x4"
+    ],
+    "timeout_minutes": 40
+  },
+  "outputs": {
+    "paths": [
+      "*.png",
+      "resultado.json"
+    ],
+    "max_artifact_mb": 800
+  },
+  "log": {
+    "path": "logs/colab/lps-gustavo-fotos4k",
+    "repo_url": "https://github.com/gabrielsilva-sintetica/sintetica.git"
+  },
+  "checkpoint": {
+    "every_minutes": 5
+  }
+}

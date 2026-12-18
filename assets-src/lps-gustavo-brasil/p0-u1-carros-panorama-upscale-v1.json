@@ -1,0 +1,42 @@
+{
+  "nome": "p0-u1-carros-panorama-upscale-v1",
+  "frente": "lps-gustavo-brasil",
+  "classe": "upscale-de-foto-real",
+  "gerador": "gemini",
+  "rota": "navegador",
+  "modelo": "interface do Gemini (plano Pro), ferramenta 'Images'; o nome do modelo não é exibido. 3168x1344 é compatível com 21:9 em 2K do gemini-3-pro-image [INFERÊNCIA]",
+  "data": "2026-11-05",
+  "proporcao": "pedida 21:9 (o seletor da interface só oferece 1:1, 9:16, 3:4, 4:3, 16:9; nenhum foi escolhido); entrada 1920x825 (2,327:1); saída 3168x1344 (2,357:1)",
+  "tamanho_real": "3168x1344",
+  "tamanho_pedido": "3840 px na maior dimensão",
+  "prompt": "Upscale this exact photograph to 4K (3840 px on the long side), keeping the 21:9 aspect ratio and the identical framing.\nResolution and clarity only. Keep exactly as they are: the composition and framing; every car (body shape, paint color, grille, headlights, bumpers, wheels, plates, badges and logos); the mountains, the sky and the clouds; the dark gradient on the left; and the \"Auto Collection by K2CON\" logo at the lower right.\nDo not add, remove, move, redraw, restyle or repaint anything. Do not change colors, lighting, proportions, text or typography. Only recover fine detail already implied by the image: sharper edges, cleaner surface texture, less compression noise.\nAvoid: new objects, new or altered text, altered logos, altered license plates, beautification, color grading, cropping, extending the canvas, any watermark added by you.",
+  "evitar": ["new objects", "new or altered text", "altered logos", "altered license plates", "beautification", "color grading", "cropping", "extending the canvas", "added watermark"],
+  "referencias": [
+    "entrada: carros-panorama-original.webp anexada por colagem sintética (receita em docs/diario/execucoes/claude-lps-gustavo-brasil-5357ea--FASE2_MD_EXECUCAO.md §4, repo K2CON, branch claude/lps-gustavo-brasil-5357ea)",
+    "toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md (§7 edição com travas)"
+  ],
+  "destino": "referencia",
+  "derivados": [],
+  "marca": "SynthID (presumido; não verificado no arquivo)",
+  "original": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p0-piloto-carros\\saida\\carros-panorama-gemini-v1-3168x1344.jpg",
+  "entrada": {
+    "arquivo": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p0-piloto-carros\\entrada\\carros-panorama-original.webp",
+    "sha256": "5d94b32a1d8742c5458bfda223341467ce9cb00acbeeecf2452d34de8db13c61",
+    "dimensoes": "1920x825",
+    "origem": "secoes/k2con--lp-parceiro/assets/img/k2con/Group-1707E478678.webp (repo K2CON, base main 719d99b)",
+    "equivalente_png_sem_perda": { "sha256": "9a1ebaa88e9da929c99187b8fd37e55f08f60ef1ea9ab6d34d106e277a6f9b50" }
+  },
+  "saida": { "formato": "jpeg", "bytes": 2870956, "sha256": "39d62b0f744becb60f2e6e66cfcf35fe04766cdd04dddbd499383a011b06eb0c", "exif_icc": "nenhum" },
+  "tempo": "resposta em menos de 20 s; arquivo completo baixado pelo botão 'Download full size image'",
+  "custo": "R$ 0 além da assinatura (cota do plano; consumo não exibido)",
+  "medidas": {
+    "script": "fidelidade.cjs e alinhar.cjs (scratchpad da sessão; a propor para o repositório)",
+    "alinhamento": "saída = original cobrindo a tela (escala uniforme, corte vertical de ~1,3%; melhor deslocamento vertical 4 px na grade de 1584 de largura)",
+    "ssim_alinhado_1584": { "global": 0.7655, "carros-direita": 0.4564, "kombi-fusca": 0.544, "logo-canto": 0.2501, "fusca-verde-placa": 0.2857, "asfalto-esquerda": 0.5673, "montanha-ceu": 0.9382 },
+    "ssim_alinhado_792": { "global": 0.8555, "carros-direita": 0.6892, "kombi-fusca": 0.7306, "logo-canto": 0.4632, "fusca-verde-placa": 0.4913, "asfalto-esquerda": 0.7853, "montanha-ceu": 0.9475 },
+    "tom": { "brilho_medio_original": 66.59, "brilho_medio_saida": 82.8, "desvio_original": 41.28, "desvio_saida": 49.42 },
+    "ssim_esticado_na_grade_do_original_1920": 0.6507
+  },
+  "avaliacao": "REPROVADO para foto real de carro/pessoa: clareou sombras e contraste (+24% de brilho médio), cortou o quadro, redesenhou textura do asfalto, detalhes de calota/emblema e letras do logotipo; céu e montanha ficaram fiéis. Não chegou a 4K.",
+  "aprovacao": { "por": null, "em": null, "estado": "nao_submetido" }
+}

@@ -1,0 +1,55 @@
+{
+  "nome": "p0-c1-carros-upscale-colab",
+  "frente": "lps-gustavo-brasil",
+  "classe": "upscale-de-foto-real",
+  "gerador": "colab-t4",
+  "rota": "vm-colab",
+  "modelo": "controle Lanczos (PIL) + Real-ESRNet x4plus, Real-ESRGAN x4plus, Real-ESRGAN x2plus via spandrel 0.4.2 (torch 2.11.0+cu130, Tesla T4, fp32, blocos de 512 px, margem 32)",
+  "data": "2026-11-05",
+  "receita": "agentes/colab/receitas/upscale_fidelidade.py (repo Sintetica, não commitada)",
+  "job": "assets-src/lps-gustavo-brasil/jobs/p0-carros-upscale-colab.job.json (sessão lps-gustavo-upscale)",
+  "prompt": null,
+  "proporcao": "igual à da entrada (2,327:1), sem corte",
+  "tamanho_real": "3840x1650",
+  "tamanho_pedido": "3840 px de largura",
+  "entrada": {
+    "arquivo": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p0-piloto-carros\\entrada\\carros-panorama-original.png",
+    "sha256": "9a1ebaa88e9da929c99187b8fd37e55f08f60ef1ea9ab6d34d106e277a6f9b50",
+    "dimensoes": "1920x825",
+    "origem": "secoes/k2con--lp-parceiro/assets/img/k2con/Group-1707E478678.webp (repo K2CON, base main 719d99b), convertido sem perda"
+  },
+  "pesos": {
+    "realesrnet-x4": { "arquivo": "RealESRNet_x4plus.pth", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.1/RealESRNet_x4plus.pth", "bytes": 67040989, "sha256": "a820b9bde89a874d7599d545567308ce6c128fc8754a53208eda016d40aa81df" },
+    "realesrgan-x4": { "arquivo": "RealESRGAN_x4plus.pth", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth", "bytes": 67040989, "sha256": "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1" },
+    "realesrgan-x2": { "arquivo": "RealESRGAN_x2plus.pth", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth", "bytes": 67061725, "sha256": "49fafd45f8fd7aa8d31ab2a22d14d91b536c34494a5cfe31eb5d89c2fa266abb" }
+  },
+  "saidas": {
+    "pasta": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p0-piloto-carros\\saida-colab\\saida\\",
+    "resultado_json_sha256": "07ae1dbe42b78a42c214c53f7ecec9a0dec93b118170d0feb6b22fa3fba6c4ab",
+    "arquivos": {
+      "controle-lanczos": { "sha256": "a69fbde12548fb68880a47d5c506e7201ecf263382104c1e7f3367eafe1651b4", "bytes": 4956364, "tempo_s": 1.9 },
+      "realesrnet-x4": { "sha256": "a92adc4097259b4605b14b0aaf8b05d52ed0b2673aa6ae37fc9bf33c524eb74c", "bytes": 5728710, "tempo_s": 64.0, "vram_pico_gib": 2.46 },
+      "realesrgan-x4": { "sha256": "564fa250fa60f9f7358818bd495e33f26136c7f92b15902ed191cfc065dbaac4", "bytes": 7837950, "tempo_s": 69.4, "vram_pico_gib": 2.46 },
+      "realesrgan-x2": { "sha256": "43af1c55af7f47686e1f85b5df67040c5115d8a55bfa2be9db6f03cd9463ff88", "bytes": 7828432, "tempo_s": 21.0, "vram_pico_gib": 0.67 }
+    }
+  },
+  "tempo": "menos de 3 min de ponta a ponta (instalação, envio, pesos, quatro candidatos)",
+  "custo": "0,02 unidades de computação do Colab (455,13 -> 455,11); sem dinheiro",
+  "medidas": {
+    "scripts": "mapa.cjs, alinhar2.cjs, fidelidade.cjs, montagem.cjs (scratchpad da sessão; a propor para o repositório)",
+    "regioes": "regioes-carros-v2.json (caixas em pixels da grade 1920x825, conferidas em grade de coordenadas)",
+    "resultados": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p0-piloto-carros\\medidas-colab\\ (regioes-v2-alinhar2.txt, regioes-v2-fidelidade.txt, <modelo>\\medidas.json, mapa.png, pior-*.png, montagens\\*.png)",
+    "ssim_grade_1584": {
+      "controle-lanczos": { "global": 0.9987, "carros": "0.9987-0.9991", "placas": "0.9988-0.9994", "logo": 0.9992, "asfalto": 0.9975 },
+      "realesrnet-x4": { "global": 0.9862, "carros": "0.9876-0.9909", "placas": "0.9847-0.9905", "logo": 0.9558, "asfalto": 0.9851, "montanha_ceu": 0.9923 },
+      "realesrgan-x4": { "global": 0.9642, "carros": "0.9722-0.9798", "placas": "0.9500-0.9726", "logo": 0.9499, "asfalto": 0.9156 },
+      "realesrgan-x2": { "global": 0.9642, "carros": "0.9747-0.9788", "placas": "0.9590-0.9733", "logo": 0.9486, "asfalto": 0.9143 }
+    },
+    "psnr_global_luma_db_grade_1920": { "controle-lanczos": 46.79, "realesrnet-x4": 38.23, "realesrgan-x4": 33.14, "realesrgan-x2": 35.0 },
+    "razao_nitidez_vs_controle": { "realesrnet-x4": 3.302, "realesrgan-x4": 7.875, "realesrgan-x2": 3.816 }
+  },
+  "avaliacao": "realesrnet-x4 PASSA o piloto: letras das placas, logotipo e faixa quadriculada com as mesmas formas; nenhum bloco de carro, placa, céu ou montanha abaixo de SSIM 0,90; só asfalto muda (limpeza da compressão). realesrgan-x4 e realesrgan-x2 REPROVADOS: trocam letras da placa da Kombi. Pelo critério da §7 do MD da fase 2 como escrito, o realesrnet-x4 falha em dois recortes pequenos (placa do Fusca no PSNR, 32,4 dB; logotipo, 0,943 e 28,3 dB): bordas finas de letra clara sobre fundo escuro, afiadas.",
+  "destino": "referencia",
+  "aprovacao": { "por": null, "em": null, "estado": "nao_submetido" },
+  "substitui_conclusao_de": ["p0-u1-carros-panorama-upscale-v1.json", "p0-u2-carros-panorama-upscale-v2.json (só os rótulos de região: ver §6 do MD da fase 2, correção de 05/11)"]
+}

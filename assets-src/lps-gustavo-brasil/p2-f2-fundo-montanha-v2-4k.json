@@ -1,0 +1,55 @@
+{
+  "nome": "p2-f2-fundo-montanha-v2-4k",
+  "frente": "lps-gustavo-brasil",
+  "classe": "upscale-de-fundo-sintetico-sem-pessoa-sem-carro",
+  "gerador": "colab-t4",
+  "rota": "vm-colab",
+  "modelo": "Real-ESRNet x4plus via spandrel 0.4.2 (torch 2.11.0+cu130, Tesla T4, fp32, blocos de 512 px, margem 32); x4 (12672x5376) reduzido por Lanczos para 3840 px de largura",
+  "data": "2026-11-05",
+  "receita": "agentes/colab/receitas/upscale_fidelidade.py (repo Sintetica, não commitada)",
+  "job": "assets-src/lps-gustavo-brasil/jobs/p2-fundo-montanha-esrnet.job.json (sessão lps-gustavo-fundo4k, run_id eeaefd47-606e-4a2a-9fbe-d9dd41489eba)",
+  "prompt": null,
+  "proporcao": "igual à da entrada (2,357:1), sem corte",
+  "tamanho_real": "3840x1629",
+  "tamanho_pedido": "3840 px de largura",
+  "sintetico": true,
+  "entrada": {
+    "arquivo": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p2-fundos\\saida\\fundo-montanha-gemini-v2.jpg",
+    "sha256": "066167bf40544b267d2736fce6cfeeddac3dfe54363888bb496f4e886290cb35",
+    "dimensoes": "3168x1344",
+    "origem": "p2-f1-fundo-montanha-v2.json (gerada no Gemini; imagem sintética, JPEG com granulado visível no céu e no asfalto)"
+  },
+  "pesos": { "arquivo": "RealESRNet_x4plus.pth", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.1/RealESRNet_x4plus.pth", "bytes": 67040989, "sha256": "a820b9bde89a874d7599d545567308ce6c128fc8754a53208eda016d40aa81df" },
+  "saidas": {
+    "pasta": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p2-fundos\\saida-colab\\saida\\",
+    "arquivo": "fundo-montanha-gemini-v2__realesrnet-x4__3840.png",
+    "bytes": 6955171,
+    "sha256": "1a48a8898add1935f33bb18d0010b53f4c57732744cd0b836018e8f981f55836",
+    "resultado_json_sha256": "4d6c54164064a01039c4248a83314f9190946aa02e587af34fcbb53d448057f0",
+    "log_do_job": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p2-fundos\\saida-colab\\log\\ (log.json, log.md, eventos.jsonl, stdout.log; também no branch logs/colab do repo Sintetica, só nomes, hashes e PSNR)"
+  },
+  "tempo": "3 min 16 s de ponta a ponta (179,1 s só de ampliação; VRAM de pico 2,6 GiB)",
+  "custo": "0,07 unidades de computação do Colab (454,98 -> 454,91); sem dinheiro",
+  "medidas": {
+    "script": "mapa.cjs (scratchpad da sessão; a propor para o repositório)",
+    "resultados": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p2-fundos\\medidas-4k\\ (medidas.json, mapa.png, pior-*.png)",
+    "ssim_global_blocos": 0.9261,
+    "psnr_luma_db": 36.25,
+    "psnr_consistencia_luma_db_no_job": 36.3,
+    "ssim_percentis": { "p1": 0.6795, "p5": 0.8176, "p50": 0.9461 },
+    "blocos_abaixo_de_pct": { "0.97": 67.54, "0.90": 28.86, "0.80": 3.8 },
+    "brilho_medio": { "original": 118.71, "saida_reduzida": 118.01 },
+    "indicador_de_pele": "sem significado nesta imagem (não há pessoa; 41,3% dos blocos caem no critério de matiz por causa dos tons quentes do pôr do sol e da terra); ignorar",
+    "onde_diverge": "(1) céu da metade direita: o original tem granulado de JPEG e o modelo o limpa (nuvens e gradiente mais lisos); (2) faixas do asfalto em primeiro plano: o modelo alisa partes do grão fino"
+  },
+  "inspecao_visual": {
+    "recortes_100pct": "original ampliado por Lanczos x modelo, lado a lado, em asfalto, céu e montanha (scratchpad da sessão: fundo-100-asfalto.png, fundo-100-ceu.png, fundo-100-montanha.png)",
+    "montanha_e_vegetacao": "melhor que o original: cristas, sombras e capim mais nítidos, sem objeto novo nem estrutura trocada",
+    "ceu_e_nuvens": "melhor: granulado de JPEG removido, bordas das nuvens preservadas, cor e luz iguais",
+    "asfalto": "RESSALVA: em manchas o grão fino vira área lisa com aspecto 'pintado' (visível a 100%); pedras maiores e rachaduras ficam; cor e brilho médio preservados",
+    "composicao_e_cor": "sem corte, sem deslocamento, sem mudança de luz ou de paleta (brilho médio 118,7 -> 118,0)"
+  },
+  "avaliacao": "Serve como fundo de seção sob véu grafite por CSS e texto. Não é foto real e não vale como prova de nada: é imagem sintética ampliada. Não serve como está para ocupar a tela sem véu nem recorte no primeiro plano, porque o asfalto fica com manchas lisas a 100%. Saídas possíveis, a decidir: (a) recortar/posicionar o fundo para esconder a faixa de asfalto; (b) misturar, só no asfalto, a ampliação clássica (Lanczos) com a do modelo; (c) gerar um fundo novo sem asfalto em primeiro plano. O critério de rosto/placa/logotipo da §7 do MD da fase 2 não se aplica (não há pessoa nem carro).",
+  "destino": "candidato (nada aplicado em apps/lps)",
+  "aprovacao": { "por": null, "em": null, "estado": "nao_submetido" }
+}

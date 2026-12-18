@@ -1,0 +1,36 @@
+{
+  "nome": "p0-u2-carros-panorama-upscale-v2",
+  "frente": "lps-gustavo-brasil",
+  "classe": "upscale-de-foto-real",
+  "gerador": "gemini",
+  "rota": "navegador",
+  "modelo": "interface do Gemini (plano Pro), ferramenta 'Images'; mesma conversa da u1 (segunda mensagem, edição com travas); nome do modelo não exibido",
+  "data": "2026-11-05",
+  "proporcao": "entrada 1920x825 (2,327:1); saída 3168x1344 (2,357:1)",
+  "tamanho_real": "3168x1344",
+  "tamanho_pedido": "maior resolução disponível",
+  "prompt": "Redo the upscale of the attached original photograph with these corrections; everything else stays exactly as in the original.\n1) Match the original brightness, contrast and shadows exactly. The original is darker and moodier: do not lift the shadows, do not brighten the asphalt, keep the long dark shadows under the cars.\n2) Keep the full original frame with no cropping on any edge.\n3) Do not redraw the hubcaps, wheel emblems, badges, headlights, license plates or the \"Auto Collection by K2CON\" logo and checkered strip: keep their exact shapes and lettering, only sharper.\n4) Keep the original asphalt grain.\nOutput the largest resolution available.",
+  "evitar": ["lifted shadows", "cropping", "redrawn hubcaps, emblems, badges, headlights, plates, logo", "changed asphalt grain"],
+  "referencias": ["p0-u1-carros-panorama-upscale-v1.json (mesma conversa; imagem original anexada na primeira mensagem)"],
+  "destino": "referencia",
+  "derivados": [],
+  "marca": "SynthID (presumido; não verificado no arquivo)",
+  "original": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p0-piloto-carros\\saida\\carros-panorama-gemini-v2-travas.jpg",
+  "entrada": {
+    "arquivo": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p0-piloto-carros\\entrada\\carros-panorama-original.webp",
+    "sha256": "5d94b32a1d8742c5458bfda223341467ce9cb00acbeeecf2452d34de8db13c61",
+    "dimensoes": "1920x825"
+  },
+  "saida": { "formato": "jpeg", "bytes": 2711017, "sha256": "73f1eabc0155d58ca09c61169335cdb650b320ef147fb2eb7553dec9d3e7b295", "exif_icc": "nenhum" },
+  "tempo": "resposta em menos de 25 s",
+  "custo": "R$ 0 além da assinatura",
+  "medidas": {
+    "alinhamento": "igual à u1: cobre a tela com corte vertical (a trava 'sem corte' não foi cumprida); melhor deslocamento 4 px a 1584 de largura",
+    "ssim_alinhado_1584": { "global": 0.7908, "carros-direita": 0.4836, "kombi-fusca": 0.5646, "logo-canto": 0.2174, "fusca-verde-placa": 0.2859, "asfalto-esquerda": 0.6091, "montanha-ceu": 0.9501 },
+    "ssim_alinhado_792": { "global": 0.8793, "carros-direita": 0.7214, "kombi-fusca": 0.7561, "logo-canto": 0.423, "fusca-verde-placa": 0.506, "asfalto-esquerda": 0.819, "montanha-ceu": 0.9612 },
+    "tom": { "brilho_medio_original": 66.59, "brilho_medio_saida": 69.36, "desvio_original": 41.28, "desvio_saida": 40.38 },
+    "ssim_esticado_na_grade_do_original_1920": 0.6851
+  },
+  "avaliacao": "REPROVADO para foto real de carro/pessoa: a trava de tom funcionou (brilho 69,4 contra 66,6), mas o corte do quadro e a reescrita dos detalhes (asfalto, emblemas, letras do logotipo) continuaram, e o teto de 3168 px também.",
+  "aprovacao": { "por": null, "em": null, "estado": "nao_submetido" }
+}

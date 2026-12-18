@@ -1,0 +1,41 @@
+{
+  "nome": "p1-l1-fotos-reais-realesrnet-x4",
+  "frente": "lps-gustavo-brasil",
+  "classe": "upscale-de-foto-real-com-pessoa",
+  "gerador": "colab-t4",
+  "rota": "vm-colab",
+  "modelo": "Real-ESRNet x4plus via spandrel 0.4.2 (torch 2.11.0+cu130, Tesla T4, fp32, blocos de 512 px, margem 32); x4 reduzido/ajustado por Lanczos para 3840 px de largura",
+  "data": "2026-11-05",
+  "receita": "agentes/colab/receitas/upscale_fidelidade.py (repo Sintetica, não commitada)",
+  "job": "assets-src/lps-gustavo-brasil/jobs/p1-fotos-reais-esrnet.job.json (sessão lps-gustavo-fotos4k)",
+  "prompt": null,
+  "pesos": { "arquivo": "RealESRNet_x4plus.pth", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.1/RealESRNet_x4plus.pth", "bytes": 67040989, "sha256": "a820b9bde89a874d7599d545567308ce6c128fc8754a53208eda016d40aa81df" },
+  "entradas": {
+    "pasta": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p1-fotos-reais\\entrada\\",
+    "indice": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p1-fotos-reais\\entradas.json",
+    "indice_sha256": "5aa51451066e2e674a407749ca514cdaa5706365ac36be4dc4927a0b3a1aec3d",
+    "preparo": "PNG RGB sem perda dos originais de secoes/k2con--lp-parceiro/assets/img/k2con/ com os mesmos recortes do preparar-imagens.cjs (carrossel: extract 52,52,956x626 achatado em branco; escritório: achatado em #252422; hero: arquivo inteiro)",
+    "itens": ["hero-gustavo (1920x795)", "escritorio-k2con (1920x614)", "carrossel-01..11 (956x626)"],
+    "fora_do_lote": "logo.webp do Gustavo (288x204, marca com transparência): pedir vetor ou original ao parceiro"
+  },
+  "saidas": {
+    "pasta": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p1-fotos-reais\\saida-colab\\saida\\",
+    "resultado_json_sha256": "dc87e78abdccf21d6fd0d6c03489ab43b4d0ef09ed5891dadca148a70e81df85",
+    "hash_por_arquivo": "em resultado.json (campo saida_sha256) e em medidas\\resumo.json",
+    "dimensoes": "3840x1590 (hero), 3840x1228 (escritório), 3840x2514 (carrossel)"
+  },
+  "tempo": "cerca de 9 min de ponta a ponta (13 fotos: 50-65 s as de 1920 px, ~27 s as de 956 px)",
+  "custo": "0,13 unidades de computação do Colab (455,11 -> 454,98); sem dinheiro",
+  "medidas": {
+    "script": "mapa.cjs (scratchpad da sessão; a propor para o repositório): SSIM por blocos 8x8 na grade da entrada, mapa de divergência, piores recortes, blocos de pele (YCbCr), razão de nitidez contra Lanczos",
+    "resultados": "C:\\dev\\_painel_assets_originais\\lps-gustavo-brasil\\p1-fotos-reais\\medidas\\ (resumo.json; <foto>\\medidas.json, mapa.png, pior-*.png, pele-*.png; rostos\\*.png; contato-mapas.png)",
+    "ssim_global": { "min": 0.9779, "max": 0.9923 },
+    "psnr_luma_db": { "min": 32.66, "max": 44.15 },
+    "blocos_abaixo_de_0_90_pct": { "min": 0.0, "max": 3.61, "maior": "escritorio-k2con (parede com granulação limpa; sem pessoa)" },
+    "brilho_medio": "preservado em todas as 13 (diferença <= 0,8 de 255)",
+    "inspecao_visual_de_rostos": "Gustavo (hero e close), casal e mulher de óculos: mesma pessoa, traços, expressão, dentes, barba, acessórios; textura fina da pele e contraste local mais definidos (inferidos pelo modelo)"
+  },
+  "avaliacao": "Estrutura, cor e tom preservados nas 13; nenhum rosto com feição trocada; o que muda é detalhe fino (pele, tecido, folhagem, asfalto, parede). Não é 'intacto pixel a pixel': a aprovação humana por foto é necessária, principalmente para as fotos com pessoas.",
+  "destino": "candidatos-a-substituir-apps/lps/public (nada aplicado)",
+  "aprovacao": { "por": null, "em": null, "estado": "nao_submetido" }
+}

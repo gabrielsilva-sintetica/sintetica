@@ -1,0 +1,20 @@
+{
+  "schema": "a2a.colab-job.v1",
+  "name": "lps-gustavo-upscale",
+  "project": "painel-a2a",
+  "requested_by": "claude-code-lps-gustavo-brasil",
+  "runtime": { "gpu": "T4" },
+  "setup": { "pip": ["spandrel==0.4.2"] },
+  "inputs": [
+    { "local": "C:/dev/Sintetica/agentes/colab/receitas/upscale_fidelidade.py", "dest": "/content/in/upscale/upscale_fidelidade.py" },
+    { "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p0-piloto-carros/entrada/carros-panorama-original.png", "dest": "/content/in/upscale/carros-panorama-original.png" }
+  ],
+  "run": {
+    "command": ["python3", "-u", "/content/in/upscale/upscale_fidelidade.py"],
+    "args": ["--entrada", "/content/in/upscale/carros-panorama-original.png", "--largura", "3840"],
+    "timeout_minutes": 40
+  },
+  "outputs": { "paths": ["*.png", "resultado.json"], "max_artifact_mb": 300 },
+  "log": { "path": "logs/colab/lps-gustavo-upscale", "repo_url": "https://github.com/gabrielsilva-sintetica/sintetica.git" },
+  "checkpoint": { "every_minutes": 5 }
+}

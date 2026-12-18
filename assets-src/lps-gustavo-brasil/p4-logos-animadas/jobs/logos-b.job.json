@@ -1,0 +1,66 @@
+{
+  "schema": "a2a.colab-job.v1",
+  "name": "lps-gustavo-logos-anim",
+  "project": "painel-a2a",
+  "requested_by": "claude-code-lps-gustavo-brasil",
+  "runtime": {
+    "gpu": "T4",
+    "high_mem": true
+  },
+  "setup": {
+    "pip": [
+      "ftfy==6.3.1",
+      "sentencepiece==0.2.1",
+      "imageio-ffmpeg==0.6.0"
+    ]
+  },
+  "inputs": [
+    {
+      "local": "C:/dev/Sintetica/assets-src/lps-gustavo-brasil/scripts/wan_video_quadros.py",
+      "dest": "/content/in/wan/wan_video_quadros.py"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p4-logos-animadas/entrada/ac-horizontal.png",
+      "dest": "/content/in/wan/ac-horizontal.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p4-logos-animadas/entrada/ac-assinatura.png",
+      "dest": "/content/in/wan/ac-assinatura.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/lps-gustavo-brasil/p4-logos-animadas/entrada/gustavo.png",
+      "dest": "/content/in/wan/gustavo.png"
+    },
+    {
+      "local": "C:/dev/Sintetica/assets-src/lps-gustavo-brasil/p4-logos-animadas/pecas-b.json",
+      "dest": "/content/in/wan/pecas.json"
+    }
+  ],
+  "run": {
+    "command": [
+      "python3",
+      "-u",
+      "/content/in/wan/wan_video_quadros.py"
+    ],
+    "args": [
+      "--pecas",
+      "/content/in/wan/pecas.json"
+    ],
+    "timeout_minutes": 60
+  },
+  "outputs": {
+    "paths": [
+      "*.mp4",
+      "*.zip",
+      "resultado.json"
+    ],
+    "max_artifact_mb": 300
+  },
+  "log": {
+    "path": "logs/colab/lps-gustavo-logos-anim-b",
+    "repo_url": "https://github.com/gabrielsilva-sintetica/sintetica.git"
+  },
+  "checkpoint": {
+    "every_minutes": 5
+  }
+}
