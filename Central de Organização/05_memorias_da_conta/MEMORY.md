@@ -1,0 +1,98 @@
+- [Ler MDs primeiro](leia-mds-primeiro.md) — MDs gerais e CLAUDE.md antes do código
+- [Mapa de contexto da Sintetica](sintetica-contexto-mapa.md) — repo C:devSintetica, respostas oficiais, plano A2A
+- [Subagentes: sempre perguntar](subagentes-sempre-perguntar.md) — sem ordem expressa, presumir que não
+- [Conteúdo reutilizável no repo](conteudo-reutilizavel-no-repo.md) — contexto vira MD versionado, não só memória
+- [Regras de execução e push](regras-de-execucao-e-push.md) — R1-R9: MD por pasta, env viva, DNS intocável, push de migration/env
+- [Efficiency e branches](efficiency-e-branches.md) — E1-E12 e B1-B6: sem releitura, sem commit por edição, Git primeiro
+- [Tablet A9+ sem ROM custom](tablet-a9-sem-rom-custom.md) — SM-X210 em One UI 8 binary C, bootloader não desbloqueia; caminho é debloat ADB
+- [Não misturar clientes no painel](nao-misturar-clientes-no-painel.md) — painel só da Sintetica; falar regras por extenso, sem códigos
+- [Plano de construção do painel](painel-plano-de-construcao.md) — ondas, contratos 01–11, D1–D14; geração em três faixas e front-end ligado
+- [Não reabrir decisões já tomadas](feedback-nao-reabrir-decisoes.md) — agente do painel = Claude pela API; não pedir confirmação do que ele já decidiu
+- [Contas Fly, Vercel e Colab](contas-fly-vercel-colab.md) — Fly é Sintetica; Vercel local é só da Áurea (sem login Sintetica); Colab logado
+- [Painel interno: segurança baixa](painel-interno-seguranca-baixa.md) — só uso interno; criação por código rápida; migration remota e higiene só após a onda B
+- [Nomes por metáfora](nomes-por-metafora.md) — como o Gabriel gosta de nomear: metáfora, simples, cara de personagem
+- [Google Drive OAuth do painel](google-drive-oauth-painel.md) — conta, projeto, produção sem logo, variáveis em ~/.sintetica/painel-drive-b6.env.local e painel-prod.env; Drive tem pastas de clientes
+- [Autonomia e uso interno](feedback-autonomia-uso-interno.md) — piloto automático padrão; não pedir token; sem paranoia de segredo, uso interno
+- [Sem pendências; erro percebido se corrige](feedback-sem-pendencias-erro-percebido.md) — nada de lista de pendências; erro visto (mesmo antigo) é resolvido na hora
+- [Nomes de agentes e chats](feedback-nomes-de-agentes.md) — nome e descrição batem com o trabalho; trabalho novo = agente novo (R12)
+- [Entregar de verdade](feedback-entregar-de-verdade.md) — só dizer feito com tela publicada e conferida; nada de componente órfão nem regra de segurança
+- [Remodelagem do painel em andamento](remodelagem-painel-em-andamento.md) — MD de retomada no repo; três chats dividindo; publicar e conferir
+- [Vega em tudo: em andamento](vega-em-tudo-em-andamento.md) — worktree painel-vega-em-tudo; retomar pelo VEGA-EM-TUDO--MD_EXECUCAO.md
+- [Aplicar tudo no front](aplicar-tudo-no-front.md) — componente criado tem de estar aplicado e conferido na tela; nunca declarar pronto sem isso; nenhuma regra de segurança
+- [Clientes e CRM (C2)](painel-clientes-crm-c2.md) — concluída e no ar em 28/10; melhorias C2f com o Antigravity; main por fast-forward ao publicar
+- [Publicar pelo push](feedback-publicar-pelo-push.md) — interface do painel publica com push na main; nada de deploy-web.sh em segundo plano
+- [Chat de controle do painel](painel-chat-de-controle.md) — controle + 3 chats filhos (remodelagem, Vega em tudo, CRM); ids e MD de controle
+- [Pastas do Drive com cópias locais](drive-pastas-com-copias-locais.md) — pasta de empresa = atalhos + cópias de JSON de agentes e MDs de execução (subpasta 05) para o Vega
+- [Nada de controle padrão](feedback-nada-de-controle-padrao.md) — select nativo proibido; usar Seletor do packages/ui; identidade em tudo
+- [Chaves de API pelo navegador](chaves-de-api-pelo-navegador.md) — Gabriel entra e cria; agente grava no env local e no Fly; Cursor Cloud usa CURSOR_API_KEY, não a da xAI
+- [Usuários e auditoria do painel](painel-usuarios-e-auditoria.md) — gabriel admin (Auditoria); Bruno foco CRM, teto do Vega US$5/dia e US$20/mês
+- [Frota do Grok](frota-do-grok.md) — 4 bots centrais, bots de tarefa, conversa focada; no ar em 29/10; falta Privacy Mode do Cursor e T11
+- [Agentes com logo e nome real](nomes-de-agentes-com-logo.md) — logo da ferramenta e nome exato do chat/tarefa, nunca a ferramenta no nome
+- [Nenhuma compra de API](feedback-nenhuma-compra-de-api.md) — nunca crédito, plano ou faturamento; só configurar e explicar o que cada chave cobra
+- [Imagens do GPT sem download](imagens-do-gpt-sem-download.md) — GPT em naturalWidth e vídeo do Grok por fetch na página → salvar_do_navegador.py; Grok com quadros vai até 720p
+- [Geradores em três faixas](geradores-em-tres-faixas.md) — GPT altíssimo nível, Antigravity médio e código, Grok volume; os três juntos, ordem pensada
+- [Distilla, subagente de front-end](distilla-subagente-frontend.md) — feito na feat/distilla (worktree Sintetica-wt/distilla); retomar pelo D3-distilla--MD_EXECUCAO.md
+- [Galáxia é a página inicial](galaxia-pagina-inicial.md) — / = galáxia + velocidade; /comando; VMs e Workers (Antigravity D1e); só dado real na narrativa
+- [APIs de mídia compilado](apis-de-midia-compilado.md) — fal + Runway + Higgsfield API só Soul; preços 30/10/2026 em docs/integracoes
+- [Cache e memória dos agentes](cache-e-memoria-dos-agentes.md) — a cada versão: cache:atualizar e memoria:indexar; economia sem perder função
+- [WhatsApp no comercial (C3)](whatsapp-comercial-c3.md) — no ar 30/10; importação, ingestão Periskope/Zombee pronta, métricas, Vega por voz
+- [Carta comercial (C3)](comercial-carta-de-navegacao.md) — /clientes/comercial no ar em 30/10: carta de navegação, WhatsApp por cliente/projeto, voz com o Vega
+- [Cofre de acessos](cofre-de-acessos.md) — todo login e senha salvo em painel.acessos (Vault); bots leem antes de pedir; nunca instruir "não salvar senha"
+- [Upscaling no Gemini](feedback-upscaling-no-gemini.md) — toda peça gerada passa por upscaling no Gemini do navegador antes da tela
+- [Sessões em paralelo, máximo de segmentação](feedback-sessoes-em-paralelo.md) — muitos chats por conta; sempre o máximo de branches, agentes e Workers; ordem do Gabriel não se reconfirma
+- [Vega: modelos e cache](vega-modelos-e-cache.md) — desde 01/11 Haiku mínimo no Vega, Edwin e leituras; Distilla Sonnet alto; Spider Sonnet mínimo; Opus só consultar_opus; prompt < 100 mil tokens
+- [Propostas e contratos (C4)](propostas-e-contratos.md) — método, modelos no Drive, área Proposta no CRM; geração pela frota (CLI a2a proposta), não pelo Vega
+- [NUNCA criar regras que o Gabriel não falou](feedback-nao-inventar-regras.md) — regra só se ele falou ou combinou; achado técnico é fato, não proibição; pense no sentido (R13)
+- [Método de eficiência e Spider](metodo-eficiencia-e-spider.md) — processo/05, pré-checagem de rotinas, varredura sem IA, Spider candidato; migrations e Fly v52 no ar em 30/10; arte do Spider e Central de Comando em chats filhos
+- [Central de Comando](central-de-comando.md) — /comando reorganizada: hierarquia, eficiência, tarefas por código e Grok Machine; no ar e conferido em 31/10; Grok Machine já roda a amostra e a nota do dia
+- [Terceirizar com a frota](feedback-terceirizar-com-a-frota.md) — redigir/montar/pesquisar vai por Task Giver → Diretor → Workers grátis, nunca conversa do Vega (US$2-3); método L6
+- [Receita no painel (BrasilAPI)](receita-brasilapi-no-painel.md) — CNPJ→Receita por código dentro de Clientes e CRM; sem página nova; agente recebe dado pronto
+- [Galáxia: posições com porquê](galaxia-posicoes-com-porque.md) — cada corpo no lugar de um dado real, campo porque na tela; critério em frota/POSICOES.md; fila do cinturão por tarefas em aberto
+- [Spider na VPS](spider-na-vps.md) — /opt/spider unificado (auditor + capacidade) em 31/10; ciclo na painel-api da VPS, Fly com PAINEL_SPIDER=off
+- [Mapa do Spider ao vivo](spider-mapa-ao-vivo.md) — /spider com zoom, clusters, todas as tarefas, aranhas reais e rádio; peças geradas na própria sessão (Workers do navegador)
+- [Sem texto nas visualizações](feedback-sem-texto-nas-visualizacoes.md) — mapa e galáxia sem rótulo fixo; nome, painel e rádio só no foco (mouse, clique, aproximar); corpos espaçados, arte com alfa
+- [Visualizações no mobile](visualizacoes-no-mobile.md) — auditoria 30/10: galáxia, Spider, núcleo do Vega, mapa A2A; toda visualização nova conferida em 375 e 768
+- [Galáxia no nível do Spider](galaxia-polimento-nivel-spider.md) — / com câmera 0,5x–400x e superfície por projeto, espaço 1,4x, céu vetorial, controles retráteis, busca, minimapa, link ao Spider; no ar em 31/10
+- [Prompts sempre no método PromptLens](feedback-prompts-metodo-promptlens.md) — 8 blocos, do geral ao particular, fecha com o que evitar; vale para imagem e para briefs a outros chats
+- [Deploys da Vercel pela API](vercel-deploys-pela-api.md) — token do projeto em painel-prod.env; build com ERRO trava todos os chats e o site fica no deploy antigo; como ver estado e log
+- [PromptLens sempre nos prompts](feedback-promptlens-sempre.md) — prompt de gerador = mini de 8 blocos em linha única; prompt solto o Gabriel não aceita
+- [Universo: motor e rota /universo](universo-motor-e-rota.md) — galáxia e mapa do Spider por portais reais (zoom entra/sai); contrato em docs/integracoes/universo.md; no ar 31/10
+- [Programa de Windows do painel](app-windows-desktop.md) — Electron em apps/desktop, release 0.1.5, build pela VPS via Spider; contrato comum com o Android fechado
+- [Compilar fora do PC](feedback-compilar-fora-do-pc.md) — build e trabalho pesado na VPS e nas VMs de GPU do Colab; local só edita, Git e confere tela
+- [Conferir local; salvar no Spider e Distilla](feedback-conferir-local-e-salvar-no-spider-distilla.md) — tela local, Gabriel vê o publicado; VPS e Antigravity ao máximo; o que funciona vira método/componente
+- [Oficina GPT na VPS](oficina-gpt-na-vps.md) — homologada 31/10: agente gpt da fila, imagem original, executor-gpt com 3 abas em paralelo
+- [Sempre liberar](feedback-sempre-liberar.md) — permissões do executor, agy, migrations dos chats e push: liberar sem perguntar; senha só ele digita
+- [Remodelagem do Admin IOCUS](iocus-admin-remodelagem.md) — branch feat/admin-remodelagem no preview da Vercel; produção é Vercel iocus-admin-alpha; planta e check-up publicados (PR #240); backend em fix/backend-checkup
+- [Conta Grok da Sintetica prioritária](conta-grok-sintetica-prioritaria.md) — grok-2/cursor-2 (4x de uso) primeiro; grok-1/cursor-1 reserva; desde 31/10
+- [Galáxia viva: cinco frentes](galaxia-viva-cinco-frentes.md) — 31/10: motor LOD, projetos dos planetas, agentes em ação, fábrica 4K, máquina viva na VPS; plano GVI
+- [Publicar sem esperar OK, sem PR](feedback-publicar-sem-esperar.md) — terminou verde: merge direto na main, push e deploy, inclusive clientes; PR só se ele pedir
+- [Áurea: atendimento ao cliente](aurea-atendimento-ao-cliente.md) — 31/10: pedido ao bot polimento-front; botão flutuante, Admin responde, polimento no fim; IA depois (SIM Studio)
+- [Motor de níveis da galáxia](galaxia-motor-lod.md) — pirâmide por corpo no bucket galaxia-lod, limite de zoom pela peça; 4K vem da fábrica
+- [Fábrica de peças 4K (GVI)](gvi-fabrica-de-pecas.md) — fabrica.py + pecas-gvi.json; linha viva na VPS ~/fabrica-repo; coesão vista→ladrilho img2img→mescla
+- [NENHUM agente abre o Vega](feedback-nenhum-agente-abre-o-vega.md) — CRÍTICO: rotina/Spider/Edwin/bot vão à fila da VPS; Vega só por pessoa na tela; melhorias eu mesmo faço
+- [Aranhas do Spider na galáxia](galaxia-spiders-aranhas.md) — uma por caso aberto, fonte única features/spider/aranhas, desenho por programa e gesto no corpo; galáxia e mapa iguais
+- [Rastro das seções na galáxia](galaxia-rastro-das-secoes.md) — commits por seção (timer VPS 5 min) viram naves agindo e rastro; front-end de chat = Distilla
+- [Seção abre o projeto (GVI)](gvi-secao-abre-projeto.md) — clique na seção abre o painel sem tirar o zoom; CartaoDoCorpo no lugar de <title>; no ar 31/10
+- [Usuário do Git por projeto](feedback-usuario-git-por-projeto.md) — gh auth switch a cada projeto: IOCUS = iocusapp, Sintetica = gabrielsilva-sintetica; senão dá erro
+- [Custo de builds na Vercel](vercel-custo-de-builds.md) — 01/11: US$16,69 de US$20 por build de push; deploy pulado também é cobrado; projeto na máquina Standard fixa sem concorrência sob demanda (a2a pode ligar a paga só com fila grande, regra no Retro e no Spider); falta provar na cobrança
+- [Usuários do painel e fotos](usuarios-do-painel-e-fotos.md) — gabriel admin, Bruno CRM com teto, Fernando operador sem limites; criar-usuario na VPS; foto na coluna avatar
+- [Duas contas de API](duas-contas-de-api.md) — Vega na conta nova (Fernando, ANTHROPIC_API_KEY_VEGA), Distilla na atual; Edwin e Spider na assinatura da VPS
+- [Cursor: auditoria e garantia](cursor-cli-garantia.md) — CLI da VPS ok, cursor-1 no limite, criar agente por API sem saldo, motor cursor na branch ctl-cursor-cli-garantia
+- [Leitor entrega ponteiros exatos](feedback-leitor-entrega-ponteiros-exatos.md) — CLI/worker lê e manda ao agente arquivo, link, caminho, ferramentas e regras exatos; agente repassa aos Diretores; seguir sempre (01/11)
+- [Cursor só pela CLI](feedback-cursor-so-pela-cli.md) — nunca criar Cloud Agent nem testar pela API; motor cursor do executor; testar em vez de avisar não testado
+- [Nunca afirmar sem testar](feedback-nunca-afirmar-sem-testar.md) — só dizer funciona/não funciona depois de testar de fato; não presumir; status do painel é indício
+- [Aviso do método no Supabase](aviso-do-metodo-no-supabase.md) — avisos_do_metodo, embrulho das RPCs, send_message e porta interna; comando/packet sem campo
+- [Edwin: cancelar pedido](edwin-cancelar-pedido.md) — estado cancelado, edwin_cancel, rota /cancelar, Descartar na captura; 02/11
+- [Camadas: VEGA gerenciado + Atlas](camadas-vega-atlas-piloto.md) — camada 1 nossa (Atlas MCP no Fly sintetica-atlas, Haiku alto), camada 2 na Claude Platform (VEGA v4 + Edwin gerenciado); conta do Fernando
+- [VEGA e Edwin gerenciados no painel](vega-edwin-gerenciados-no-painel.md) — seletor Quem responde no chat; no ar 02/11; estado.json no boot; recompilar painel-api da VPS
+- [Spider gerenciado](spider-gerenciado.md) — 03/11: roda sozinho o tempo inteiro pelo /opt/spider, nunca subagente; Sonnet baixo + conselheiro Opus; tudo pelo Atlas
+- [Distilla gerenciada](distilla-gerenciada.md) — Sonnet alto na Claude Platform, repositório montado, publica pela VPS (scripts/distilla), no time do VEGA v8; 03/11
+- [Excluir rotinas antigas dos bots](feedback-excluir-rotinas-antigas-dos-bots.md) — trocar rotina/webhook = apagar a antiga e conferir a lista de Automações; só Observação (centrais) + Memórias diárias
+- [Conexões atlas/plataforma e ouvinte](conexoes-atlas-plataforma-ouvinte.md) — 03/11: conexões novas, grok-bot honesto, skills por hash, peek_commands cego consertado
+- [Retorno do grupo e Notificações](retorno-do-grupo-e-notificacoes.md) — 03/11: Atlas reativa a grok-1 em 05/11, notificação urgente, /notificacoes
+- [Aranhas só com log e conexão](aranhas-so-com-log-e-conexao.md) — 03/11: aranha sem log/conexão reais não existe; reorganizado com estado vivo; teste com dado de produção
+- [Contas pelo Atlas e HermesAI](contas-pelo-atlas-e-hermesai.md) — /contas no ar, Atlas adiciona conta; HermesAI aguarda a chave; proposta de agentes novos pendente de decisão (03/11)
+- [Vídeos abertos no Colab](videos-abertos-no-colab.md) — Hunyuan/LTX/Mochi testados na T4 (03/11); Wan i2v segue padrão; receita e números em VIDEOS_ABERTOS.md
+- [Grok só acorda por webhook](feedback-grok-so-acorda-por-webhook.md) — nunca ciclo por tempo nem com fila vazia; rotina dos bots só webhook, sem cron de 5 min (03/11)
+- [Higienização de disco](higienizacao-de-disco.md) — 06/11: +20,9 GB livres; onde o peso se esconde, o que é seguro apagar, .vhdx do Docker só com admin
+- [Cútis Skincare (redesign do site do Nando)](cutis-skincare-redesign.md) — 07/11: produtoskincare em C:\dev\produtoskincare, marca Cútis, brandbook em /marca/, publicado na Vercel da Sintetica; scripts, testes e lições

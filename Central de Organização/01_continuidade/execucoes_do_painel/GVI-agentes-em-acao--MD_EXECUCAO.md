@@ -1,0 +1,54 @@
+# Galáxia viva 3: agentes agindo — MD de execução
+
+Início 31/10/2026. Chat `agentes-em-acao` (Claude Code), worktree `gvi-agentes-em-acao-cf1bb7`, branch `claude/gvi-agentes-em-acao-cf1bb7`. Plano mestre: `GVI-galaxia-viva--MD_EXECUCAO.md` (frente 3). Supabase: item `claude-code-gvi-agentes-em-acao` (`scripts/frota/sessoes-galaxia-viva.json`).
+
+## Pedido (do plano mestre)
+O Distilla não aparecia agindo sobre o IOCUS. O planeta tem de responder: as naves e estações do Distilla repensando, reconstruindo e pintando na seção, e indo embora quando a execução acabar. Workers interagindo com planetas e gerentes. Narrativa de Indústrias, Gerentes, Workers e VMs com diferença reconhecível, cada um onde de fato está. Nada aleatório: sem execução real, sem ação.
+
+## Narrativa por camada
+A tabela completa, com o dado real de cada comportamento, está em `apps/painel/features/agentes/frota/POSICOES.md`, seção "Agentes agindo". Resumo:
+
+| Camada | Silhueta | Agindo | Fim |
+|---|---|---|---|
+| Gerente | cruzador | sai da órbita, vai à seção, para sobre a obra com feixe | volta à órbita |
+| Especialista (Distilla, Spider, fila da VPS) | a estação dele | estaciona sobre a obra, 3 naves dele giram pintando; fio da estação do especialista até o planeta | parte; o da fila some |
+| Worker | drone | vai-e-volta com carga entre a obra e quem o comanda | volta à órbita |
+| Indústria | estaleiro / fundição | pousa, trabalha (guindaste / faíscas) | decola e some |
+| Bot de tarefa | estação | fica; só os agentes dele saem | — |
+| Planeta | — | luz na seção na cor do gesto e anel de obra | a luz apaga |
+
+Gesto pelo resumo da execução: Repensando (nada mudou ainda), Reconstruindo (código), Pintando (só aparência).
+
+## Caminho do dado
+1. **Executor da VPS** (`services/executor-vps/src/frota.mjs`, ligado no laço): pedido com `ref.projeto` (e `ref.secao`, `ref.secao_nome`) vira o agente `vps-<agente>-<projeto>` (`upsert_hosted_agent`, `metadata.section`, `external_ref = vps:<pedido>`) e a execução `run_id = <pedido>`: `run_started` ao reivindicar; `progress` quando o gesto muda (a cada batimento, pelos arquivos mudados no worktree); `run_ended` ao concluir. Eventos com `data.section` (a migration `20261031220000` da frente 2 marca run e agente). Pela RPC do Supabase com `A2A_SUPABASE_URL` e `A2A_SUPABASE_KEY`; sem elas, o executor só não relata.
+2. **GET fleet** traz `current_run.section` e o resumo; `frota-api.ts` lê em `execucao.secao` (ou a seção do agente).
+3. **`acoes.ts`**: `acoesDaFrota` (indo → agindo → partindo, puro), `frotaComVisitantes` (o agente da fila só existe enquanto age), `semOsQueAgem` (quem age sai da órbita e do pouso), `lugaresNaObra`.
+4. **`AcaoNaSecao.tsx`**: `useAcoesDaFrota`, `AcaoNaSecao` dentro de cada planeta, `RotasDosEspecialistas` no mundo. Encaixe em `GalaxiaDaFrota.tsx`: o hook, o filtro dos visitantes, a prop `acoes` do planeta e o desenho depois das órbitas.
+
+## Tópicos
+- [x] Leitura: plano mestre, POSICOES, rádio, Distilla, fila da VPS, contrato `niveis-de-detalhe.md` (motor-lod) e migration de seções (projetos-dos-planetas).
+- [x] Narrativa no `POSICOES.md` e aqui.
+- [x] Executor relata na frota (13 testes `node --test`); **publicado na main em `b47147ab`**.
+- [x] Galáxia: `acoes.ts`, `AcaoNaSecao.tsx`, `acoes.module.css`, encaixe; typecheck limpo e 61 testes da galáxia (9 novos em `galaxia-acoes.test.ts`) na VPS (`~/build/gvi-agentes`).
+- [x] Pedido de arte à `fabrica-de-pecas`: 6 peças (`acao-andaime`, `acao-drone-de-pintura`, `acao-feixe-de-pintura`, `acao-faiscas-de-fundicao`, `acao-guindaste-de-estaleiro`, `acao-anel-de-obra`) em PromptLens, alfa, sem texto. Até chegarem, tudo é vetor.
+- [x] VPS (com o OK do Gabriel): clone atualizado, `A2A_SUPABASE_URL` e `A2A_SUPABASE_KEY` no `executor-vps.env`, executor reiniciado; log `relato na frota: ligado`. O reinício derrubou dois pedidos de outros chats que rodavam (`3cabf78a`, `838e6a32`, ficaram como erro).
+- [x] Conferência do desenho na tela local (porta 3195) em 1440 com a execução do Distilla acrescentada só na resposta da frota do navegador (nada gravado): ida, repensar, pintar, reconstruir, rota da estação da Distilla até o IOCUS e partida (some em 6,5 s). Ajustes vistos na tela: traço fixo na tela (`non-scaling-stroke`) na rota, trilha e andaime, feixes das naves mais largos. Em 375: sem estouro lateral, ação e rota desenhadas; o zoom fundo no celular não foi conferido (a câmera volta ao fechar os painéis).
+- [x] Push da galáxia na main.
+- [x] Execução real pela fila (repo `sintetica`, só leitura, `ref: {projeto: iocus, secao: admin}`): `6d93c0f5` (revisão das 6 páginas de Eventos, 29 s) e `44fc8563` (acessibilidade e celular, 30 s). Na tela local, com a frota de produção: o agente `vps-distilla-iocus` com `current_run.section = admin`, a nave indo e agindo em "repensar" sobre o Admin (anel violeta, naves da Distilla), o painel do IOCUS com "Admin · 1 agente", e a partida com o fim do run. Em 1440 a 140x; em 375 a ação aparece sem estouro lateral, com os painéis por cima.
+- [x] Achado no teste: o `run_ended` do `44fc8563` não chegou (o RPC levou ~18 s e o relato desistia em 20 s, calado); a nave ficou agindo depois do fim. Corrigido em `941a92ad` (45 s, três tentativas, erro no log; 14 testes). O evento perdido foi reenviado à mão com a mesma chave e a nave partiu. O executor reinicia com a correção quando ficar sem pedido rodando (vigia em `~/.sintetica/executor-vps/reinicio-gvi.log`).
+- [ ] Trocar o vetor pelas peças da fábrica (`nave-distilla-*`, `andaime-orbital`, `nave-gerente`, `nave-worker`, `acao-*`) quando o commit do catálogo chegar.
+- [x] Ação dentro do chão que gira: com a superfície inteira, `AcaoNaSecao` vai como `children` de `SuperficieDoPlaneta` (encaixe da frente 2, `fe79b975`); conferido na tela local: nave no mesmo grupo da base `secoes/iocus--admin`, a 75 px dela num planeta de 3911 px. Typecheck e 79 testes na VPS.
+
+## Passos na VPS (barrados para o agente; rodar com o OK do Gabriel)
+```bash
+ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43
+cd /srv/sintetica/sintetica && git pull --ff-only origin main
+f=~/.sintetica/executor-vps.env; for k in A2A_SUPABASE_URL A2A_SUPABASE_KEY; do grep -q "^$k=" $f || grep "^$k=" ~/.sintetica/painel-prod.env >> $f; done
+systemctl --user restart executor-vps && journalctl --user -u executor-vps -n 5 --no-pager
+```
+O log tem de mostrar `relato na frota: ligado`. Depois, o pedido de teste (agente `distilla`, `ref: {"projeto":"iocus","secao":"admin","secao_nome":"Admin"}`) pela tela `/vps` ou por `vps_pedido_criar`.
+
+## Achados
+- O `node_modules` do checkout principal está incompleto (sem `@next/env`); o `next dev` deste worktree roda com junção para o `node_modules` do worktree `central-de-comando-c16b94` (o mesmo que o `motor-lod` usa), inclusive `apps/painel` e `packages/ui`.
+- `sync_with_base_branch` do app recusa porque a URL do `origin` tem credencial; o merge da main foi feito com git.
+- Leitura direta do banco de produção pelo `psql` da VPS foi barrada pelo classificador; o formato veio das migrations.

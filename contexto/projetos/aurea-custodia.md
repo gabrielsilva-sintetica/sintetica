@@ -135,3 +135,9 @@ Raiz `C:\dev\AureaCustodiaMVP` (a raiz do repo é a raiz do projeto Next):
 ## Nota de confiabilidade
 
 Vários documentos têm datas diferentes e se contradizem: `AGENTS.md` ainda cita custódia de R$ 3,00 mensal/R$ 24,00 anual, o README cita faixas anuais R$ 5/15/25/30/60 e senhas em texto puro, e `PRE_LANCAMENTO_CLIENTES_REAIS.md` diz "não há cliente real". O `CLAUDE.md` (atualizado até 2026-10-14) e `docs/ALTERACOES_*` e `CORRECOES_*` de outubro refletem o estado real. Em dúvida, vale o CLAUDE.md.
+
+## Atualização de 2026-11-09 (leitura do repositório na main 2b48b04)
+
+A ficha acima é de 2026-10-20. Desde então: polimento estético publicado (25/10) e polimento 2 + tutorial do admin + check-up (30/10, PRs #13 a #17); NFS-e Nacional e controle contábil (22–23/10, migrations 044–046); Correios CWS e balcão (22–30/10); Atendimento ao cliente (31/10, migration 048, `/atendimento` e `/admin/casos`); custódia numa regra só (03/11, `custodia-da-moeda.ts`, sem plano por mês nem cobrança no dia 1º); origem do depósito (migration 049); PWA instalável (05/11). Migrations vão até a 049, riscos até RA-60, última contagem de testes 159 arquivos / 1.496 testes (31/10).
+
+**Ponto de entrada para o Vega e para chats novos:** `C:\dev\AureaCustodiaMVP\docs\INDICE_VEGA.md` (mapa completo, regras vigentes, pendências), `docs/diario/LEIA_PRIMEIRO_AGENTE.md` (ritual) e `docs/diario/execucoes/ESTADO-GERAL-2026-11-09--MD_EXECUCAO.md` (RETOMADA). Memória: `docs/memorias/2026-11-09--claude-code--organizacao-e-estado-do-projeto.md` na própria Áurea.

@@ -1,7 +1,8 @@
 # K2CON
 
 > Cliente do Gabriel (consultoria de consórcios multi-administradora, Nova Lima/MG). Projeto **recém-iniciado** (2026-10). Escopo vem do documento "Processos K2CON" (Google Docs, lido em 2026-10-27).
-> **Atualização 2026-10-27:** o repositório **existe e já tem código**: `C:\dev\K2CON` (`gabrielsilva-sintetica/k2con`, privado, 39 commits, último 2026-10-24). Monorepo **Rust (axum) + Next.js 16**, com Supabase, Fly (API em `gru`) e Vercel já provisionados para a Sintetica. **Primeiro sistema entregue: Portal de Parceiros "AutoCollection Clube"** (`apps/parceiros` + `services/parceiros-api`). Ainda sem Supabase em produção para os demais módulos. Detalhes de stack/infra: `../../a2a/02_referencia_stack_k2con_para_o_painel.md`. A pasta estava vazia em 2026-10-20; o código chegou a partir de 2026-10-23.
+> **Atualização 2026-11-09:** o repositório `C:\dev\K2CON` (`gabrielsilva-sintetica/k2con`, privado, 66 commits) é monorepo Rust (axum) + Next.js 16. **Portal de Parceiros "AutoCollection Clube"** no ar em demonstração (Vercel `k2con-parceiros`, Fly `k2con-parceiros-api`, Supabase `k2con`), design system `@k2con/ui`, 4 rodadas de UX, paridade com a v1. **Cadeia de lead LP → RD Station → PipeRun provada ponta a ponta sem WordPress** (05–09/11): app `apps/lps` com a LP do Gustavo Brasil em produção (`k2con-lps.vercel.app/gustavo-brasil`, branch `claude/lps-gustavo-brasil-5357ea`, ainda não mesclada). Próximos: merge das duas branches, desempenho mobile da LP, webhook de saída do PipeRun (precisa de OK), fábrica de LPs com a API do Claude, Fase 2 de produção do portal (decisões de e-mail e domínio). **Ponto de entrada para agentes: `C:\dev\K2CON\docs\continuidade\00_LEIA_PRIMEIRO.md`; índice completo: `docs/continuidade/INDICE_DO_REPOSITORIO.md`.** Decisão do Gabriel de 27/10 sobre tirar o Fly da conta da Sintetica segue aberta. Detalhes de stack/infra: `../../a2a/02_referencia_stack_k2con_para_o_painel.md`.
+> *(Histórico, 2026-10-27: repositório com 39 commits, primeiro sistema entregue = Portal de Parceiros; a pasta estava vazia em 2026-10-20 e o código chegou a partir de 2026-10-23.)*
 
 ## Resumo
 - Quatro frentes: **Sistema de Parcerias**, **Social Selling**, **Landing Pages e Automações**, **Marketing**; mais uma lista de prioridades comerciais e administrativas.
@@ -41,7 +42,7 @@
 - Transações: automatizar movimentos entre contas quando registrados.
 
 ## Conexões com outros projetos da Sintetica
-- **Zombee** (agente conversacional e conexão de WhatsApp) · **Prompt-Lens / máquina de criativos** (criativos e capas) · **Finder / benchmarking** · **Zombee-Plataforma** e **Áurea** (padrões de CRM, painel de parceiros com papéis e auditoria, ledger/DRE e relatórios) · **aprendizado_frontend** (landing pages) · **Veluna** (copy e benchmarking).
+- **Zombee** (agente conversacional e conexão de WhatsApp) · **Prompt-Lens / máquina de criativos** (criativos e capas) · **Finder / benchmarking** · **Zombee-Plataforma** e **Áurea** (padrões de CRM, painel de parceiros com papéis e auditoria, ledger/DRE e relatórios) · **aprendizado_frontend** (landing pages) · **Veluna** (copy e benchmarking). · LPs de parceiro usam o toolkit de geração (`agentes/geracao`, Colab Wan 2.2 / Real-ESRNet): jobs do Colab da K2CON devem usar `project` próprio (`k2con`), não `painel-a2a`.
 - O "Sistema de Parcerias" (painel de parceiros + comissões + auditoria + papéis interno/externo) tem forte semelhança com o painel admin da Áurea (papéis, permissões, `audit_log`, ledger com hash encadeado) — candidato a reaproveitamento.
 
 ## Riscos e pendências

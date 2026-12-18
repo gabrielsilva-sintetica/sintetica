@@ -1,0 +1,28 @@
+{
+  "authFlow": true,
+  "viewportsTested": [
+    "Login @ 375px",
+    "Login @ 768px",
+    "Login @ 1440px",
+    "Centro de Comando @ 375px",
+    "Centro de Comando @ 768px",
+    "Centro de Comando @ 1440px"
+  ],
+  "axeResults": {
+    "login": {
+      "totalViolations": 3,
+      "severeViolations": 0,
+      "severeDetails": []
+    },
+    "comando": {
+      "totalViolations": 1,
+      "severeViolations": 0,
+      "severeDetails": []
+    }
+  },
+  "sseTest": true,
+  "bundleBudget": {
+    "loginGz": "35-45 KB gz (orçamento <= 90)",
+    "comandoGz": "113.9 KB gz (orçamento <= 170)"
+  }
+}

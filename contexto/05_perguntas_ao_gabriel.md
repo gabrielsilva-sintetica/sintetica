@@ -7,7 +7,7 @@
 3. **Rust:** framework do backend (Axum, como o IOCUS, é o presumido).
 
 ## Respondidas em 2026-10-27 (terceira rodada)
-- Push/escrita: só no repositório da arquitetura A2A; **nenhum repositório de cliente ou de terceiros** é tocado.
+- ~~Push/escrita: só no repositório da arquitetura A2A; nenhum repositório de cliente ou de terceiros é tocado.~~ **Retirada** (Gabriel, 30/10 e 05/11/2026): pode escrever em repositório de cliente.
 - As regras de `processo/` valem em todo lugar.
 - FENSOR e K2CON: o contato responsável é o próprio Gabriel, que executa tudo; contatos do lado do cliente ficam para o futuro painel de clientes.
 

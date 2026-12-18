@@ -42,7 +42,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 | C6 | `multi_agent_continuity` "perguntar a conta antes de push/deploy externo" × R8 "sempre push" | Perguntar **uma vez** qual conta/remoto cada projeto usa e registrar no MD do projeto; depois R8 corre sem repetir a pergunta |
 
 ## Esclarecimentos do Gabriel (2026-10-27)
-- **Escopo de escrita/push agora:** apenas o repositório da arquitetura A2A (`gabrielsilva-sintetica/sintetica`). **Nenhum repositório de cliente ou de terceiros é tocado** (IOCUS, Áurea, K2CON etc. ficam só para leitura).
+- **Escopo de escrita/push:** a restrição de 27/10 ("repositório de cliente só leitura") foi **retirada** (Gabriel, 30/10 e de novo em 05/11/2026: "pode escrever no repositório de cliente, é óbvio que pode"). Escreve-se em qualquer repositório em que o trabalho esteja (K2CON, IOCUS, Áurea etc.), com as contas de `docs/ambiente/INFRAESTRUTURA.md`.
 - **As regras de processo valem em todo lugar** (inclusive para o agente que viver no painel).
 - **Resolvido (2026-10-27):** o trabalho segue em branch e o **merge só acontece no fim da tarefa**, como o Gabriel já faz normalmente. Única coisa que sobe antes do merge é mudança de infraestrutura viva (migration aplicada, variável de ambiente, DNS, chave): commit e push imediatos **na branch da tarefa**, com registro no MD de infraestrutura. R8 é só o número da regra "migration/env/banco/servidor sempre vão para o push" em `01_REGRAS_DE_EXECUCAO.md`; daqui em diante, ao falar com o Gabriel, a regra é dita por extenso.
 

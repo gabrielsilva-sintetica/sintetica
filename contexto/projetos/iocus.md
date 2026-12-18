@@ -2,7 +2,15 @@
 
 > Plataforma de gestão e experiência do cliente de um parque indoor (Buritis): ingressos, check-in com pulseira NFC, festas, restaurante, financeiro, notificações. Backend Rust + Admin Next.js + App Expo, em produção.
 
-_Levantamento de 2026-10-20, somente leitura. Fontes: docs do repositório, `git log` e `gh repo view`. Nada foi executado._
+## ATUALIZAÇÃO 2026-11-09 — leia isto primeiro (vale mais que o levantamento de 20/10 abaixo)
+- **Porta de entrada do projeto:** `C:\dev\IOCUS_Park\iocus\docs\diario\RETOMADA.md` (estado vivo, em aberto, fechamento). **Mapa completo:** `…\docs\INDICE_DETALHADO.md`. **Memórias dos agentes (R11):** `…\docs\memorias\README.md`.
+- **Estado:** main @ `48ff185f`, 117 migrations, 29 módulos de backend. Produção confirmada por escrito: Fly `iocus-alpha` **v540** (07/11). Depois entraram na main, sem confirmação de produção: IOCUS Admin Agent (A1/A2/A3), Exportações, aba Totem, cor da pulseira pela saída, galeria de fotos, câmera no check-in de festa.
+- **Rodada N (07–08/11):** trilha de atividade, assistente IOCUS no app (Haiku 5.5), e-mails e lembretes, guia visual, polimento — tudo em produção. **Admin Agent (08/11):** agente no Admin + alertas da gestão; falta aplicar migrations `20261108120000/…125000/…130000`, gravar `ADMIN_AGENT_ANTHROPIC_API_KEY` no Fly e fazer deploy.
+- **Chaves temporárias ligadas (Gabriel, 08/11):** rate limit desligado e janela de horário da pulseira desligada, para o teste no Wi-Fi do parque. Reverter quando ele mandar.
+- **CI parado** (cobrança do GitHub Actions recusada); deploy do backend é manual com `flyctl`.
+- Regras do Gabriel neste projeto: subchats (nunca subagentes), direto para produção, Rust/testes uma vez no fim, merge/push/deploy só pelo chat de controle, commits como `IocusApp`.
+
+_Levantamento de 2026-10-20 (abaixo), somente leitura. Fontes: docs do repositório, `git log` e `gh repo view`. Nada foi executado._
 
 ## Resumo
 - **O que é:** sistema completo para um parque de diversão indoor ("IOCUS Park Indoor — Buritis", site `iocuspark.com.br`). Atende o cliente (app/webapp), a equipe do parque (Admin/PDV) e a operação (API única com regras de preço, lotação de 350 visitantes simultâneos e tempo de permanência).

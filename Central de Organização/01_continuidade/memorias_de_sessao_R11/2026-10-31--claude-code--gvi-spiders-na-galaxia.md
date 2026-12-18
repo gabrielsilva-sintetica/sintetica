@@ -1,0 +1,24 @@
+# Galáxia viva 6: as aranhas do Spider na galáxia e no mapa (31/10/2026)
+
+- **Pedido do Gabriel:** "tem que ter os spiders também na galáxia viva! ... conectar eles com a estação de spiders deles"; "aplicar no próprio Mapa do Spider"; "designs diferentes e mais legais, com animações lógicas em cada caso. Se estão interagindo com algo, temos que ver de fato interação!".
+- **Fonte única:** `apps/painel/features/spider/aranhas/` (README):
+  - `casos.ts`: tripulação, programa, ação e alvo;
+  - `quem.ts`, `mudancas.ts`, `ronda.ts`;
+  - `desenho.ts`: desenho por programa;
+  - `gestos.ts`: interação no corpo;
+  - `useCasosDoSpider.ts`.
+  - O mapa (`features/spider/mapa/aranhas.ts`) e a galáxia (`features/agentes/frota/AranhasDaGalaxia.tsx`) leem daqui.
+- **Regra da tela:** cada caso aberto em `painel.spider_casos` é uma aranha.
+  - Sai do braço da estação do programa que achou o caso (ronda, sondas, auditor, caça, capacidade, conserto, ciclo), presa por um fio de teia em vetor.
+  - Desce até o alvo: seção onde o agente age, planeta, diretor, serviço, sede ou Vega.
+  - Faz o gesto da ação: inspecionar anda pela borda com a lente; soldar abre e esfria a costura; tecer dá voltas deixando fio; capturar persegue o erro, enrola e leva.
+  - Quando o caso fecha, recolhe o fio e volta.
+  - Rádio no fio quando `ultima_vez` anda. A Ronda dá a volta no ritmo de `teia.ronda.em`.
+- **Galáxia:** clique na estação do Spider ou numa aranha abre `/spider?foco=` (a janela da teia não abre mais por esse clique). No mapa, a aranha de caso tem "Ver na galáxia".
+- **Peças:** usa `aranha-corpo` (catálogo). Pedidos à fábrica (frente 4): `aranha-<programa>` (7 troncos 0,42 × 1) e `estacao-spider-perto`, com brief PromptLens na mensagem ao chat da fábrica. Quando chegarem, trocar o `id` em `Aranha` (AranhasDaGalaxia.tsx) pelo do programa.
+- **Testes:** `tests/unit/spider-aranhas.test.ts` (18) e os do mapa, que continuam passando. Typecheck e testes na VPS em `~/build/gvi-spiders`.
+- **Conferência:** dev server `gvi-spiders-web` (porta 3197, `.claude/launch.json` do worktree, não comitado; `node_modules` por junção para o worktree `gvi-motor-lod-8ec4a4`, porque o da pasta principal está incompleto: falta `@next/env`).
+- **Armadilhas:**
+  - com o painel do navegador escondido não há `requestAnimationFrame`, e o screenshot falha ("did not finish rendering");
+  - screenshot em 1440 sai reduzido a 800 px: para ver detalhe, use viewport de 800 px;
+  - escrever TS por script Python no Windows: `̀` vira o caractere de verdade; use `\p{M}` ou o Edit.
