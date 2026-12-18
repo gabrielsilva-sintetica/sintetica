@@ -259,7 +259,7 @@ Conferência do casco Android (31/10): a sessão do Spider na VPS roda restrita 
 - **Sintoma:** subagente `image-generator` do Antigravity responde HTTP 429 (`RESOURCE_EXHAUSTED` em `gemini-3.1-flash-image`), ou o script de build (`npm run icones` dentro de `electronuserland/builder:wine`) precisa gerar `.ico` multi-tamanho e PNG RGBA sem depender de binários nativos ou pacotes extras.
 - **Receita:** renderizar por SDF (Signed Distance Functions) + supersampling pré-multiplicado em Node puro (`node:zlib` para `IDAT` e empacotador binário `.ico` com camadas `16, 24, 32, 48, 64, 128, 256` px) em `apps/desktop/scripts/gerar-icones.mjs`, alinhando as coordenadas da barra e do vão aos centros de pixel em `16×16` e `24×24`, e validar os bytes de cada camada com `node:test` (`apps/desktop/tests/icones.test.js`).
 ### 7.6 Receitas de método e rotina das frentes de 29 a 31/10 (pedido do Gabriel, 31/10; entrada: o achado `receitas-das-frentes`)
-Tabela Passo · Como · Falha conhecida. Cada linha cita a memória em `docs/memorias/`. Front-end (componente, peça, tela) está em `agentes/distilla/04_receitas_e_snippets.md` §14.
+Tabela Passo · Como · Falha conhecida. Cada linha cita a memória em `docs/memorias/`. Front-end (componente, peça, tela) está em `agentes/distilla/02_estudos/02_fundamentos-e-receitas/04_receitas_e_snippets.md` §14.
 
 | Passo | Como | Falha conhecida | Memória |
 |---|---|---|---|
@@ -302,7 +302,7 @@ Tabela Passo · Como · Falha conhecida. Cada linha cita a memória em `docs/mem
 Worktree em `/srv/sintetica/pedidos/<id>` nasce sem dependências; symlink para o `node_modules` do checkout da API não serve (vitest não está lá e o Vite grava `.vite-temp` no destino do link). Receita que funcionou: `npm ci --no-audit --no-fund` na raiz do worktree (~6 s), depois em `apps/painel` `npx vitest run <arquivos>` e `npx tsc --noEmit`. `node_modules` já é ignorado pelo git.
 
 ### 7.x Frota de chats do Claude Code na VPS para uma frente grande de front-end (memória `2026-10-31--claude-code--iocus-admin-remodelagem.md`)
-Kit: `agentes/distilla/toolkits/remodelagem-pela-vps/` (orquestrador bash + briefs). Primeiro uso: Admin da IOCUS, 31/10, ~2 h, 50/50 rotas e 64/64 fluxos iguais antes × depois.
+Kit: `agentes/distilla/04_recursos/toolkits/remodelagem-pela-vps/` (orquestrador bash + briefs). Primeiro uso: Admin da IOCUS, 31/10, ~2 h, 50/50 rotas e 64/64 fluxos iguais antes × depois.
 | Passo | Como | Falha conhecida |
 |---|---|---|
 | Repo de outra conta | `gh auth token --user <conta> \| ssh ... 'read T; ...'` grava `~/build/.<frente>-gh.env` (600) e `credential.helper` lê dele; remote sem token | `git fetch` com a conta ativa errada dá "Repository not found" |

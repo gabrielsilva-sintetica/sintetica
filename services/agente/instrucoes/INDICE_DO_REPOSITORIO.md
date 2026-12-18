@@ -13,22 +13,22 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `agentes/colab/` | 45 | agentes/colab — a VM do Colab como recurso de todos os agentes |
 | `agentes/cursor/` | 19 | Módulo de Delegação para o Cursor — Sintetica A2A |
 | `agentes/distilla/` | 48 | Aprendizado de Front-End de Sites |
-| `agentes/distilla/agente/` | 2 | agente/ — especificação do futuro agente de otimização front-end/UX |
-| `agentes/distilla/apis/` | 1 | apis/ — APIs abertas úteis para o agente |
-| `agentes/distilla/cli/` | 1 | cli/ — linhas de comando úteis para pesquisa e QA de front-end |
-| `agentes/distilla/continuidade/` | 6 | continuidade/ — o método inteiro, para outro agente continuar de outro lugar |
-| `agentes/distilla/copy/` | 37 | copy/ — índice geral de copywriting e conversão |
-| `agentes/distilla/design/` | 82 | design/ — índice de conceitos (o Pilar 1 do repositório) |
-| `agentes/distilla/docs/` | 32 | docs/ — registros de trabalho |
-| `agentes/distilla/ferramentas/` | 34 | ferramentas/ |
-| `agentes/distilla/instrucoes/` | 6 | instrucoes/ — prompts e briefings para agentes |
-| `agentes/distilla/links/` | 13 | links/ — massas de links por tema |
-| `agentes/distilla/mcp/` | 3 | mcp/ — servidores MCP testados |
-| `agentes/distilla/memorias/` | 2 | memorias/ — como o conhecimento do Distilla já foi aplicado |
-| `agentes/distilla/repos_ref/` | 2 | repos_ref/ |
-| `agentes/distilla/starter_kit/` | 64 | starter_kit/ — kits de partida testados |
-| `agentes/distilla/toolkits/` | 93 | toolkits/ — índice dos kits, scripts e skills do repositório |
-| `agentes/distilla/topicos/` | 37 | topicos/ — guias práticos (o "como fazer") |
+| `agentes/distilla/06_agente/` | 2 | agente/ — especificação do futuro agente de otimização front-end/UX |
+| `agentes/distilla/04_recursos/apis/` | 1 | apis/ — APIs abertas úteis para o agente |
+| `agentes/distilla/04_recursos/cli/` | 1 | cli/ — linhas de comando úteis para pesquisa e QA de front-end |
+| `agentes/distilla/01_metodo/continuidade/` | 6 | continuidade/ — o método inteiro, para outro agente continuar de outro lugar |
+| `agentes/distilla/03_conhecimento/copy/` | 37 | copy/ — índice geral de copywriting e conversão |
+| `agentes/distilla/03_conhecimento/design/` | 82 | design/ — índice de conceitos (o Pilar 1 do repositório) |
+| `agentes/distilla/01_metodo/docs/` | 32 | docs/ — registros de trabalho |
+| `agentes/distilla/04_recursos/ferramentas/` | 34 | ferramentas/ |
+| `agentes/distilla/01_metodo/instrucoes/` | 6 | instrucoes/ — prompts e briefings para agentes |
+| `agentes/distilla/04_recursos/links/` | 13 | links/ — massas de links por tema |
+| `agentes/distilla/04_recursos/mcp/` | 3 | mcp/ — servidores MCP testados |
+| `agentes/distilla/03_conhecimento/memorias/` | 2 | memorias/ — como o conhecimento do Distilla já foi aplicado |
+| `agentes/distilla/05_terceiros/repos_ref/` | 2 | repos_ref/ |
+| `agentes/distilla/04_recursos/starter_kit/` | 64 | starter_kit/ — kits de partida testados |
+| `agentes/distilla/04_recursos/toolkits/` | 93 | toolkits/ — índice dos kits, scripts e skills do repositório |
+| `agentes/distilla/03_conhecimento/topicos/` | 37 | topicos/ — guias práticos (o "como fazer") |
 | `agentes/frontend/` | 4 | agentes/frontend — ligação do painel com o repositório de front-end |
 | `agentes/geracao/` | 1 | agentes/geracao — geração de imagem e vídeo na A2A (Gemini, GPT e Grok) |
 | `agentes/grokbot/` | 6 | Grok Bot Kit — Sintetica A2A |

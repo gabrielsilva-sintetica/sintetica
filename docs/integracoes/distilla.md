@@ -11,7 +11,7 @@
 | Histórico | a painel-api grava no `content` da resposta um bloco `{"type":"execucoes","ferramentas":[...],"subagentes":[...]}` (sem o texto corrido); o histórico mandado ao agente lê só os blocos `text` |
 | Chat | `apps/painel/features/chat/components/ExecucoesDoVega.tsx` (máscara do Vega nas execuções) e `SubagenteCard.tsx` (o Distilla com as rodadas) |
 | Emblema | `packages/vega/src/distilla/DistillaMarca.tsx` (vetor) e `apps/painel/public/painel/distilla/` (peça do GPT); descritor `assets-src/distilla/distilla-emblema.json` |
-| Kits | pacote `@sintetica/distilla-toolkits` (`agentes/distilla/toolkits`), comando `npm run distilla:kit -- listar` |
+| Kits | pacote `@sintetica/distilla-toolkits` (`agentes/distilla/04_recursos/toolkits`), comando `npm run distilla:kit -- listar` |
 
 ## 2. Coleções do painel
 | Coleção | Quem escreve | O quê |

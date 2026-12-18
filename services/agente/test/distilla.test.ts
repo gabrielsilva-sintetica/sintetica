@@ -28,7 +28,7 @@ const entrega = (foco: string) => ({
 describe("Distilla: BASE e conhecimento", () => {
   it("a BASE abre pelo DISTILLA.md e traz o método, as memórias e o contrato 11", () => {
     assert.ok(baseReal.texto.startsWith("Você é o Distilla"));
-    for (const c of ["agentes/distilla/DISTILLA.md", "agentes/distilla/memorias/APLICACOES.md", "painel/contratos/11_geracao_de_midia_e_frontend.md"]) {
+    for (const c of ["agentes/distilla/DISTILLA.md", "agentes/distilla/03_conhecimento/memorias/APLICACOES.md", "painel/contratos/11_geracao_de_midia_e_frontend.md"]) {
       assert.ok(baseReal.texto.includes(`<arquivo caminho="${c}">`), c);
     }
     assert.ok(baseReal.texto.includes("## 4. O polimento 5x"));

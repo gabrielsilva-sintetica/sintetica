@@ -21,4 +21,4 @@ O que se sabe do ambiente:
 - Depois de pinça pelo DevTools, a tela do Android às vezes alterna entre dois quadros de momentos diferentes (HUD com zoom diferente): conferir zoom pela pintura, não pelo `screencap`.
 
 ## Conexões
-`docs/memorias/2026-10-31--claude-code--galaxia-toque-android.md` (o achado), `agentes/spider/TREINAMENTO.md` (receita), `agentes/distilla/04_receitas_e_snippets.md` §15 (regra de front-end), `apps/painel/components/pecas/decodificar.ts` (a correção).
+`docs/memorias/2026-10-31--claude-code--galaxia-toque-android.md` (o achado), `agentes/spider/TREINAMENTO.md` (receita), `agentes/distilla/02_estudos/02_fundamentos-e-receitas/04_receitas_e_snippets.md` §15 (regra de front-end), `apps/painel/components/pecas/decodificar.ts` (a correção).
