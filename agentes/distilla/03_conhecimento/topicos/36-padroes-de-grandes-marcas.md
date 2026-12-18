@@ -141,7 +141,7 @@ falha** (as ações principais são `<form>`).
 - `width`/`height` faltando em mais de um terço das imagens de 7 de 10 sites; AVIF de verdade em só 2 de 10.
 - Ícone por sprite SVG (`<use>`) ganhou da fonte de ícones; a fonte é a que vaza texto quando falha.
 - `fetchpriority="high"` usado demais (Mailchimp 7×): uma vez, no LCP.
-- Geradores de imagem viraram plataformas multimodelo com 06_agente/MCP; vetor é o diferencial — a cadeia é
+- Geradores de imagem viraram plataformas multimodelo com agente/MCP; vetor é o diferencial — a cadeia é
   gerar (Nano Banana) → vetorizar → SVGO → auditar (`04_recursos/toolkits/geracao-de-imagens`, `04_recursos/toolkits/sistema-de-ilustracao`).
 
 ## Parâmetros recomendados

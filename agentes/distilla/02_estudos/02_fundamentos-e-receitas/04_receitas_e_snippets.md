@@ -200,6 +200,32 @@ Gabriel, 31/10: "tudo dentro do planeta, dentro da estrutura viva da narrativa..
 - **Arte coesa:** img2img do recorte da própria textura do corpo, com a borda em alfa; o recorte vem da posição (`u = 0,5 + (x/R)/(2 × 0,97 × 1,45)`).
 
 <!-- indice:inicio (gerado por 04_recursos/ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## 19. Peça 4K coesa para o zoom (fábrica de peças, GVI, 31/10)
+Quando uma tela precisa de arte que aguenta zoom: não peça a peça grande, nem ladrilho por prompt solto. Peça a vista, amplie e detalhe cada recorte **a partir dele**:
+```bash
+python3 scripts/pecas/fabrica.py novo --id estacao-x --corpo secoes/projeto--secao --sujeito "<SUBJECT do PromptLens>" --porque "<dado real>"
+python3 scripts/pecas/fabrica.py tudo estacao-x        # vista → ladrilhos → detalhe guiado → mescla → alfa → pirâmide → bucket
+```
+- Coesão: baixa frequência da vista + alta frequência do detalhe (`e_mesclar`); recusa o ladrilho que muda a forma.
+- Alfa de estação/nave: modo `misto` (conferir sobre magenta: `conferir-magenta.jpg` na pasta da peça).
+- A tela não muda: o corpo entra pelo manifesto do contrato (`docs/integracoes/niveis-de-detalhe.md`).
+
+## 20. Personagem que age sobre um corpo: fio, gesto e desenho por papel (galáxia viva, frente 6; memória `2026-10-31--claude-code--gvi-spiders-na-galaxia.md`)
+Gabriel, 31/10: "se elas estão interagindo com algo, temos que ver de fato interação!".
+- **Uma fonte para as duas telas:** quem existe, o que faz e onde vêm de um módulo puro (`features/spider/aranhas/`). O canvas do mapa e o SVG da galáxia só desenham, então mostram o mesmo personagem pelo mesmo dado.
+- **Gesto puro e testável:** `gestoNoCorpo(acao, corpo, base, t)` devolve a posição, a direção, a pose e o efeito (lente, costura, tecido, casulo). O efeito é desenhado no corpo, não na aranha: assim a interação aparece no alvo.
+- **Ligação visível:** o fio de teia em vetor (`vector-effect: non-scaling-stroke`) vai da casa até o personagem e o segue enquanto ele anda. O fio diz de onde ele veio e enquanto o caso estiver aberto.
+- **Desenho por papel:** tabela com proporção, cor de destaque e um equipamento que diz a função (olho, antena, lupa, presas, carga, maçarico, anel). A peça raster (tronco) leva o detalhe; as pernas são vetor animado por CSS (`transform-box: view-box` e `transform-origin` em unidades do corpo).
+- **Pousar na borda que se vê:** a arte ocupa ~80% da caixa da peça; use esse raio, senão o personagem flutua.
+- **Custo:** animação contínua só de perto e só para quem está na tela (medição de `getBoundingClientRect` a cada 500 ms). De longe fica um ponto e a luz. Relógio de reserva com `setInterval` para quando `requestAnimationFrame` para.
+
+## 21. Cartão de quem é e painel da parte, sem mexer na câmera (galáxia viva, 31/10; memória `2026-10-31--claude-code--gvi-secao-abre-projeto.md`)
+Visualização com corpos dentro de corpos (seção no planeta, agente na seção):
+- **Nada de `<title>` nativo nem caixa genérica**: um cartão só (`CartaoDoCorpo`) no vidro do painel, com quatro faixas fixas: cabeça (ícone, nome, o que é e de quem é, estado), **Agora** (teal/violeta; "Nada em execução agora" apagado), **Por último** (luz quente `#ffd9a8`, com "há quanto"), porquê e linhas de dado.
+- **Clique na parte** abre o painel dela no mesmo lugar do painel do projeto, com voltar (`ChevronLeft`) e fechar; a câmera não anda. A lista de partes no painel também abre cada uma (botão, não `<details>`).
+- **Rolagem dentro do painel lateral**: filhos com `flex-shrink: 0`, senão as faixas com `-webkit-line-clamp` encolhem até sumir o texto.
+- Ícone por tipo de parte (lucide): admin `LayoutDashboard`, app `Smartphone`, site `Globe`, API `Server`, portal `DoorOpen`, agente `Bot`, pacote `Package`, infra `Cpu`, obra `Construction`.
+
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([03_conhecimento/design/](../../03_conhecimento/design/README.md)):
