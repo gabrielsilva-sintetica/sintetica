@@ -3,7 +3,7 @@
 // O motor de níveis de detalhe da galáxia: o índice e os manifestos (lidos do bucket, sem deploy), o aviso de câmera que
 // os corpos ouvem para refazer a conta dos ladrilhos e o registro de quem está perto do centro, que dá o limite de zoom.
 import { useEffect, useState } from 'react';
-import { BASE_DO_LOD, ladoMaximo, urlDoManifesto, type Indice, type Manifesto } from './piramide';
+import { BASE_DO_LOD, ladoMaximo, noProximoQuadro, urlDoManifesto, type Indice, type Manifesto } from './piramide';
 
 // ---- índice e manifestos ----
 let indice: Promise<Indice | null> | null = null;
@@ -56,14 +56,15 @@ export function useManifesto(corpo: string | undefined, ativo = true): Manifesto
 type Ouvinte = () => void;
 const ouvintesDaCamera = new Set<Ouvinte>();
 let zoomAtual = 1;
-let quadro = 0;
+let quadro = false;
 
 /** A galáxia chama a cada mudança de câmera (com o zoom absoluto); os corpos refazem a conta no quadro seguinte. */
 export function avisarCamera(zoom: number) {
   zoomAtual = zoom;
-  if (quadro || typeof requestAnimationFrame !== 'function') return;
-  quadro = requestAnimationFrame(() => {
-    quadro = 0;
+  if (quadro) return;
+  quadro = true;
+  noProximoQuadro(() => {
+    quadro = false;
     for (const f of ouvintesDaCamera) f();
   });
 }

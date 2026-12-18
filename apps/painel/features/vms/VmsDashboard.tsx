@@ -20,7 +20,7 @@ import { familiaDaMaquina, NOME_DA_FAMILIA, NOME_DA_VIA, useComputacao, type Fam
 import estilos from './vms.module.css';
 
 type Aba = 'todas' | Familia | 'sessoes';
-const FAMILIAS: Familia[] = ['grok', 'cursor', 'origin', 'colab', 'cli'];
+const FAMILIAS: Familia[] = ['vps', 'grok', 'cursor', 'origin', 'colab', 'cli'];
 
 const VARIANTE: Record<Maquina['status'], 'accent' | 'ok' | 'danger' | 'idle'> = {
   busy: 'accent',
@@ -164,7 +164,7 @@ export function VmsDashboard() {
       <PageHeader
         eyebrow={rotuloDaTela('vms')}
         title="Máquinas virtuais"
-        description="As máquinas que executam código para a frota: as do Grok, o Cursor Cloud e o Origin, o Colab e as CLIs locais."
+        description="As máquinas que executam código para a frota: a VPS, as do Grok, o Cursor Cloud e o Origin, o Colab e as CLIs locais."
       />
 
       <section className={estilos.heroi} aria-label="Resumo das máquinas">

@@ -57,7 +57,10 @@ export interface LinhaDeUso {
   tool_names?: string[];
   /** Id da mensagem devolvido pela API do Claude (serve de chave de idempotência). */
   request_id: string;
-  purpose: "chat" | "delegation" | "distilla" | "estrategista";
+  /** chat, delegation, distilla, estrategista; atlas e `<agente>-gerenciado[:tempo|:ajuste]` nos agentes gerenciados. */
+  purpose: string;
+  /** Conta da API que cobrou a chamada: `vega` (conta nova) ou `distilla` (conta atual). */
+  conta: "vega" | "distilla";
 }
 
 /** Porta usada pelas ferramentas e pelo laço. A implementação HTTP e o servidor falso respeitam o mesmo contrato. */

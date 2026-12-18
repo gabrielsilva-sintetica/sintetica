@@ -12,7 +12,9 @@ import { usePosicaoDoCartao, type PosicaoCartao } from './CartaoFlutuante';
 import { NOME_DO_TIPO, haQuanto, type AgenteDaFrota, type SecaoDoProjeto } from './frota-api';
 import { todosOsCorpos, type Especialista, type EstacaoDoVega, type Planeta, type SecaoNoPlaneta, type Sede, type Servico } from './galaxia';
 import type { EstadoDoServico } from './useConexoesDosServicos';
-import type { Passagem } from './rastros';
+import { trabalhandoAgora, type Passagem } from './rastros';
+import { linhasDaReorganizacao, seloVivoDoAgente, type AgenteDoSelo } from '../../spider/aranhas/reorganizado';
+import type { BaseDasLigacoes } from '../../spider/aranhas/ligacoes';
 import estilos from './galaxia.module.css';
 
 type Status = AgenteDaFrota['status'];
@@ -142,38 +144,58 @@ export function IconeDaSecao({ tipo, obra, tamanho = 16 }: { tipo: SecaoDoProjet
   }
 }
 
+export const paraSelo = (a: AgenteDaFrota): AgenteDoSelo => ({ slug: a.slug, nome: a.nome, tipo: a.tipo, status: a.status, onde: a.onde, conta: a.conta });
 export const dataBr = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : null);
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const oQueFaz = (a: AgenteDaFrota) => `${a.nome}: ${a.execucao?.resumo ?? (a.execucao ? NOME_DO_ESTADO_DA_EXECUCAO[a.execucao.estado] ?? a.execucao.estado : 'trabalhando')}`;
 
-/** O estado da seção: trabalhando (agente nela agora), com código mexido nos 30 dias, parada ou obra. */
-export function estadoDaSecao(b: SecaoNoPlaneta): ConteudoDoCartao['estado'] {
-  if (b.ativo) return { rotulo: 'trabalhando', status: 'busy' };
+/** As passagens (rastros.ts: commits das últimas 48 h e execuções marcadas) desta seção, da mais recente. */
+export function passagensDaSecao(b: SecaoNoPlaneta, rastros: Passagem[] = []): Passagem[] {
+  return rastros.filter((p) => b.corpo === `secoes/${p.projeto}--${p.secao}`).sort((x, y) => y.fim - x.fim);
+}
+export const agoraNaPassagem = (p: Passagem, agora = Date.now()) => p.aberta || trabalhandoAgora(p, agora);
+const oQueFazNaPassagem = (p: Passagem) => `${p.quem}: ${p.resumo || VERBO_AGORA[p.gesto]}${p.origem === 'commit' ? ' (commitando)' : ''}`;
+
+/** O estado da seção: trabalhando (agente ou chat commitando nela agora), com código mexido nos 30 dias, parada ou obra. */
+export function estadoDaSecao(b: SecaoNoPlaneta, rastros: Passagem[] = []): ConteudoDoCartao['estado'] {
+  if (b.ativo || passagensDaSecao(b, rastros).some((p) => agoraNaPassagem(p))) return { rotulo: 'trabalhando', status: 'busy' };
   if (b.s.estado === 'planned') return { rotulo: 'obra', status: 'offline' };
   if (b.s.estado === 'active') return { rotulo: 'ativa', status: 'online' };
   return { rotulo: 'parada', status: 'idle' };
 }
 
-/** O que acontece na seção agora: os agentes dela com execução aberta; sem eles, a contagem de execuções abertas. */
-export function agoraNaSecao(b: SecaoNoPlaneta, agentes: AgenteDaFrota[]): string[] | null {
-  const aqui = agentes.filter((a) => b.agentes.includes(a.slug) && (a.status === 'busy' || a.execucao));
-  if (aqui.length) return aqui.slice(0, 3).map(oQueFaz);
+/** O que acontece na seção agora: os agentes dela com execução aberta e os chats commitando nela (Git, há menos de 20
+ *  min); sem eles, a contagem de execuções abertas. */
+export function agoraNaSecao(b: SecaoNoPlaneta, agentes: AgenteDaFrota[], rastros: Passagem[] = []): string[] | null {
+  const aqui = agentes.filter((a) => b.agentes.includes(a.slug) && (a.status === 'busy' || a.execucao)).map(oQueFaz);
+  const doGit = passagensDaSecao(b, rastros)
+    .filter((p) => agoraNaPassagem(p) && !aqui.some((t) => t.startsWith(`${p.quem}:`)))
+    .map(oQueFazNaPassagem);
+  const tudo = [...aqui, ...doGit];
+  if (tudo.length) return tudo.slice(0, 3);
   if (b.s.execucoesAbertas > 0) return [`${plural(b.s.execucoesAbertas, 'execução aberta', 'execuções abertas')} nesta seção`];
   return null;
 }
 
-/** O que foi feito por último na seção: a última execução; sem ela, o último commit. */
-export function ultimoNaSecao(b: SecaoNoPlaneta): ConteudoDoCartao['ultimo'] {
+/** O que foi feito por último na seção: o mais recente entre a última execução e a última passagem do Git; sem elas, o
+ *  último commit da varredura. */
+export function ultimoNaSecao(b: SecaoNoPlaneta, rastros: Passagem[] = []): ConteudoDoCartao['ultimo'] {
+  const candidatos: Array<{ texto: string; quando: string }> = [];
   const r = b.s.ultimasExecucoes[0];
   if (r) {
     const quem = r.agente?.nome ?? (r.ferramenta ? NOME_DO_TIPO[r.ferramenta] ?? r.ferramenta : null);
-    return { texto: [quem, r.resumo ?? NOME_DO_ESTADO_DA_EXECUCAO[r.estado] ?? r.estado].filter(Boolean).join(': '), quando: r.visto ?? r.fim ?? r.inicio };
+    const quando = r.visto ?? r.fim ?? r.inicio;
+    if (quando) candidatos.push({ texto: [quem, r.resumo ?? NOME_DO_ESTADO_DA_EXECUCAO[r.estado] ?? r.estado].filter(Boolean).join(': '), quando });
   }
+  const p = passagensDaSecao(b, rastros)[0];
+  if (p) candidatos.push({ texto: `${p.quem}: ${p.resumo || VERBO_PASSADO[p.gesto]}`, quando: new Date(p.fim).toISOString() });
+  candidatos.sort((x, y) => Date.parse(y.quando) - Date.parse(x.quando));
+  if (candidatos[0]) return candidatos[0];
   if (b.s.ultimoCommit) return { texto: `Último commit nas pastas ${b.s.pastas.join(' + ') || 'da seção'}`, quando: b.s.ultimoCommit };
   return null;
 }
 
-export function cartaoDaSecao(b: SecaoNoPlaneta, projeto: string, agentes: AgenteDaFrota[]): ConteudoDoCartao {
+export function cartaoDaSecao(b: SecaoNoPlaneta, projeto: string, agentes: AgenteDaFrota[], rastros: Passagem[] = []): ConteudoDoCartao {
   const s = b.s;
   const linhas: Array<[string, string]> = [];
   if (s.origem === 'repo') {
@@ -188,22 +210,22 @@ export function cartaoDaSecao(b: SecaoNoPlaneta, projeto: string, agentes: Agent
     icone: <IconeDaSecao tipo={s.tipo} obra={b.escala === 'obra'} />,
     nome: s.nome,
     subtitulo: `${NOME_DO_TIPO_DA_SECAO[s.tipo]} de ${projeto} · ${NOME_DA_ESCALA[b.escala]}`,
-    estado: estadoDaSecao(b),
-    agora: agoraNaSecao(b, agentes),
-    ultimo: ultimoNaSecao(b),
+    estado: estadoDaSecao(b, rastros),
+    agora: agoraNaSecao(b, agentes, rastros),
+    ultimo: ultimoNaSecao(b, rastros),
     porque: s.resumo ?? b.porque,
     linhas,
     dica: 'Clique para abrir esta seção no painel, sem mexer na câmera',
   };
 }
 
-/** O mais recente entre a última mensagem dos agentes e a última execução das seções. */
-function ultimoNoProjeto(agentes: AgenteDaFrota[], secoes: SecaoNoPlaneta[] = []): ConteudoDoCartao['ultimo'] {
+/** O mais recente entre a última mensagem dos agentes, a última execução e a última passagem do Git das seções. */
+function ultimoNoProjeto(agentes: AgenteDaFrota[], secoes: SecaoNoPlaneta[] = [], rastros: Passagem[] = []): ConteudoDoCartao['ultimo'] {
   const candidatos: Array<{ texto: string; quando: string }> = [];
   for (const a of agentes) if (a.ultimaMensagem?.em) candidatos.push({ texto: `${a.nome}: ${a.ultimaMensagem.texto}`, quando: a.ultimaMensagem.em });
   for (const b of secoes) {
-    const u = ultimoNaSecao(b);
-    if (u?.quando && b.s.ultimasExecucoes.length) candidatos.push({ texto: `${b.s.nome} · ${u.texto}`, quando: u.quando });
+    const u = ultimoNaSecao(b, rastros);
+    if (u?.quando && (b.s.ultimasExecucoes.length || passagensDaSecao(b, rastros).length)) candidatos.push({ texto: `${b.s.nome} · ${u.texto}`, quando: u.quando });
   }
   candidatos.sort((x, y) => Date.parse(y.quando) - Date.parse(x.quando));
   return candidatos[0] ?? null;
@@ -214,7 +236,16 @@ const agoraDosAgentes = (agentes: AgenteDaFrota[]) => {
   return ativos.length ? ativos.slice(0, 3).map(oQueFaz) : null;
 };
 
-export function cartaoDoPlaneta(p: Planeta, dono: string | null): ConteudoDoCartao {
+/** O que acontece no projeto agora: os agentes dele e os chats commitando nas seções dele. */
+export function agoraNoProjeto(agentes: AgenteDaFrota[], secoes: SecaoNoPlaneta[] = [], rastros: Passagem[] = []): string[] | null {
+  const tudo = [...(agoraDosAgentes(agentes) ?? [])];
+  for (const b of secoes)
+    for (const p of passagensDaSecao(b, rastros))
+      if (agoraNaPassagem(p) && !tudo.some((t) => t.startsWith(`${p.quem}:`))) tudo.push(`${b.s.nome} · ${oQueFazNaPassagem(p)}`);
+  return tudo.length ? tudo.slice(0, 3) : null;
+}
+
+export function cartaoDoPlaneta(p: Planeta, dono: string | null, rastros: Passagem[] = []): ConteudoDoCartao {
   const agentes = todosOsCorpos(p.luas).map((l) => l.a);
   const secoes = p.secoes ?? [];
   const linhas: Array<[string, string]> = [['Agentes', plural(agentes.length, 'agente', 'agentes')]];
@@ -225,9 +256,14 @@ export function cartaoDoPlaneta(p: Planeta, dono: string | null): ConteudoDoCart
     icone: <IconeDaPeca id={p.forma === 'estacao' ? 'estacao' : 'planeta'} tamanho={16} />,
     nome: p.nome,
     subtitulo: `${p.forma === 'estacao' ? 'Estação' : 'Planeta'} · ${dono ?? (p.forma === 'estacao' ? 'projeto da Sintetica' : 'projeto de cliente')}`,
-    estado: p.ativo ? { rotulo: 'trabalhando', status: 'busy' } : p.vazio ? { rotulo: 'sem agente', status: 'offline' } : { rotulo: 'parado', status: 'idle' },
-    agora: agoraDosAgentes(agentes),
-    ultimo: ultimoNoProjeto(agentes, secoes),
+    estado:
+      p.ativo || secoes.some((b) => estadoDaSecao(b, rastros).status === 'busy')
+        ? { rotulo: 'trabalhando', status: 'busy' }
+        : p.vazio
+          ? { rotulo: 'sem agente', status: 'offline' }
+          : { rotulo: 'parado', status: 'idle' },
+    agora: agoraNoProjeto(agentes, secoes, rastros),
+    ultimo: ultimoNoProjeto(agentes, secoes, rastros),
     porque: p.porque,
     linhas,
     dica: 'Clique para abrir o projeto no painel',
@@ -276,8 +312,10 @@ export const NOME_DO_TIPO_DO_PROJETO: Record<string, string> = {
   product: 'produto da Sintetica',
 };
 
-export function cartaoDoSol(agentes: AgenteDaFrota[]): ConteudoDoCartao {
+export function cartaoDoSol(agentes: AgenteDaFrota[], base?: BaseDasLigacoes): ConteudoDoCartao {
   const ativos = agentes.filter((a) => a.status === 'busy');
+  // o que foi reorganizado: Claude Platform, Atlas, contas do Grok, custo por conta e registro de tarefas (só dado real)
+  const reorg = base ? linhasDaReorganizacao(agentes.map(paraSelo), base) : null;
   return {
     chave: 'sol',
     icone: <IconeDaPeca id="sol" tamanho={16} />,
@@ -286,9 +324,11 @@ export function cartaoDoSol(agentes: AgenteDaFrota[]): ConteudoDoCartao {
     estado: ativos.length ? { rotulo: 'frota trabalhando', status: 'busy' } : { rotulo: 'no ar', status: 'online' },
     agora: agoraDosAgentes(agentes),
     ultimo: ultimoNoProjeto(agentes),
+    porque: reorg?.porque ?? null,
     linhas: [
       ['Frota', plural(agentes.length, 'agente', 'agentes')],
       ['Trabalhando', String(ativos.length)],
+      ...(reorg?.linhas ?? []),
     ],
     dica: 'Clique para conversar com o Vega',
   };
@@ -313,7 +353,7 @@ export function cartaoDaSede(sede: Sede): ConteudoDoCartao {
   };
 }
 
-export function cartaoDaNave(p: Planeta): ConteudoDoCartao {
+export function cartaoDaNave(p: Planeta, rastros: Passagem[] = []): ConteudoDoCartao {
   const agentes = todosOsCorpos(p.luas).map((l) => l.a);
   return {
     chave: `nave:${p.chave}`,
@@ -321,8 +361,8 @@ export function cartaoDaNave(p: Planeta): ConteudoDoCartao {
     nome: `Nave da rota ${p.nome}`,
     subtitulo: p.fluxo === 'volta' ? `${p.nome} → Vega · resultado voltando` : `Vega → ${p.nome} · pedido indo`,
     estado: p.ativo ? { rotulo: 'em voo', status: 'busy' } : { rotulo: 'em rota', status: 'online' },
-    agora: agoraDosAgentes(agentes),
-    ultimo: ultimoNoProjeto(agentes, p.secoes),
+    agora: agoraNoProjeto(agentes, p.secoes, rastros),
+    ultimo: ultimoNoProjeto(agentes, p.secoes, rastros),
     linhas: [['Destino', `${p.nome} · ${plural(agentes.length, 'agente', 'agentes')}`]],
     dica: 'Clique para ouvir a conversa da rota',
   };
@@ -342,8 +382,10 @@ export function cartaoDaEstacaoDoVega(e: EstacaoDoVega, nomeDe: (chave: string) 
   };
 }
 
-export function cartaoDoEspecialista(e: Especialista): ConteudoDoCartao {
+export function cartaoDoEspecialista(e: Especialista, base?: BaseDasLigacoes): ConteudoDoCartao {
   const agentes = todosOsCorpos(e.luas).map((l) => l.a);
+  // a versão gerenciada dele (Claude Platform): estado vivo e último log reais
+  const gerenciados = base ? agentes.filter((a) => a.tipo === 'panel_agent').map((a) => ({ a, s: seloVivoDoAgente(paraSelo(a), base) })).filter((x) => x.s) : [];
   return {
     chave: `especialista:${e.slug}`,
     icone: <IconeDaPeca id="satelite" tamanho={16} />,
@@ -353,7 +395,7 @@ export function cartaoDoEspecialista(e: Especialista): ConteudoDoCartao {
     agora: agoraDosAgentes(agentes),
     ultimo: ultimoNoProjeto(agentes),
     porque: e.porque,
-    linhas: [['Agentes', plural(agentes.length, 'agente', 'agentes')]],
+    linhas: [['Agentes', plural(agentes.length, 'agente', 'agentes')], ...gerenciados.map(({ a, s }): [string, string] => [a.nome, `${s!.rotulo}${s!.ultimo ? ` · ${s!.ultimo.texto}` : ''}`])],
   };
 }
 

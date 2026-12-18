@@ -21,9 +21,11 @@ if [ ! -f "$ENV" ]; then
 fi
 
 sed "s#@ORIGEM@#$ORIGEM#" "$ORIGEM/deploy/executor-vps.service" > "$UNIT_DIR/executor-vps.service"
-for u in estudo-spider.service estudo-spider.timer; do sed "s#@ORIGEM@#$ORIGEM#" "$ORIGEM/deploy/$u" > "$UNIT_DIR/$u"; done
+for u in estudo-spider.service estudo-spider.timer atlas-limpeza-diaria.service atlas-limpeza-diaria.timer skills-das-camadas.service skills-das-camadas.timer; do sed "s#@ORIGEM@#$ORIGEM#" "$ORIGEM/deploy/$u" > "$UNIT_DIR/$u"; done
 systemctl --user daemon-reload
 systemctl --user enable --now estudo-spider.timer >/dev/null
+systemctl --user enable --now atlas-limpeza-diaria.timer >/dev/null
+systemctl --user enable --now skills-das-camadas.timer >/dev/null
 systemctl --user enable executor-vps >/dev/null
 systemctl --user restart executor-vps
 sleep 3

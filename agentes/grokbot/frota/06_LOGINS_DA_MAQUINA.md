@@ -42,6 +42,7 @@ Serviço novo: quem pede (o Vega ou o Gabriel) manda ao Grok Machine com `machin
 | Google Sintetica | `gabrielsilva@sinteticasolutions.com.br` | login 2126264 | "Sintetica" (Grok/Cursor) e "Your Chrome" | Grok `grok-2` e Cursor `cursor-2` (prioritárias desde 31/10/2026, 4x de uso), Vercel (time `gabrielsilva-1446`), Supabase, Fly, GitHub principal `gabrielsilva-sintetica` (o GitHub principal é SEMPRE este); DeepSeek reserva (hoje deslogada, religar depois) | "Continue with Google"/GitHub | `LOGIN_GOOGLE_SINTETICA_VAULT_ID`, `VERCEL_TOKEN`, `FLY_API_TOKEN`, `SUPABASE_ACCESS_TOKEN`, `GITHUB_TOKEN` |
 | Google Áurea | `gabriel.silva@aureacustodia.com.br` | login 2126357 | "Áurea" | Vercel da Áurea (login em andamento); depois Fly, Supabase e GitHub `gabrielsilva-aureacustodia` | "Continue with Google" no perfil "Áurea" | `LOGIN_GOOGLE_AUREA_VAULT_ID`, `VERCEL_TOKEN_AUREA`, `VERCEL_ORG_ID_AUREA` (em `~/.sintetica/grok-bots/.env.aurea-custodia-polimento-front`) |
 | Claude Max 1 (`claude-max-1`) | config existente | — | — | Claude Code, em muitas sessões em paralelo | config atual em `~/.claude` | — |
+| Claude Max 4 (`claude-max-4`) | `fervaletrader@gmail.com` (conta pessoal do Fernando, sócio) | — | — | Claude Code, quarta opção de rodízio dos gerentes (plano MAX; a API dele é outra coisa) | senha gravada no cofre (Vault) em 01/11/2026; quando o Fernando pedir "minha conta" de Claude Code, é esta | `LOGIN_CLAUDE_MAX_4_EMAIL`, `CLAUDE_MAX_4_CONFIG_DIR` (`CLAUDE_CONFIG_DIR=$HOME/.claude-max-4`) |
 | Claude Max 2 (`claude-max-2`) | `gabriel@hermesia.ia.br` | contato 2145112 | — | Claude Code, em muitas sessões em paralelo (não é necessário no job de polimento da Áurea) | sem senha: link mágico; o e-mail é redirecionado para a caixa do Gmail da Sintetica | `LOGIN_CLAUDE_MAX_2_EMAIL`, `LOGIN_CLAUDE_MAX_2_VAULT_ID`, `CLAUDE_MAX_2_CONFIG_DIR` (`CLAUDE_CONFIG_DIR=$HOME/.claude-max-2`) |
 
 **Webhook do A2A (acordar o grok-machine):** o segredo fica só em `~/.sintetica/grok-bots/webhooks/grok-machine.env` (chmod 600), usado por `a2a ouvinte configurar --bot grok-machine`. Os outros bots (`painel-a2a-testes-frota`, `aurea-custodia-balcao-correios`, `aurea-custodia-polimento-front`, `grok-vega-chat`) já têm gatilho de webhook; falta o Gabriel passar a URL e a chave de cada um.
@@ -63,9 +64,9 @@ Serviço novo: quem pede (o Vega ou o Gabriel) manda ao Grok Machine com `machin
 > A partir de 30/10/2026 a **fonte única de logins** da frota é o **cofre do painel A2A**. As tabelas acima continuam como histórico e referência (nada foi apagado), mas antes de pedir login, senha ou 2FA ao Gabriel, todo bot lê o cofre primeiro.
 
 - Listar: `a2a acesso listar`
-- Ler: `a2a acesso ler --rotulo <rótulo>` ou `a2a acesso ler --servico <serviço>`
+- Ler: `a2a acesso ler --rotulo <rótulo>` ou `a2a acesso ler --servico <serviço>` (a senha vem mascarada; `--revelar` só no momento de usar). `a2a acesso listar` nunca mostra senha: só rótulo, serviço, conta, url e datas
 - Gravar acesso novo (na hora em que receber, com o tutorial de uso): `a2a acesso gravar`
 
-Rótulos já gravados no cofre: `google-pessoal`, `google-sintetica`, `google-aurea`, `github-sintetica`, `github-aurea`, `deepseek-1`, `deepseek-sintetica-reserva`, `gpt-pessoal`, `claude-max-1`, `claude-max-2`, `grok-2`, `cursor-2`, `supabase`, `vercel`, `vercel-aurea`, `fly`, `cursor-1`, `gcloud`, `painel-a2a`.
+Rótulos já gravados no cofre: `google-pessoal`, `google-sintetica`, `google-aurea`, `github-sintetica`, `github-aurea`, `deepseek-1`, `deepseek-sintetica-reserva`, `gpt-pessoal`, `claude-max-1`, `claude-max-2`, `claude-max-4`, `grok-2`, `cursor-2`, `supabase`, `vercel`, `vercel-aurea`, `fly`, `cursor-1`, `gcloud`, `painel-a2a`.
 
 **Cofre:** por ordem do Gabriel (30/10), o Grok Machine grava todas as senhas no cofre do painel, sem pedir confirmação. O que estiver só no vault do Grok e não puder ser lido fica com rótulo, login e id do vault (`--vault-grok`).

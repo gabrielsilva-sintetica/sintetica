@@ -1,5 +1,14 @@
 # Variáveis de ambiente e chaves do painel (tabela viva)
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 6a. NUNCA, NUNCA, JAMAIS, diga que algo funciona ou não funciona sem testar de fato (palavras do Gabriel, 01/11: "Para de pressupor"). Rode o teste real, cite o que observou; sem teste, diga "não testei".
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
+<!-- /aviso-do-metodo -->
+
 ```
 Criada em:  2026-10-28 (branch A1, fundação)
 Regra:      uma linha por variável. Aqui entram só NOMES, onde vive, quem lê e quando foi trocada. Valor nunca.
@@ -94,6 +103,11 @@ Variáveis lidas por `services/agente` (`src/config.ts`; molde em `services/agen
 |---|---|---|---|---|
 | `AGENTE_PORT` | ativa | env do serviço (padrão 8081) | `services/agente` | porta do servidor de chat |
 | `AGENTE_COST_CEILING_USD` | ativa | env do serviço (**padrão 20**) | `services/agente` | teto de custo por conversa, em US$ |
+| `AGENTE_GERENCIADO_TETO_USD` | ativa (padrão 1) | env do serviço | `services/agente/src/gerenciado` | orçamento de uma sessão do VEGA/Edwin gerenciado na Claude Platform, em US$ |
+| `AGENTE_GERENCIADOS_ESTADO` | opcional | env do serviço | `services/agente/src/gerenciado` | caminho do `estado.json` com os ids dos agentes gerenciados (padrão `agentes/camadas-piloto/estado.json`) |
+| `EXECUTOR_AGENTES` | ativa (VPS: `edwin,distilla,spider,atlas`) | `~/.sintetica/executor-vps.env` | `services/executor-vps` | agentes cujos pedidos o executor reivindica; `atlas` desde 02/11 (o Atlas usa as ferramentas da VPS pela fila) |
+| `EXECUTOR_COMANDO_MIN` | opcional (padrão 10) | `~/.sintetica/executor-vps.env` | `services/executor-vps` | teto em minutos do tipo `comando` (bash sem IA) |
+| `BATIMENTO_ENV` | opcional | timer `batimento-da-vps` | `scripts/vps/batimento-da-vps.sh` | arquivo com `PAINEL_DATABASE_URL` (padrão `~/.sintetica/vps-db-direta.env`) |
 | `AGENTE_MAX_TOOL_ROUNDS` | ativa | env do serviço (**padrão 40, máximo 60**) | `services/agente` | voltas de ferramenta por mensagem |
 | `AGENTE_CACHE_TTL` | ativa | env do serviço (`5m` ou `1h`; padrão `1h` desde 31/10) | `services/agente` | duração do cache de prompt |
 | `AGENTE_BASE_FILE` | ativa | env do serviço (padrão `base/BASE.txt`) | `services/agente` | arquivo da BASE cacheável (gerado por `npm run base:build`) |
@@ -171,6 +185,11 @@ Valores em `~/.sintetica/executor-vps.env` da VPS (600, fora do Git). Só nomes 
 |---|---|---|---|---|
 | `EXECUTOR_FERRAMENTAS_CODIGO` | ativa; ampliada em 31/10 ~02:40 pelo controle ("Sim, liberar" e "SEMPRE LIBERE" do Gabriel); backup do env anterior em `executor-vps.env.bak-0240` | env do executor na VPS | `executor-vps` (tipo `codigo`, `--allowedTools`) | ferramentas do `claude -p` nos pedidos de código: `Read,Grep,Glob,Edit,Write,Bash` (Bash inteiro desde ~02:50: a lista por binário não casava com `VAR=x bash ...` nem com caminho absoluto). (Em 05:52 UTC foi regravada por engano com a lista por binário e voltou a `Bash` inteiro às ~06:00 UTC, com o sim do Gabriel; o processo no ar nunca mudou.) |
 | `PATH` (no env do executor) | ativa, 31/10 ~02:50 | env do executor na VPS | `executor-vps` | inclui `~/.cargo/bin` e `~/.local/bin`, que o serviço do systemd não tinha (`cargo: command not found`) |
+| `ANTHROPIC_API_KEY_VEGA` | ativa desde 01/11/2026 | env da VPS (`~/.sintetica/painel-prod.env`) e segredo do Fly | `services/agente` (cliente do Vega: chat e flutuante) | chave da conta **nova** da API (Fernando, workspace Default, chave `painel-vega`, sem expiração); sem ela o Vega usa `ANTHROPIC_API_KEY`. A conta atual (`ANTHROPIC_API_KEY`) fica com a Distilla. Cada conta tem o seu cache de prompt e o seu renovador. Valor no cofre `painel.acessos` (rótulo `anthropic-api-nova-chave-vega`). |
+| `ATLAS_MCP_TOKEN` | ativa desde 02/11/2026 | segredo do Fly `sintetica-atlas`, `~/.sintetica/painel-prod.env` na VPS, cofre `atlas-mcp` da Claude Platform | `services/agente/src/atlas` (bearer do `/mcp`) e `agentes/camadas-piloto/setup-mcp.mjs` | bearer do servidor MCP do Atlas. Valor no cofre `painel.acessos` (rótulo `atlas-mcp`). |
+| `ATLAS_MCP_URL` | ativa desde 02/11/2026 | `~/.sintetica/painel-prod.env` na VPS | `agentes/camadas-piloto/setup-mcp.mjs` | `https://sintetica-atlas.fly.dev/mcp`; também em `agentes/camadas-piloto/estado.json` (`atlas_mcp_url`). |
+| `AGENTE_EXIGE_CONTA_VEGA` | ativa (`1`) desde 01/11/2026 | `[env]` do `infra/fly.toml` | `services/agente` (boot) | trava opcional: sem `ANTHROPIC_API_KEY_VEGA`, ou com ela igual à `ANTHROPIC_API_KEY` (Distilla), o agente não sobe. Sem a variável, o comportamento antigo (conta única) continua. |
+| `SPIDER_EXIGE_CONTA_VEGA` | ativa (`1`) desde 01/11/2026 | `/etc/spider/spider.env` na VPS | `services/spider` (boot e revisão diária) | mesma trava: exige `ANTHROPIC_API_KEY_SPIDER` (conta nova), diferente da Distilla, e a revisão diária nunca cai na conversa do Vega. |
 | `EXECUTOR_AGY_PERMISSAO` | ativa (`always-proceed`), 31/10 ~02:40, liberada pelo Gabriel | env do executor na VPS | `executor-vps` (tipo `front`, `toolPermission` no `--settings` do agy) | modo de permissão do agy sem tela; vazio = padrão do agy (`request-review`, que nega a escrita do subagente de imagem) |
 | `EXECUTOR_AGY_COMANDOS` | ativa (padrão no código) | env do executor ou padrão `git,ls,cat,node,npm,npx,python3` | `executor-vps` (tipo `front`) | binários que o agy roda sem tela (`command(<binário>)` em `permissions.allow`) |
 

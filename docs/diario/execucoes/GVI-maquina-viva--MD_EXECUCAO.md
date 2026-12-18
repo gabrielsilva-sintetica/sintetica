@@ -23,11 +23,23 @@ Início em 31/10/2026, no chat `maquina-viva`, worktree `gvi-maquina-viva-0feb59
 - **Brief.** O sujeito por código sempre existe (metáfora pelo que a seção faz). Com `MAQUINA_BRIEF=fila`, a Distilla o reescreve pela fila da VPS (tipo `plano`); sem resposta em 30 min, vale o sujeito por código.
 - **Corpo que já está no índice sem ter passado pela máquina** (feito pela fábrica ou à mão) não é refeito.
 
+## Rodada 3 (31/10, noite): teste real com IA, galáxia na tela e Colab
+Pedido do chat de acabamento: teste com IA num corpo novo de verdade, conferir na galáxia em 1440 e 375, timer sozinho e o envio ao Colab.
+- **Método do dado real (fábrica):** sujeito do dado real (leitura pelo Cursor (CLI), resumo, porquê, contexto da empresa), escala pelo tamanho e farol da Sintetica; recorte da seção sai da MESMA textura que a galáxia desenha (`src/textura.mjs`, hash comparado com o `galaxia.ts` real por teste).
+- **Colab:** `src/colab.mjs` + `MAQUINA_COLAB=on` na VPS; Drive verificado da VPS; receita da T4 do Estúdio Wan (11,8 s por peça). O operador rodar o script a partir do pedido não foi verificado.
+- **Teste com IA: concluído (31/10 a 1/11).** Projeto `teste-maquina-viva` e seção `obra-de-teste` (marcados como teste): o timer pegou sozinho, com a **leitura do repositório pelo Cursor** (nessa rodada ainda pela API, cursor-1, 109 a 136 s), o **brief pela Distilla na fila**, a vista na Oficina GPT, a **ampliação no Colab** (889 s na primeira, quando o operador demorou a pegar o pedido; 131 s na segunda), o corte (z0..3, 85 e 79 ladrilhos), a publicação no `galaxia-lod` e o registro (`galaxia_pecas` `pronta`, `ampliado_por = real-esrgan-x4plus-colab`). O planeta falhou na primeira tentativa (a vista não saiu da Oficina) e o ciclo seguinte refez sozinho. Depois do teste: ladrilhos, manifestos, índice, registro e fila local apagados (166 arquivos), projeto e seção arquivados, `MAQUINA_DETALHE=gpt` de volta, espelho e servidor local desligados.
+- **Galáxia na tela (painel local com espelho de leitura, sem login real):** o corpo da seção de teste aparece como complexo com vias iluminadas no terreno (401 px a ×51) e o planeta de teste carrega o corpo gerado (`pecas/planeta-teste-maquina-viva`), os dois **sem deploy** (o build do painel era anterior à publicação). Em 375: sem estouro horizontal, a seção de teste entra no DOM (95 px, com imagem) ao aproximar; o banner do app cobre parte do quadro. O pane do app tem 1024 de largura: 1440 foi emulado (medida do DOM), não enquadrado.
+
+### O que sobra
+- Operador do Colab: o pedido da máquina foi atendido (o Grok rodou o script), mas a primeira rodada levou 15 min até alguém pegar; o prazo de 20 min com queda para a CPU cobre.
+- `secoes/aurea-custodia--estacao` aparece em `criar` em todo ciclo porque a fábrica tem a peça `secao-aurea-custodia--estacao` como `vista-na-fila` (travada); a máquina a pula por ser da fábrica.
+- Drive: sobraram arquivos de teste em `pecas-ampliacao/` (entrada, saída, feitas e `teste-vps`); os scripts atuais não apagam.
+
 ## Rodada 2 (31/10, noite): revisão, limpeza, Cursor e Colab
 Pedido do Gabriel: ver o que melhorar e onde há erro, documentar todo o processo, revisar o painel, limpar o finalizado (só nos logs), evitar acúmulo de testes, usar o Cloud Cursor e o Origin para repositório e pôr o Colab no fluxo. Documento completo em `docs/integracoes/maquina-viva.md`.
 - **Limpeza:** migration `20261031240000` (aplicada) com `painel.frota_arquivar_finalizados`; 19 chats e bots finalizados arquivados (52 → 33 agentes ativos), nada apagado; a máquina arquiva sozinha ao fim de cada ciclo (`MAQUINA_ARQUIVAR`, comando `limpar`).
 - **Eventos de teste:** o ciclo vazio deixou de emitir execução na frota; só emite quando há corpo sendo gerado.
-- **Cursor:** `src/cursor.mjs` lê o repositório da seção pelo Cloud Cursor e põe o resultado no brief. Leitura real da VPS: Sistema de Parcerias da K2CON, cursor-1, 99 s.
+- **Cursor:** `src/cursor.mjs` lê o repositório da seção pelo Cursor e põe o resultado no brief (**até 01/11 por Cloud Agent na API; trocado em 02/11 pela CLI via fila `cursor-leitura`**, porque o Gabriel proibiu Cloud Agent e API). Leitura real da VPS: Sistema de Parcerias da K2CON, cursor-1, 99 s.
 - **Capacidade e Colab:** `src/capacidade.mjs` usa a decisão do Spider; sem folga (hoje 4,49 por núcleo), adia. Envio ao Colab **não construído**: o desenho está na seção 6 do documento (Real-ESRGAN na T4 e loops Wan).
 - **Testes:** 12 da máquina e 51 do Spider passando. Teste com IA em projeto real e conferência em 1440 e 375 seguem para a primeira seção ou projeto novo.
 
@@ -51,3 +63,6 @@ A seção deixou de ser "estação orbital": é **estrutura viva no chão do pla
 1. Quando a fábrica tiver a família `terreno`: pôr `MAQUINA_FAMILIAS=estacao,planeta,terreno` em `~/.sintetica/maquina-viva.env` (e ajustar `linha.mjs` se o recorte for argumento). O timer produz 2 seções por ciclo; para forçar uma: `ciclo --so secoes/k2con--sistema-de-parcerias`.
 2. `fabrica.py` já está na main (3502c785).
 3. Galáxia: o corpo `secoes/...` aparece pelo `CorpoEmNiveis` (frentes motor-lod, projetos-dos-planetas e agentes-em-acao). Conferir em 1440 e 375.
+
+## Rodada 4 (02/11): Cursor só pela CLI
+A regra do Gabriel de 01/11 (Cursor só pela CLI `agent`, nunca Cloud Agent nem API) contrariava o `cursor.mjs` da rodada 2, que criava Cloud Agent por `POST /v1/agents` (e o teste real da rodada 3 usou isso). Corrigido: a máquina pede `cursor-leitura` na fila da VPS e o motor `cursor` do executor roda a CLI no clone (caminho absoluto). Testado de verdade: K2CON `apps/parceiros`, 17,8 s, cursor-2. 17 testes passando. Grok: a máquina não usa Grok diretamente; só o passo do Colab passa por um Grok Bot (o operador do `colab-vm`), cuja conta ela não escolhe; sem resposta em 20 min a ampliação cai na CPU.

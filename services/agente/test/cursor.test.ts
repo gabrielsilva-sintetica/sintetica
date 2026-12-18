@@ -38,7 +38,7 @@ describe("repo pelo Cloud Cursor", () => {
     const corpo = chamadas[1]!.corpo as { autoCreatePR: boolean; repos: { url: string }[]; prompt: { text: string } };
     assert.equal(corpo.autoCreatePR, false);
     assert.equal(corpo.repos[0]!.url, "https://github.com/gabrielsilva-sintetica/sintetica");
-    assert.match(corpo.prompt.text, /^Antes de tudo, rode: git fetch origin main && git checkout --detach FETCH_HEAD/);
+    assert.match(corpo.prompt.text, /\nAntes de tudo, rode: git fetch origin main && git checkout --detach FETCH_HEAD/);
     assert.match(corpo.prompt.text, /SOMENTE LEITURA/);
   });
 
@@ -133,5 +133,49 @@ describe("índice dos repositórios", () => {
     assert.ok(NUCLEO_DE_FERRAMENTAS.has("achar_no_repo"));
     assert.ok(!NUCLEO_DE_FERRAMENTAS.has("listar_arvore_repo") && !NUCLEO_DE_FERRAMENTAS.has("buscar_no_repo"));
     assert.ok(obterFerramenta("listar_arvore_repo") && obterFerramenta("buscar_no_repo"), "continuam no catálogo, adiadas");
+  });
+});
+
+describe("Haiku lê, Sonnet executa (orientação modelos-por-tarefa)", () => {
+  it("entrega curta passa direto; longa vai ao scout (Haiku) com o foco; falha do Haiku devolve a entrega inteira", async () => {
+    const { condensarPeloHaiku, LIMITE_PARA_CONDENSAR } = await import("../src/tools/condensar.ts");
+    const pedidos: { camada: string; msg: string }[] = [];
+    const ctx = { delegar: async (camada: "scout" | "worker" | "estrategista", msg: string) => { pedidos.push({ camada, msg }); return { texto: "só o essencial", parsed: null }; } };
+    const curto = await condensarPeloHaiku(ctx, "foco", "abc");
+    assert.equal(curto.condensado, false);
+    assert.equal(pedidos.length, 0);
+    const longo = "x".repeat(LIMITE_PARA_CONDENSAR + 10);
+    const c = await condensarPeloHaiku(ctx, "onde fica a BASE", longo);
+    assert.equal(c.condensado, true);
+    assert.equal(c.texto, "só o essencial");
+    assert.equal(pedidos[0]!.camada, "scout");
+    assert.match(pedidos[0]!.msg, /Foco de quem vai usar: onde fica a BASE/);
+    const quebrado = { delegar: async () => { throw new Error("haiku fora"); } };
+    const f = await condensarPeloHaiku(quebrado, "foco", longo);
+    assert.equal(f.condensado, false);
+    assert.equal(f.texto, longo);
+  });
+});
+
+describe("repo_pelo_cursor pela CLI (fila da VPS), nunca pela API", () => {
+  it("grava o pedido cursor-leitura na fila, espera o resultado e devolve o conteúdo do repositório", async () => {
+    const gravados: { caminho: string; corpo: Record<string, unknown> }[] = [];
+    let leituras = 0;
+    const ctx = {
+      threadId: "t1", toolUseId: "u1",
+      painel: {
+        escrever: async (caminho: string, corpo: Record<string, unknown>) => { gravados.push({ caminho, corpo }); return { id: "ped-1", estado: "fila" }; },
+        ler: async () => (++leituras < 2 ? { pedido: { id: "ped-1", estado: "rodando" } } : { pedido: { id: "ped-1", estado: "feito", saida: "Pastas: a2a/, services/", duracao_ms: 8000, modelo: "composer-2.5-fast (cursor-2)" } }),
+      },
+    } as unknown as Parameters<NonNullable<NonNullable<ReturnType<typeof obterFerramenta>>["executar"]>>[0];
+    const ferramenta = obterFerramenta("repo_pelo_cursor")!;
+    const out = await ferramenta.executar!(ctx, { pedido: "Liste as pastas da raiz do repositório.", nome: "Leitura: raiz", esperar_segundos: 30 });
+    assert.equal(gravados[0]!.caminho, "vps/pedir");
+    assert.deepEqual(gravados[0]!.corpo.ref, { tipo: "cursor-leitura" });
+    assert.equal(gravados[0]!.corpo.repo, "sintetica");
+    const d = out.data as { estado: string; resultado: string; onde: string };
+    assert.equal(d.estado, "feito");
+    assert.match(d.resultado, /services/);
+    assert.match(d.onde, /CLI do Cursor/);
   });
 });

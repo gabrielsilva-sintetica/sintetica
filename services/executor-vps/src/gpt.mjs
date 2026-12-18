@@ -1,6 +1,7 @@
 // Motor `gpt`: o pedido do agente `gpt` vai para a Oficina GPT (services/oficina-gpt: ChatGPT web no Chrome persistente
-// da VPS). Um pedido por vez no navegador (trava `gpt` no laço). O resultado fica em arquivo; a saída leva texto e caminhos.
+// da VPS). Cada pedido abre a própria aba no mesmo Chrome; vários rodam juntos (vagas do executor-gpt). O resultado fica em arquivo; a saída leva texto e caminhos.
 import { spawn } from 'node:child_process';
+import { comContextoDoPedido } from './aviso.mjs'; // processo/11: com ref.projeto o prompt leva os 2 MDs base do projeto
 
 /** Monta a saída do pedido: a resposta e a lista de arquivos (imagem com largura × altura originais). */
 export function saidaDaOficina(r) {
@@ -10,7 +11,7 @@ export function saidaDaOficina(r) {
 
 export function rodarGpt(cfg, pedido) {
   const entrada = {
-    id: pedido.id, tipo: pedido.ref?.tipo, prompt: pedido.prompt,
+    id: pedido.id, tipo: pedido.ref?.tipo, prompt: comContextoDoPedido(pedido.prompt, pedido.ref),
     arquivos: Array.isArray(pedido.ref?.arquivos) ? pedido.ref.arquivos : [], timeoutMin: cfg.gptTimeoutMin,
   };
   return new Promise((resolve) => {

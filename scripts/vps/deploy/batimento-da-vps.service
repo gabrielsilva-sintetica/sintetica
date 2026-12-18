@@ -1,0 +1,8 @@
+[Unit]
+Description=Batimento da VPS no painel: estado dos serviços e timers do systemd em painel.agents (sem IA)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/sintetica/sintetica
+ExecStart=/bin/bash /srv/sintetica/sintetica/scripts/vps/batimento-da-vps.sh
+TimeoutStartSec=2min

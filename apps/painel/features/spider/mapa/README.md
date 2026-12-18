@@ -1,5 +1,14 @@
 # `features/spider/mapa/` — o mapa do Spider
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../../../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 6a. NUNCA, NUNCA, JAMAIS, diga que algo funciona ou não funciona sem testar de fato (palavras do Gabriel, 01/11: "Para de pressupor"). Rode o teste real, cite o que observou; sem teste, diga "não testei".
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../../../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
+<!-- /aviso-do-metodo -->
+
 O mapa ao vivo da página `/spider`: zoom de 0,06× a 10×, empresas e projetos como clusters, **todas** as tarefas, a frota, várias aranhas reais e o rádio entre elas. Substitui a teia simples na página (a `TeiaViva` segue na janela da galáxia).
 
 | Arquivo | O que faz |
@@ -30,3 +39,5 @@ Testes: `tests/unit/spider-mapa.test.ts`.
 **Aranhas que consertam (31/10):** quando os dados mudam, `mudancas.ts` acha o que mudou e `despachar` (em `aranhas.ts`) manda a aranha dona da tarefa (ou o Spider, se for nó) ao lugar, pela estrada; ela solda lá (feixe de solda e faíscas no ponto da obra, anel de construção que se monta) e o corpo passa da cor antiga para a nova no fim da obra. O tamanho da aranha segue o mundo (corpo de 30 unidades, 45 o do Spider; mínimo de 11 px de longe). Ao aproximar, o planeta do projeto se dissolve nas tarefas, que brotam do centro; de perto a tarefa é uma joia num aro de titânio (`criarJoiaEmCodigo`, ou `tarefa-joia.webp` se existir).
 
 **Tripulação do Spider (31/10, galáxia viva frente 6):** cada caso aberto do Spider tem a sua aranha no mapa e na galáxia, a mesma pelo mesmo dado (`../aranhas/`). No mapa ela sai de um braço da estação (`vagaNaEstacao`), presa por um fio de teia em vetor (`fioDaEstacao` em `desenho.ts`), vai até o nó ou o projeto do alvo e faz o gesto do caso: anda pela borda inspecionando, solda a costura, tece em volta ou caça o erro (`acaoDaAranha` e `feixeDeSolda`). A cor e o tamanho vêm do programa que abriu o caso. Quando o caso fecha, ela recolhe o fio e volta; já em casa, some. O inspetor da aranha de caso tem "Ver na galáxia", que leva ao corpo onde a mesma aranha age lá.
+
+**Ligação das aranhas (03/11/2026):** `reconciliar` só põe no mapa a aranha com log e conexão reais (`../aranhas/ligacoes.ts`); o inspetor mostra "O que ela é e por quê", "Último log" (hora e texto reais), "Conexão" (link para `/agentes` ou `/conexoes`) e "Próximo passo", e o "Estado vivo" de quem foi reorganizado (gerenciado da Claude Platform, Atlas, conta do Grok). `semLigacaoDoMapa(mapa)` lista quem ficou de fora e por quê.

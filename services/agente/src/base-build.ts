@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { AVISO_DO_METODO } from "./metodo.ts";
 
 /**
  * A BASE em três camadas de cache, da que menos muda para a que mais muda (commits por arquivo em 7 dias, medidos em
@@ -37,6 +38,9 @@ export const CAMADAS_DA_BASE = {
     "processo/01_REGRAS_DE_EXECUCAO.md",
     "processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md",
     "processo/07_ORIENTACOES_DO_GABRIEL.md",
+    "processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md",
+    "processo/09_METODO_COMPLETO_DE_EFICIENCIA.md",
+    "processo/10_HIERARQUIA_E_TERCEIRIZACAO.md",
     "painel/contratos/09_identidade_visual_e_front.md",
     "painel/contratos/10_vega_personagem_e_voz.md",
     "painel/contratos/11_geracao_de_midia_e_frontend.md",
@@ -53,6 +57,7 @@ export const CAMADAS_DA_BASE = {
     "docs/integracoes/README.md",
     "docs/integracoes/painel-api.md",
     "docs/ambiente/ENV_E_CHAVES.md",
+    "docs/ambiente/MAPA_DAS_CONEXOES.md",
     "docs/integracoes/manual-de-bordo.md",
     "services/agente/instrucoes/GUIA_DO_BANCO.md",
     "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
@@ -79,6 +84,27 @@ export const SOB_DEMANDA: ReadonlySet<string> = new Set([
   "painel/00_PLANO_MESTRE.md",
   "painel/contratos/06_api_rest_endpoints.md",
   "docs/integracoes/grokbot.md",
+  // 01/11, rodada 6 (Vega no Haiku): referência que se acha pelo índice (achar_no_repo) e se lê quando precisa
+  "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
+  "docs/integracoes/painel-chat.md",
+  "docs/integracoes/drive.md",
+  "docs/integracoes/painel-vega.md",
+  "docs/ambiente/CHAVES_DE_API_POR_SERVICO.md",
+  "docs/ambiente/INFRAESTRUTURA.md",
+  "docs/integracoes/painel-operacao.md",
+  "docs/integracoes/README.md",
+  "docs/integracoes/frontend.md",
+  "docs/integracoes/colab.md",
+  "docs/integracoes/geracao-de-midia.md",
+  "docs/integracoes/distilla.md",
+  "docs/integracoes/painel-tarefas.md",
+  "docs/integracoes/painel-web.md",
+  "painel/contratos/09_identidade_visual_e_front.md",
+  // os resumos 00 a 04 repetem o texto do Gabriel, que fica inteiro no 06
+  "processo/00_INDICE.md",
+  "processo/02_EFFICIENCY_RULES.md",
+  "processo/03_BRANCHES_E_COMMITS.md",
+  "processo/04_RITUAL_DE_SESSAO.md",
 ]);
 
 /** O que entra na BASE no lugar de um documento sob demanda: título e seções (##), sem o corpo. */
@@ -142,7 +168,7 @@ export function montarBase(raiz: string): ResultadoDaBase {
       })
       .join("\n\n");
   const texto = [
-    `${CABECALHO}\n\n${camada(CAMADAS_DA_BASE.estavel)}`,
+    `${CABECALHO}\n\n${AVISO_DO_METODO}\n\n${camada(CAMADAS_DA_BASE.estavel)}`,
     camada(CAMADAS_DA_BASE.media),
     camada(CAMADAS_DA_BASE.volatil),
   ].join(CORTE_DE_CACHE);

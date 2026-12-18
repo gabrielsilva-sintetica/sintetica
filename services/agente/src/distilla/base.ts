@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { CORTE_DE_CACHE } from "../camadas.ts";
+import { AVISO_DO_METODO } from "../metodo.ts";
 
 /**
  * BASE do Distilla em duas camadas de cache: o conhecimento que quase não muda primeiro; o método, a CARTILHA, as
@@ -12,6 +13,9 @@ import { CORTE_DE_CACHE } from "../camadas.ts";
  */
 export const CAMADAS_DA_BASE_DISTILLA = {
   estavel: [
+    "processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md",
+    "processo/09_METODO_COMPLETO_DE_EFICIENCIA.md",
+    "processo/10_HIERARQUIA_E_TERCEIRIZACAO.md",
     "agentes/distilla/MANIFESTO.md",
     "agentes/distilla/06_agente/especificacao.md",
     "agentes/distilla/03_conhecimento/topicos/30-mapa-de-evidencias-e-indice.md",
@@ -24,6 +28,7 @@ export const CAMADAS_DA_BASE_DISTILLA = {
     "agentes/distilla/02_estudos/01_sintese-e-comparativos/35_licoes_aplicacao_rodadas_5_6.md",
   ],
   volatil: [
+    "docs/ambiente/MAPA_DAS_CONEXOES.md",
     "painel/contratos/09_identidade_visual_e_front.md",
     "painel/contratos/11_geracao_de_midia_e_frontend.md",
     "docs/integracoes/pecas-visuais.md",
@@ -76,7 +81,7 @@ export function montarBaseDoDistilla(raiz: string): ResultadoDaBaseDistilla {
   // O índice gerado fecha a BASE: só muda quando muda um arquivo do conhecimento (o cache acompanha cada versão).
   const indice = indiceDoConhecimento(montarConhecimento(raiz));
   arquivos.push({ caminho: "(gerado) indice-do-conhecimento", sha256: sha(indice) });
-  const texto = `${CABECALHO}\n\n${estavel}${CORTE_DE_CACHE}${volatil}\n\n<arquivo caminho="(gerado) indice-do-conhecimento">\n${indice}\n</arquivo>`;
+  const texto = `${CABECALHO}\n\n${AVISO_DO_METODO}\n\n${estavel}${CORTE_DE_CACHE}${volatil}\n\n<arquivo caminho="(gerado) indice-do-conhecimento">\n${indice}\n</arquivo>`;
   return { texto, sha256: sha(texto), caracteres: texto.length, arquivos };
 }
 

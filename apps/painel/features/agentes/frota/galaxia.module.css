@@ -2040,3 +2040,35 @@ video.videoLoop {
   text-transform: uppercase;
   color: #ffd9a8;
 }
+
+/* selo da marca no canto das peças novas da fábrica (gerente, worker, indústria, VM) */
+.seloDaMarca {
+  fill: rgba(8, 6, 20, 0.78);
+  stroke: rgba(196, 181, 253, 0.55);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* estado vivo do que foi reorganizado (agente gerenciado, Atlas, conta do Grok): uma faixa na cor do estado */
+.cartaoVivo {
+  border-left: 2px solid var(--cor-borda, rgba(165, 214, 255, 0.5));
+  padding-left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cartaoVivo[data-estado='sem-creditos'],
+.cartaoVivo[data-estado='fora'] {
+  --cor-borda: #f87171;
+}
+.cartaoVivo[data-estado='degradado'],
+.cartaoVivo[data-estado='em-reserva'] {
+  --cor-borda: #fbbf24;
+}
+.cartaoVivo[data-estado='dormindo'] {
+  --cor-borda: #94a3b8;
+}
+.cartaoVivo[data-estado='online'],
+.cartaoVivo[data-estado='ocupado'] {
+  --cor-borda: #34d399;
+}

@@ -20,12 +20,13 @@ const RAIZ = path.resolve(import.meta.dirname, "..", "..", "..");
 describe("camadas (contrato 07, seção 2)", () => {
   it("modelos e esforços exatamente como no contrato", () => {
     assert.deepEqual([LAYERS.scout.model, LAYERS.scout.effort], ["claude-haiku-5-5", "low"]);
-    assert.deepEqual([LAYERS.worker.model, LAYERS.worker.effort], ["claude-haiku-5-5", "medium"]);
-    assert.deepEqual([LAYERS.manager.model, LAYERS.manager.effort], ["claude-sonnet-5-5", "high"]);
-    assert.deepEqual([LAYERS.estrategista.model, LAYERS.estrategista.effort], ["claude-opus-5-5", "high"]);
-    assert.deepEqual([LAYERS.distilla.model, LAYERS.distilla.effort], ["claude-opus-5-5", "medium"]);
-    assert.equal(esforcoDoManager("chat"), "high");
-    assert.equal(esforcoDoManager("plan"), "high");
+    // pedido do Gabriel (01/11): Haiku no dia a dia em esforço mínimo, Opus só no difícil, Distilla no Sonnet alto
+    assert.deepEqual([LAYERS.worker.model, LAYERS.worker.effort], ["claude-haiku-5-5", "low"]);
+    assert.deepEqual([LAYERS.manager.model, LAYERS.manager.effort], ["claude-haiku-5-5", "medium"]);
+    assert.deepEqual([LAYERS.estrategista.model, LAYERS.estrategista.effort], ["claude-opus-5-5", "low"]);
+    assert.deepEqual([LAYERS.distilla.model, LAYERS.distilla.effort], ["claude-sonnet-5-5", "medium"]);
+    assert.equal(esforcoDoManager("chat"), "medium");
+    assert.equal(esforcoDoManager("plan"), "medium");
   });
 
   it("custo: entrada, saída, escrita e leitura de cache por modelo", () => {
@@ -149,7 +150,7 @@ describe("BASE cacheável", () => {
     assert.ok(camadas[0]!.startsWith("Você é o Vega"));
     // o que mais muda (ENV_E_CHAVES, guias) fica na última camada; o processo estável, na primeira
     assert.ok(camadas[2]!.includes('<referencia caminho="docs/ambiente/ENV_E_CHAVES.md">'));
-    assert.ok(camadas[0]!.includes('<arquivo caminho="processo/04_RITUAL_DE_SESSAO.md">'));
+    assert.ok(camadas[0]!.includes('<referencia caminho="processo/04_RITUAL_DE_SESSAO.md">'));
     const blocos = blocosDeSistema(base.texto, "manager", "1h");
     assert.deepEqual(blocos.map((b) => !!b.cache_control), [true, true, false, true]);
     assert.ok(!blocos.some((b) => b.text.includes("CORTE_DE_CACHE")));
@@ -228,6 +229,26 @@ describe("configuração", () => {
     assert.equal(c.cacheTtl, "1h");
     assert.equal(c.painelApiUrl, "http://painel.interno:8080");
   });
+  it("a conta nova da API (só do Vega) é opcional e não aparece no erro", () => {
+    assert.equal(carregarConfig(ok).anthropicApiKeyVega, undefined);
+    assert.equal(carregarConfig({ ...ok, ANTHROPIC_API_KEY_VEGA: "  " }).anthropicApiKeyVega, undefined);
+    assert.equal(carregarConfig({ ...ok, ANTHROPIC_API_KEY_VEGA: "sk-ant-nova" }).anthropicApiKeyVega, "sk-ant-nova");
+  });
+  it("trava AGENTE_EXIGE_CONTA_VEGA=1: falha alto sem a chave nova ou com a chave igual à da Distilla, sem ecoar valores", () => {
+    const trava = { ...ok, AGENTE_EXIGE_CONTA_VEGA: "1" };
+    assert.throws(() => carregarConfig(trava), /ANTHROPIC_API_KEY_VEGA está ausente/);
+    assert.throws(() => carregarConfig({ ...trava, ANTHROPIC_API_KEY_VEGA: "   " }), /ausente/);
+    assert.throws(() => carregarConfig({ ...trava, ANTHROPIC_API_KEY_VEGA: ok.ANTHROPIC_API_KEY }), /igual à chave da Distilla/);
+    try {
+      carregarConfig({ ...trava, ANTHROPIC_API_KEY_VEGA: ok.ANTHROPIC_API_KEY });
+      assert.fail("deveria lançar");
+    } catch (e) {
+      assert.ok(!String((e as Error).message).includes(ok.ANTHROPIC_API_KEY));
+    }
+    assert.equal(carregarConfig({ ...trava, ANTHROPIC_API_KEY_VEGA: "sk-ant-nova" }).anthropicApiKeyVega, "sk-ant-nova");
+    // desligada (ausente, 0 ou vazia), o comportamento antigo continua: a chave nova é opcional
+    for (const v of [undefined, "", "0"]) assert.equal(carregarConfig({ ...ok, ...(v === undefined ? {} : { AGENTE_EXIGE_CONTA_VEGA: v }) }).anthropicApiKeyVega, undefined);
+  });
   it("aceita até 60 voltas, recusa 61 e não ecoa valores no erro", () => {
     assert.equal(carregarConfig({ ...ok, AGENTE_MAX_TOOL_ROUNDS: "60" }).maxToolRounds, 60);
     assert.throws(() => carregarConfig({ ...ok, AGENTE_MAX_TOOL_ROUNDS: "61" }), /AGENTE_MAX_TOOL_ROUNDS/);
@@ -301,7 +322,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
       "ver_clientes", "ver_cliente", "ver_crm", "ver_frota", "ver_conversa_com_agente",
       "ver_metricas_de_velocidade", "ver_maquinas_e_workers", "lembrar", "ver_indice_da_memoria", "ler_por_delegacao",
       "ver_conversas_whatsapp", "ler_conversa_whatsapp", "buscar_no_whatsapp", "resumo_comercial",
-      "delegar_redacao", "consultar_opus", "ver_manual_de_bordo", "edwin_ver_pedido", "ver_proposta", "ver_agente_cursor", "achar_no_repo",
+      "delegar_redacao", "consultar_opus", "ver_manual_de_bordo", "edwin_ver_pedido", "ver_proposta", "ver_agente_cursor", "achar_no_repo", "ver_pedido_na_vps",
     ].sort());
     assert.deepEqual(por("internal_write"), [
       "ajustar_rotina", "atribuir_distilla", "avisar_painel", "classificar_e_organizar", "falar_com_agente", "gravar_cliente",
@@ -325,7 +346,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   it("nomes únicos, esquema de objeto fechado e lista estável byte a byte", () => {
     const nomes = CATALOGO.map((t) => t.name);
     assert.equal(new Set(nomes).size, nomes.length);
-    assert.equal(nomes.length, 76);
+    assert.equal(nomes.length, 77);
     for (const t of ferramentasParaApi()) {
       const s = t.input_schema as { type: string; additionalProperties?: boolean };
       assert.equal(s.type, "object", t.name);

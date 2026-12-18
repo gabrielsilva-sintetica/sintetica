@@ -1,0 +1,34 @@
+# Atlas (camada 1) no Fly, conta da Sintetica: o agente do painel servido por MCP aos agentes gerenciados (VEGA e Edwin).
+# Deploy da RAIZ do monorepo:  flyctl deploy --config infra/atlas/fly.toml --dockerfile infra/atlas/Dockerfile --remote-only --ha=false
+# Segredos (fly secrets, nunca aqui): ATLAS_MCP_TOKEN, ANTHROPIC_API_KEY_VEGA, ANTHROPIC_API_KEY, PAINEL_API_URL,
+# PAINEL_INTERNAL_KEY, PAINEL_DATABASE_URL (psql do terminal, como o Vega da VPS), A2A_SUPABASE_URL, A2A_SUPABASE_KEY, GEMINI_API_KEY, CURSOR_API_KEY_SINTETICA, CURSOR_API_KEY, GITHUB_READ_TOKEN.
+app = "sintetica-atlas"
+primary_region = "gru"
+
+[env]
+  AGENTE_COST_CEILING_USD = "20"
+  AGENTE_MAX_TOOL_ROUNDS = "40"
+  AGENTE_CACHE_TTL = "1h"
+  AGENTE_EXIGE_CONTA_VEGA = "1"
+  AGENTE_REPOS_PERMITIDOS = "*"
+  # BASE enxuta do Atlas (src/atlas/base.ts), montada no build: ~64 mil tokens com papel e ferramentas, contra ~136 mil da do Vega
+  AGENTE_BASE_FILE = "base/ATLAS_BASE.txt"
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

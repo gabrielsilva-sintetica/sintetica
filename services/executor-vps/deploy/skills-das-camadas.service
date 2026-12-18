@@ -1,0 +1,7 @@
+[Unit]
+Description=Reenvia as skills da Claude Platform (agentes gerenciados) quando os MDs do repositorio mudam (por hash)
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/sintetica/sintetica
+EnvironmentFile=%h/.sintetica/painel-prod.env
+ExecStart=/usr/bin/env node scripts/camadas/atualizar-skills.mjs

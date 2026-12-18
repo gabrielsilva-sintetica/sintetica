@@ -4,6 +4,7 @@ pub mod auth;
 pub mod central;
 pub mod chat;
 pub mod clientes;
+pub mod contas;
 pub mod edwin;
 pub mod frota;
 pub mod health;
@@ -18,6 +19,7 @@ pub mod propostas;
 pub mod radio;
 pub mod stream;
 pub mod vps;
+pub mod creditos;
 pub mod whatsapp;
 
 use axum::{
@@ -62,6 +64,8 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(edwin::rotas())
         .merge(frota::rotas())
         .merge(vps::rotas())
+        .merge(creditos::rotas())
+        .merge(contas::rotas())
         .merge(metricas::rotas())
         .merge(central::rotas())
         .merge(radio::rotas())
@@ -73,7 +77,10 @@ pub fn criar_roteador(state: AppState) -> Router {
 
     let v1_router = Router::new()
         .nest("/painel", painel_router)
-        .nest("/interno", interno::rotas())
+        .nest(
+            "/interno",
+            interno::rotas().layer(axum::middleware::from_fn_with_state(state.clone(), crate::aviso::acrescentar)),
+        )
         .merge(agent::rotas())
         .merge(whatsapp::rotas_de_ingestao());
 

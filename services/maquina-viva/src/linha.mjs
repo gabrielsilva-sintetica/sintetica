@@ -6,6 +6,8 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { idNaFabrica } from './plano.mjs';
+import { arquivoDaTextura, lerTexturas, texturaDoProjeto } from './textura.mjs';
+import { ampliarNoColab } from './colab.mjs';
 
 export function rodar(cmd, args, { env = {}, timeoutMin = 60, cwd } = {}) {
   return new Promise((resolve) => {
@@ -28,7 +30,7 @@ export function ultimoJson(texto) {
   return null;
 }
 
-export function criarLinha(cfg, { log = () => {} } = {}) {
+export function criarLinha(cfg, { log = () => {}, sb = null, ampliar = ampliarNoColab } = {}) {
   const envFabrica = { FABRICA_FILA: cfg.fabricaFila, FABRICA_PASTA: cfg.fabricaPasta, PYTHONIOENCODING: 'utf-8' };
   const py = (script, args, timeoutMin) => rodar(cfg.python, ['-X', 'utf8', script, ...args], { env: envFabrica, timeoutMin, cwd: cfg.raiz });
 
@@ -58,7 +60,10 @@ export function criarLinha(cfg, { log = () => {} } = {}) {
     const id = idNaFabrica(d.corpo);
     esquecer(d.corpo);
     // família terreno (seção no chão): o recorte da textura do cliente vai por img2img; a fábrica acha pelo projeto
-    const terreno = d.familia === 'terreno' ? ['--corpo', d.corpo, '--escala', d.escala || 'regiao'] : [];
+    // o recorte sai da MESMA textura que a galáxia desenha no planeta (a do projeto ou a genérica escolhida pelo hash dele)
+    const terreno = d.familia === 'terreno'
+      ? ['--corpo', d.corpo, '--escala', d.escala || 'regiao', '--recorte', arquivoDaTextura(texturaDoProjeto(d.projeto, lerTexturas(cfg.raiz)))]
+      : [];
     const novo = await py(cfg.fabrica, ['novo', '--id', id, '--elemento', d.tipo, '--familia', d.familia, '--sujeito', sujeito, ...terreno,
       '--projeto', d.projeto, ...(d.cliente ? ['--cliente', d.cliente] : []), '--porque', `máquina viva: ${d.corpo} (dado real do projeto)`,
       '--pedido-por', cfg.slug], 5);
@@ -67,6 +72,20 @@ export function criarLinha(cfg, { log = () => {} } = {}) {
     if (vistaPronta) {
       const v = await py(cfg.fabrica, ['vista', id, '--arquivo', vistaPronta], 10);
       if (!v.ok) return { ok: false, erro: `fábrica vista: ${(v.err || v.out).trim().slice(-400)}` };
+    }
+    // ampliação no Colab (T4, segundos por peça) em vez de na CPU da VPS: a vista sai primeiro, o Colab devolve ampliada.png e a
+    // fábrica pula a etapa; sem resposta no prazo, a própria fábrica amplia na CPU como sempre
+    if (cfg.colab && sb && !vistaPronta) {
+      const v = await py(cfg.fabrica, ['vista', id, '--gerador', 'gpt'], cfg.fabricaTimeoutMin);
+      if (!v.ok) return { ok: false, erro: `fábrica vista: ${(v.err || v.out).trim().slice(-400)}` };
+      const pastaDaPeca = path.join(cfg.fabricaPasta, id);
+      const c = await ampliar({ cfg, sb, id, vista: path.join(pastaDaPeca, 'vista.png'), destino: path.join(pastaDaPeca, 'ampliada.png'), log });
+      log('colab.ampliacao', { id, ok: c.ok, segundos: c.segundos || null, erro: c.erro || null });
+      if (c.ok) {
+        const fila = JSON.parse(fs.readFileSync(cfg.fabricaFila, 'utf8'));
+        for (const p of fila.pecas) if (p.id === id) { p.ampliada = { lado: 4096, via: 'real-esrgan-x4plus-colab' }; p.estado = 'ampliada'; }
+        fs.writeFileSync(cfg.fabricaFila, JSON.stringify(fila, null, 1));
+      }
     }
     const tudo = await py(cfg.fabrica, ['tudo', id, '--ate', 'alfa', '--gerador', 'gpt', '--gerador-detalhe', detalhe], cfg.fabricaTimeoutMin);
     log('fabrica.tudo', { id, ok: tudo.ok, saida: tudo.out.trim().split('\n').slice(-12), err: tudo.err.slice(-600) });

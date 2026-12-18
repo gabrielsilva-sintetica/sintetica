@@ -185,6 +185,15 @@
   animation: vf-pisca 1.2s ease-in-out infinite;
 }
 
+.quemResponde {
+  display: flex;
+  justify-content: flex-start;
+  padding: 8px 12px 0;
+  border-top: 1px solid rgba(192, 132, 252, 0.16);
+}
+.quemResponde + .envio {
+  border-top: 0;
+}
 .envio {
   display: flex;
   align-items: flex-end;

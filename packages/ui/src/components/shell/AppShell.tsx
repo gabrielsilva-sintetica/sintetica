@@ -8,8 +8,11 @@ import { Badge } from '../primitives/Badge';
 import { StatusDot, Pulse } from '../primitives/StatusDot';
 import { CommandPalette } from './CommandPalette';
 import { Sheet } from '../primitives/Sheet';
+import { UserMenu } from './UserMenu';
+import { Insignia, TituloDoUsuario } from './Insignia';
 import {
   AudioLines,
+  GraduationCap,
   LayoutDashboard,
   Orbit,
   Compass,
@@ -19,8 +22,10 @@ import {
   Activity,
   Cpu,
   BookOpen,
+  Bell,
   Plug,
   BarChart3,
+  Wallet,
   Menu,
   ChevronLeft,
   ChevronRight,
@@ -34,11 +39,16 @@ import {
   ShieldCheck,
   FolderKanban,
   AppWindow,
+  KeyRound,
 } from 'lucide-react';
 
 export interface AppShellProps {
   children: React.ReactNode;
   userEmail?: string;
+  /** Foto do usuário (URL ou data URL); sem ela, o rodapé fica como antes. */
+  userAvatar?: string;
+  /** Título do sócio (Imperador, Rei, Diplomata); sem ele, "Operador". */
+  userTitulo?: string;
   currentPath?: string;
   onLogout?: () => void;
   systemStatus?: 'ok' | 'danger' | 'accent';
@@ -75,7 +85,10 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   cpu: Cpu,
   'book-open': BookOpen,
   plug: Plug,
+  bell: Bell,
   'bar-chart-3': BarChart3,
+  wallet: Wallet,
+  'key-round': KeyRound,
   sparkles: Sparkles,
   building: Building2,
   funnel: Filter,
@@ -83,12 +96,15 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   'folder-kanban': FolderKanban,
   'app-window': AppWindow,
   'audio-lines': AudioLines,
+  'graduation-cap': GraduationCap,
   spider: IconeSpider,
 };
 
 export const AppShell: React.FC<AppShellProps> = ({
   children,
   userEmail = 'gabriel@sintetica.ai',
+  userAvatar,
+  userTitulo,
   currentPath = '/',
   onLogout,
   systemStatus = 'ok',
@@ -188,6 +204,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           l: '/clientes',
           r: '/clientes/crm',
           f: '/tarefas',
+          h: '/guia',
           k: '/_kit',
         };
         const dest = destMap[e.key.toLowerCase()];
@@ -507,11 +524,12 @@ export const AppShell: React.FC<AppShellProps> = ({
             justifyContent: sidebarCollapsed ? 'center' : 'space-between',
           }}
         >
+          <span style={{ marginRight: sidebarCollapsed ? 0 : 'var(--pad-sm)', display: 'inline-flex' }}>
+            <Insignia titulo={userTitulo} avatar={userAvatar} tamanho={sidebarCollapsed ? 32 : 40} />
+          </span>
           {!sidebarCollapsed ? (
-            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-              <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-soft)', fontWeight: 500 }}>
-                Operador
-              </span>
+            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+              <TituloDoUsuario titulo={userTitulo} tamanho={12} />
               <span
                 style={{
                   fontSize: '11px',
@@ -643,6 +661,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           {/* Lado Direito: extra (Vega), Paleta de Comandos e Indicador SSE */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--pad-sm)' }}>
             {cabecalhoExtra}
+            {onLogout ? <UserMenu nome={userEmail} avatar={userAvatar} titulo={userTitulo} onLogout={onLogout} /> : null}
             <button
               ref={commandButtonRef}
               type="button"

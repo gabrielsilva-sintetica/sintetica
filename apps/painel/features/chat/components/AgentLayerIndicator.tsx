@@ -22,27 +22,21 @@ export const AgentLayerIndicator: React.FC<AgentLayerIndicatorProps> = ({
 }) => {
   const layerMeta = {
     scout: {
-      label: 'Scout (Pesquisa / Leitura)',
-      modelDefault: 'claude-haiku-5-5',
-      effort: 'low',
+      label: 'Scout (pesquisa e leitura)',
       color: 'var(--warm, #c9a38a)',
       icon: Search,
       bg: 'rgba(201, 163, 138, 0.12)',
       border: 'rgba(201, 163, 138, 0.35)',
     },
     worker: {
-      label: 'Worker (Execução / Rascunho)',
-      modelDefault: 'claude-sonnet-5-5',
-      effort: 'medium',
+      label: 'Worker (leitura e redação)',
       color: 'var(--accent-glow, #a855f7)',
       icon: Cpu,
       bg: 'rgba(168, 85, 247, 0.12)',
       border: 'rgba(168, 85, 247, 0.35)',
     },
     manager: {
-      label: 'Manager (Chat / Controle)',
-      modelDefault: 'claude-opus-5-5',
-      effort: 'high',
+      label: 'Vega (conversa e controle)',
       color: 'var(--accent-hi, #c084fc)',
       icon: Brain,
       bg: 'rgba(192, 132, 252, 0.15)',
@@ -130,7 +124,7 @@ export const AgentLayerIndicator: React.FC<AgentLayerIndicatorProps> = ({
               marginTop: '1px',
             }}
           >
-            {model || layerMeta.modelDefault} · esforço {effort || layerMeta.effort}
+            {model ? `${model}${effort ? ` · esforço ${effort}` : ''}` : 'modelo informado no primeiro turno'}
           </div>
         </div>
       </div>

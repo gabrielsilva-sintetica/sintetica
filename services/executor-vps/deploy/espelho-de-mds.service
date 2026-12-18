@@ -1,0 +1,7 @@
+[Unit]
+Description=Espelha os MDs do repositorio em painel.continuity_docs (ler_md_repositorio do Vega)
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/sintetica/sintetica
+EnvironmentFile=%h/.sintetica/vps-db-direta.env
+ExecStart=/usr/bin/env node scripts/painel/espelhar_mds.mjs

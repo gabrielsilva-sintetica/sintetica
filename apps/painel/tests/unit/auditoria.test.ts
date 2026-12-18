@@ -14,7 +14,7 @@ describe('menu por perfil', () => {
   });
 
   it('o comercial (foco CRM) vê Comercial, CRM, Carteira e Conversa e abre na carta comercial', () => {
-    expect(ids({ admin: false, foco: 'crm' }).sort()).toEqual(['chat', 'clientes', 'comercial', 'crm']);
+    expect(ids({ admin: false, foco: 'crm' }).sort()).toEqual(['chat', 'clientes', 'comercial', 'crm', 'guia']);
     expect(itensDaSecao('operacao', { admin: false, foco: 'crm' })).toEqual([]);
     expect(inicioDoPerfil({ admin: false, foco: 'crm' })).toBe('/clientes/comercial');
     expect(inicioDoPerfil({ admin: true })).toBe('/');
@@ -24,7 +24,8 @@ describe('menu por perfil', () => {
 describe('mapeadores da Auditoria', () => {
   it('lê o usuário atual e os usuários do painel', () => {
     const u = mapearUsuario({ id: 'u1', username: 'Bruno Sabino', role: 'operator', focus: 'crm', vega: { limit_day_usd: 5, limit_month_usd: null, spent_day_usd: 1.2, spent_month_usd: 3 } });
-    expect(u).toEqual({ id: 'u1', username: 'Bruno Sabino', admin: false, foco: 'crm', vega: { limiteDia: 5, limiteMes: null, gastoDia: 1.2, gastoMes: 3 } });
+    expect(u).toEqual({ id: 'u1', username: 'Bruno Sabino', admin: false, foco: 'crm', avatar: null, titulo: null, creditos: false, vega: { limiteDia: 5, limiteMes: null, gastoDia: 1.2, gastoMes: 3 } });
+    expect(mapearUsuario({ id: 'u2', username: 'Fernando', role: 'operator', avatar: 'data:image/webp;base64,AAAA' })?.avatar).toBe('data:image/webp;base64,AAAA');
     const p = mapearUsuarioDoPainel({ id: 'u1', username: 'gabriel', role: 'admin', online: true, user_agent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/605.1', sessions: 2, actions_today: 7, vega: {} });
     expect(p?.admin).toBe(true);
     expect(p?.aparelho).toBe('Safari · iPhone');

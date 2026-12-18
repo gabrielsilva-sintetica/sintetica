@@ -19,6 +19,7 @@ import { rodarDistilla } from "./distilla/laco.ts";
 import { NOME_DO_DISTILLA } from "./distilla/nomes.ts";
 import type { MemoriaPort } from "./memoria.ts";
 import { blocoDeOpcoes, blocosDosAnexos, FERRAMENTAS_DO_SERVIDOR, type Anexo, type OpcoesDoTurno } from "./anexos.ts";
+import { rodarTurnoGerenciado, type DependenciasGerenciadas } from "./gerenciado/turno.ts";
 
 export type EntradaDeMensagem =
   | { kind: "user_text"; text: string; attachments?: Anexo[] | undefined }
@@ -38,6 +39,8 @@ export interface PedidoDeTurno {
 
 export interface Dependencias {
   claude: ClaudePort;
+  /** Cliente da conta da Distilla, quando ela é outra que a do Vega (duas contas de API). Sem ele, a Distilla usa `claude`. */
+  claudeDistilla?: ClaudePort | undefined;
   painelPara(sessionId: string): PainelApi;
   config: Config;
   base: string;
@@ -48,14 +51,25 @@ export interface Dependencias {
   distilla?: { base: string; conhecimento: Conhecimento } | undefined;
   /** Mantém a BASE do Vega e a do Distilla em cache enquanto houver uso (só com TTL de 1 h). */
   renovador?: RenovadorDeCache | undefined;
+  /** Renovador do cache da conta da Distilla (só com duas contas). */
+  renovadorDistilla?: RenovadorDeCache | undefined;
   /** Memória por projeto (painel.memoria): lembrar, memorizar e as execuções do Distilla. */
   memoria?: MemoriaPort | undefined;
+  /** Quem roda este laço quando não é o Vega do chat (ex.: "atlas"): vira o começo do `purpose` no llm_usage. */
+  rotulo?: string | undefined;
+  /** Agentes gerenciados da Claude Platform (VEGA gerenciado, Edwin gerenciado), escolhidos no seletor do chat. */
+  gerenciado?: DependenciasGerenciadas | undefined;
 }
 
 // Lista de ferramentas calculada uma vez, com as do servidor sempre junto: mesma ordem e mesmos bytes em toda chamada
 // de toda conversa (as ferramentas vêm antes do system no prefixo; mudar a lista regravava a BASE inteira).
 export const FERRAMENTAS: Anthropic.ToolUnion[] = [...ferramentasParaApi(), ...FERRAMENTAS_DO_SERVIDOR];
 const AVISO_PERTO_DO_TETO = 0.8;
+
+/** Conta da API que cobra a camada: a Distilla fica na conta atual; o resto, na conta nova (ou na atual, se não há a nova). */
+export function contaDaCamada(camada: LayerName, config: Pick<Config, "anthropicApiKeyVega">): "vega" | "distilla" {
+  return camada !== "distilla" && config.anthropicApiKeyVega ? "vega" : "distilla";
+}
 
 export class ConversaOcupadaError extends Error {}
 
@@ -131,11 +145,45 @@ export async function executarTurno(dep: Dependencias, pedido: PedidoDeTurno, em
   if (estado.ocupado) throw new ConversaOcupadaError(pedido.threadId);
   estado.ocupado = true;
   try {
-    await rodar(dep, pedido, estado, emit, signal);
+    const escolhido = pedido.options?.agente;
+    if (escolhido && escolhido !== "vega") await rodarGerenciado(dep, pedido, estado, escolhido, emit, signal);
+    else await rodar(dep, pedido, estado, emit, signal);
   } finally {
     estado.ocupado = false;
     dep.threads.tocar(estado);
   }
+}
+
+/** Turno com um agente gerenciado (seletor do chat). O Vega de sempre continua como está para quem não escolheu. */
+async function rodarGerenciado(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaConversa, escolhido: string, emit: Emit, signal?: AbortSignal): Promise<void> {
+  const fim = (code: ErroCodigo, message: string): void => {
+    emit({ event: "error", data: { code, message } });
+    emit({ event: "done", data: { stop_reason: "error", turn_cost_usd: 0, thread_spent_usd: round6(estado.gastoUsd), tool_rounds: 0 } });
+  };
+  const g = dep.gerenciado;
+  if (!g) return fim("upstream_auth", "Os agentes gerenciados precisam da conta do Vega (ANTHROPIC_API_KEY_VEGA) neste servidor. Troque para o Vega no seletor.");
+  const agente = g.agentes.get(escolhido);
+  if (!agente) return fim("validation_failed", `O agente ${({ "edwin-gerenciado": "Edwin gerenciado", "spider-gerenciado": "Spider gerenciado", "distilla-gerenciada": "Distilla gerenciada" } as Record<string, string>)[escolhido] ?? escolhido} ainda não está pronto na Claude Platform. Troque para o Vega no seletor.`);
+  if (pedido.message.kind !== "user_text") return fim("validation_failed", "Agente gerenciado não usa confirmação do painel; responda com uma mensagem nova.");
+  estado.gastoUsd = Math.max(estado.gastoUsd, pedido.threadSpentUsd ?? 0);
+  const r = await rodarTurnoGerenciado(
+    g,
+    dep.painelPara(pedido.sessionId),
+    dep.log,
+    {
+      threadId: pedido.threadId,
+      agente,
+      texto: pedido.message.text,
+      mode: pedido.mode,
+      attachments: pedido.message.attachments,
+      history: pedido.history,
+      gastoUsd: estado.gastoUsd,
+      tetoUsd: dep.config.costCeilingUsd,
+    },
+    emit,
+    signal,
+  );
+  estado.gastoUsd += r.custoUsd;
 }
 
 async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaConversa, emit: Emit, signal?: AbortSignal): Promise<void> {
@@ -202,7 +250,8 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
         cost_usd: round6(custo),
         tool_names: nomesDasFerramentas(msg),
         request_id: msg.id,
-        purpose: camada === "distilla" || camada === "estrategista" ? camada : delegada ? "delegation" : "chat",
+        purpose: camada === "distilla" || camada === "estrategista" ? camada : `${dep.rotulo ? `${dep.rotulo}:` : ""}${delegada ? "delegation" : "chat"}`,
+        conta: contaDaCamada(camada, config),
       });
     } catch (e) {
       log.warn("falha_ao_registrar_uso", { motivo: e instanceof PainelApiError ? e.code : "desconhecido" });
@@ -436,7 +485,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
           ctx.invocarDistilla = (p) =>
             rodarDistilla(
               {
-                claude: dep.claude,
+                claude: dep.claudeDistilla ?? dep.claude,
                 base: distilla.base,
                 conhecimento: distilla.conhecimento,
                 cacheTtl: config.cacheTtl,
@@ -445,7 +494,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
                 signal,
                 podeGastar: () => estado.gastoUsd < teto,
                 registrarCusto: (m) => registrarCusto("distilla", m, true),
-                renovador: dep.renovador,
+                renovador: dep.renovadorDistilla ?? dep.renovador,
                 emitir: (ev) => emit({ event: "subagent", data: { tool_use_id: idDoUso, agent: "distilla", name: NOME_DO_DISTILLA, ...ev } }),
               },
               p,

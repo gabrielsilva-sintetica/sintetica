@@ -28,7 +28,7 @@ const ferr = (n: string) => {
 
 describe("Edwin: ferramentas do agente de captura", () => {
   it("ficam no fim do catálogo, com as classes certas", () => {
-    const todas = ferramentasParaApi().map((t) => t.name).filter((n) => !["pedir_a_vps", "repo_pelo_cursor", "ver_agente_cursor", "achar_no_repo"].includes(n));
+    const todas = ferramentasParaApi().map((t) => t.name).filter((n) => !["pedir_a_vps", "repo_pelo_cursor", "ver_agente_cursor", "achar_no_repo", "ver_pedido_na_vps"].includes(n));
     // as 2 da área Proposta (C4) entram depois das do Edwin
     assert.deepEqual(todas.slice(-5, -2), ["edwin_ver_pedido", "edwin_gravar_blocos", "edwin_etapa"]);
     assert.equal(ferr("edwin_ver_pedido").class, "read");

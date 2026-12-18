@@ -138,7 +138,7 @@ test('ronda em modo seco não grava, não pede e não entrega', async () => {
   const chamadas = [];
   const rpc = async (f) => { chamadas.push(f); return f === 'spider_logs' ? dossie() : {}; };
   await executarRonda({ cfg: { ...cfg, seco: true }, rpc, agora: AGORA, sondas: [] });
-  assert.deepEqual(chamadas.filter((f) => f !== 'list_compute'), ['spider_logs']); // list_compute é só leitura (VPS sem folga)
+  assert.deepEqual(chamadas.filter((f) => f !== 'list_compute' && f !== 'conta_ativa_ler'), ['spider_logs']); // list_compute e conta_ativa_ler são só leitura
 });
 
 test('ronda sem a função no banco segue com sondas e avisa que falta a migration', async () => {
@@ -170,6 +170,7 @@ test('checagens: uma que quebra vira info e não derruba as outras', async () =>
 
 test('IA: pedido com os dados, hora da revisão em Brasília e chamada à painel-api', async () => {
   const p = montarPedido({ janela: { horas: 24 }, logs: { x: 1 } }, cfg);
+  assert.match(p, /^MÉTODO DO GABRIEL/);
   assert.match(p, /revisão diária/);
   assert.match(p, /"logs":\{"x":1\}/);
   assert.doesNotMatch(p, /\{dados\}|\{horas\}/);
@@ -267,4 +268,65 @@ test('construir-app android: tipo, script do APK e escolha VPS/Colab/adiar iguai
 
 test('playbook: máquina sem folga aponta a delegação', () => {
   assert.equal(dicaDoPlaybook('capacidade_delegar srv sem folga')?.nome, 'maquina-sem-folga');
+});
+
+import { analisarPelaApi, custoDaResposta, revisaoDiaria } from '../src/ia.mjs';
+import { problemasDaContaNova } from '../src/config.mjs';
+
+test('Spider na API nova: custo pela tabela do agente e análise direta, sem passar pelo Vega', async () => {
+  // Sonnet 5.5: 2 US$ entrada, 10 saída, 4 escrita 1 h, 0,2 leitura de cache (por milhão de tokens)
+  const c = custoDaResposta('claude-sonnet-5-5', { input_tokens: 1_000_000, output_tokens: 100_000, cache_creation_input_tokens: 500_000, cache_read_input_tokens: 1_000_000 });
+  assert.equal(Math.round(c * 1000) / 1000, 5.2);
+  assert.ok(custoDaResposta('modelo-novo', { input_tokens: 1000 }) > 0); // modelo desconhecido cai na tabela do Sonnet
+
+  const chamadas = [];
+  const fetchFalso = async (url, init) => {
+    chamadas.push({ url, init });
+    return { ok: true, status: 200, json: async () => ({ model: 'claude-sonnet-5-5', content: [{ type: 'text', text: 'Revisão pronta.' }], usage: { input_tokens: 100, output_tokens: 20 } }) };
+  };
+  const cfg = { apiChave: 'sk-ant-teste', apiModelo: 'claude-sonnet-5-5' };
+  const a = await analisarPelaApi({ pedido: 'analise', cfg, fetchImpl: fetchFalso });
+  assert.equal(a.texto, 'Revisão pronta.');
+  assert.equal(chamadas[0].url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(chamadas[0].init.headers['x-api-key'], 'sk-ant-teste');
+  assert.ok(!chamadas[0].url.includes('/spider/conversa'), 'não passa pelo Vega');
+});
+
+test('revisão diária com chave da API registra a execução e não abre conversa; sem chave segue pela fila', async () => {
+  const gravadas = [];
+  const rpc = async (nome, args) => { if (nome === 'spider_execucao_registrar') { gravadas.push(args.p); return {}; } return nome === 'spider_logs' ? { janela: { horas: 24 } } : {}; };
+  const urls = [];
+  const fetchFalso = async (url) => { urls.push(url); return { ok: true, status: 200, json: async () => ({ model: 'claude-sonnet-5-5', content: [{ type: 'text', text: 'ok' }], usage: { input_tokens: 10, output_tokens: 5 } }) }; };
+  const cfg = { apiChave: 'sk-ant-teste', apiModelo: 'claude-sonnet-5-5', seco: false, pasta: process.env.TMPDIR || '/tmp', ia: true, revisaoHora: '07:15', painelApi: 'http://x', chaveInterna: 'k' };
+  const r = await revisaoDiaria({ rpc, cfg, achadosRecentes: [], fetchImpl: fetchFalso });
+  assert.equal(r.api, true);
+  assert.deepEqual(urls, ['https://api.anthropic.com/v1/messages']);
+  assert.equal(gravadas[0]?.tipo, 'revisao');
+  assert.ok(gravadas[0].custo_equivalente_usd > 0);
+  assert.equal(gravadas[0].conta, 'spider', 'a execução vai marcada com a conta spider (llm_usage.conta)');
+});
+
+test('Spider na API nova: esforço médio, teto de saída e resposta vazia vira erro', async () => {
+  let corpoEnviado = null;
+  const f = (texto) => async (_u, init) => { corpoEnviado = JSON.parse(init.body); return { ok: true, status: 200, json: async () => ({ model: 'claude-sonnet-5-5', stop_reason: 'max_tokens', content: texto ? [{ type: 'text', text: texto }] : [{ type: 'thinking', thinking: '...' }], usage: {} }) }; };
+  const cfg = { apiChave: 'k', apiModelo: 'claude-sonnet-5-5', apiEsforco: 'medium' };
+  await analisarPelaApi({ pedido: 'x', cfg, fetchImpl: f('ok') });
+  assert.deepEqual(corpoEnviado.output_config, { effort: 'medium' });
+  assert.ok(corpoEnviado.max_tokens >= 16000);
+  await assert.rejects(() => analisarPelaApi({ pedido: 'x', cfg, fetchImpl: f('') }), /sem texto/);
+});
+
+test('trava SPIDER_EXIGE_CONTA_VEGA=1: sem chave nova ou com a chave da Distilla o Spider não sobe, e a revisão não cai no Vega', async () => {
+  const env = (extra) => ({ A2A_SUPABASE_URL: 'https://x.supabase.co', A2A_SUPABASE_KEY: 'k', SPIDER_PASTA: '/tmp/spider-teste', ...extra });
+  const cfgDe = (extra) => carregarConfig({ env: env(extra), home: '/nao-existe', ler: () => null });
+  assert.deepEqual(problemasDaContaNova(cfgDe({})), []); // trava desligada: nada muda
+  assert.match(problemasDaContaNova(cfgDe({ SPIDER_EXIGE_CONTA_VEGA: '1' }))[0], /ANTHROPIC_API_KEY_SPIDER está ausente/);
+  assert.match(problemasDaContaNova(cfgDe({ SPIDER_EXIGE_CONTA_VEGA: '1', ANTHROPIC_API_KEY_SPIDER: 'mesma', ANTHROPIC_API_KEY: 'mesma' }))[0], /igual à chave da Distilla/);
+  assert.deepEqual(problemasDaContaNova(cfgDe({ SPIDER_EXIGE_CONTA_VEGA: '1', ANTHROPIC_API_KEY_SPIDER: 'nova', ANTHROPIC_API_KEY: 'outra' })), []);
+  // a revisão diária falha alto em vez de abrir conversa no Vega
+  const urls = [];
+  const rpc = async (nome) => (nome === 'spider_logs' ? { janela: { horas: 24 } } : {});
+  const cfg = { ...cfgDe({ SPIDER_EXIGE_CONTA_VEGA: '1' }), seco: false, ia: true };
+  await assert.rejects(() => revisaoDiaria({ rpc, cfg, fetchImpl: async (u) => { urls.push(u); return { ok: true, status: 200, text: async () => '{}' }; } }), /SPIDER_EXIGE_CONTA_VEGA/);
+  assert.deepEqual(urls, [], 'nenhuma requisição saiu');
 });

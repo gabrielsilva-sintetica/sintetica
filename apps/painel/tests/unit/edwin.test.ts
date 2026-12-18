@@ -1,6 +1,6 @@
 // Edwin: mapeadores, a viagem do pedido, os grupos de blocos, os links com contexto e o gravador.
 import { describe, expect, it } from 'vitest';
-import { agruparBlocos, boletimDoEdwin, duracao, estadoEfetivo, fraseDoBoletim, linkDoEdwin, mapearPedido, paradaDoPedido } from '../../features/edwin/api';
+import { NOME_DO_ESTADO, agruparBlocos, boletimDoEdwin, duracao, estadoEfetivo, fraseDoBoletim, linkDoEdwin, mapearPedido, paradaDoPedido } from '../../features/edwin/api';
 import { anguloDoVU, lampadaDoDeck, raiosDaFita } from '../../features/edwin/EdwinDeck';
 import { contextoDaUrl, tituloAutomatico } from '../../features/edwin/EdwinPagina';
 import { contextoDoFoco } from '../../features/edwin/EdwinFlutuante';
@@ -131,3 +131,13 @@ describe('Edwin: o estado efetivo da viagem', () => {
   });
 });
 
+
+describe('Edwin: pedido cancelado', () => {
+  it('cancelado não é cápsula em viagem, tem nome e fica na primeira parada', () => {
+    const p = (status: string) => ({ status, audio_ms: 0, block_counts: { total: 0, proposto: 0, feito: 0, executando: 0 } }) as Parameters<typeof boletimDoEdwin>[0][number];
+    expect(boletimDoEdwin([p('gravando'), p('cancelado')]).andamento).toBe(1);
+    expect(mapearPedido({ id: 'p', status: 'cancelado' }).status).toBe('cancelado');
+    expect(NOME_DO_ESTADO.cancelado).toBe('Cancelado');
+    expect(paradaDoPedido({ status: 'cancelado', steps: [] })).toBe(0);
+  });
+});

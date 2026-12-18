@@ -1,0 +1,7 @@
+[Unit]
+Description=Confere as skills dos agentes gerenciados a cada 10 minutos (depois do atualizar-repos e do espelho-de-mds)
+[Timer]
+OnCalendar=*:4,14,24,34,44,54
+Persistent=true
+[Install]
+WantedBy=timers.target

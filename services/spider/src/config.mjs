@@ -77,6 +77,15 @@ export function carregarConfig({ env = process.env, home = os.homedir(), ler } =
     pedirLogPorRonda: num('SPIDER_PEDIR_LOG_MAX', 3),
     pedirLogCamadas: String(v('SPIDER_PEDIR_LOG_CAMADAS', 'diretor')).split(',').map((x) => x.trim()).filter(Boolean),
     ia: ligado('SPIDER_IA', true),
+    /** Chave da conta nova da API (Fernando) para a análise do próprio Spider (revisão diária). Sem ela, a revisão vai pela fila da VPS. */
+    apiChave: v('ANTHROPIC_API_KEY_SPIDER'),
+    /** Trava de boot: com `SPIDER_EXIGE_CONTA_VEGA=1`, o Spider só roda com a chave da conta nova e nunca cai no Vega nem na conta da Distilla. */
+    exigeContaNova: ligado('SPIDER_EXIGE_CONTA_VEGA', false),
+    /** chave da conta da Distilla (a atual), só para conferir que a do Spider é outra */
+    apiChaveDistilla: v('ANTHROPIC_API_KEY'),
+    apiModelo: String(v('SPIDER_API_MODELO', 'claude-sonnet-5-5')),
+    /** esforço do modelo (os modelos novos não têm orçamento de pensamento: `output_config.effort`); médio, como a conversa do Spider sempre foi */
+    apiEsforco: String(v('SPIDER_API_ESFORCO', 'low')),
     /** hora (Brasília) da revisão diária de eficiência e fluxo com o agente de API Claude */
     revisaoHora: String(v('SPIDER_REVISAO_HORA', '07:15')),
     pasta: v('SPIDER_PASTA', path.join(home, '.spider')),
@@ -101,12 +110,33 @@ export function carregarConfig({ env = process.env, home = os.homedir(), ler } =
     consertoPorDia: num('SPIDER_CONSERTO_POR_DIA', 6),
     consertoTentativas: num('SPIDER_CONSERTO_TENTATIVAS', 2),
     consertoMin: num('SPIDER_CONSERTO_MIN', 25),
-    consertoModelo: v('SPIDER_CONSERTO_MODELO'),
+    // Spider = depuração (pedido do Gabriel, 01/11): Sonnet em esforço mínimo; sem a variável, o Claude Code caía no Opus
+    consertoModelo: v('SPIDER_CONSERTO_MODELO') || 'sonnet',
+    consertoEsforco: v('SPIDER_CONSERTO_ESFORCO') || 'low',
     claudeBin: v('SPIDER_CLAUDE_BIN', 'claude'),
     /** caça a bugs: hora (Brasília) em que roda testes e linters da frota */
     cacaHora: String(v('SPIDER_CACA_HORA', '04:30')),
     caca: ligado('SPIDER_CACA', true),
+    // ---- Spider gerenciado (Claude Platform, conta do Fernando), acordado por este daemon (03/11). Padrões de ritmo, em variável.
+    gerenciado: ligado('SPIDER_GERENCIADO', true),
+    gerenciadoEstado: v('SPIDER_GERENCIADO_ESTADO', path.join(v('SPIDER_REPO', '/srv/sintetica/sintetica'), 'agentes', 'camadas-piloto', 'estado.json')),
+    /** a ronda do agente gerenciado (minutos); a ronda de código (5 min) o acorda antes quando acha algo novo */
+    gerenciadoMin: num('SPIDER_GERENCIADO_MIN', 240),
+    /** achados novos da ronda de código esperam tanto para irem juntos ao agente (minutos) */
+    gerenciadoAchadoMin: num('SPIDER_GERENCIADO_ACHADO_MIN', 15),
+    gerenciadoTurnoS: num('SPIDER_GERENCIADO_TURNO_S', 300),
+    /** orçamento da sessão do dia na plataforma, em centavos de dólar */
+    gerenciadoTetoCentavos: num('SPIDER_GERENCIADO_TETO_CENTAVOS', 300),
   };
+}
+
+/** Trava `SPIDER_EXIGE_CONTA_VEGA=1`: problemas que impedem o Spider de subir (lista vazia = ok). */
+export function problemasDaContaNova(cfg) {
+  if (!cfg.exigeContaNova) return [];
+  const p = [];
+  if (!cfg.apiChave) p.push('SPIDER_EXIGE_CONTA_VEGA=1 mas ANTHROPIC_API_KEY_SPIDER está ausente');
+  else if (cfg.apiChaveDistilla && cfg.apiChave === cfg.apiChaveDistilla) p.push('SPIDER_EXIGE_CONTA_VEGA=1 mas ANTHROPIC_API_KEY_SPIDER é igual à chave da Distilla (ANTHROPIC_API_KEY)');
+  return p;
 }
 
 /** Falta alguma credencial indispensável? (devolve a lista de nomes) */

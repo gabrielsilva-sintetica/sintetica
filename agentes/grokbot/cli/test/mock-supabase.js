@@ -9,7 +9,7 @@ export const P_JSONB = new Set([
   'register_agent', 'ingest_event', 'ingest_events', 'ingest_continuity',
   'upsert_project', 'upsert_demand', 'upsert_task', 'list_projects', 'list_demands', 'list_tasks',
   'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
-  'upsert_colab_job', 'list_colab_jobs', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar',
+  'upsert_colab_job', 'list_colab_jobs', 'registro_tarefa_gravar', 'registro_tarefa_worker_link', 'registro_tarefa_estado', 'registro_tarefas_listar', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar',
   'edwin_get', 'edwin_list', 'edwin_step', 'edwin_deliver',
   'despachar_sugestao', 'lotacao', 'spider_casos', 'spider_ciclo', 'ritual_lista', 'orientacao_gravar', 'orientacao_listar', 'orientacoes_md', 'orientacao_candidatas',
   'central_amostrar', 'central_resumo', 'central_pulso',
@@ -67,7 +67,8 @@ export class MockSupabaseServer {
     this.packets = new Map();
     this.accounts = [
       { label: 'claude-max-1', provider: 'anthropic', tier: 'max_5x', state: 'active', limit_resets_at: null, failover_order: 1 },
-      { label: 'claude-max-2', provider: 'anthropic', tier: 'max_5x', state: 'active', limit_resets_at: null, failover_order: 2 }
+      { label: 'claude-max-2', provider: 'anthropic', tier: 'max_5x', state: 'active', limit_resets_at: null, failover_order: 2 },
+      { label: 'claude-max-4', provider: 'anthropic', tier: 'max_5x', state: 'active', limit_resets_at: null, failover_order: 4 }
     ];
     this.seenIdempotencyKeys = new Set();
     this.calls = []; // {func, body, headers} de cada RPC aceita (corpo cru, como chegou)
@@ -76,6 +77,7 @@ export class MockSupabaseServer {
     this.tasks = new Map();
     this.collections = new Map();
     this.records = new Map(); // "colecao::chave" -> registro
+    this.registros = []; // painel.registro_tarefas em memória (contrato docs/integracoes/registro-de-tarefas-e-troca-de-contas.md)
     this.colabJobs = []; // jobs do Colab que o Grok reportou
     this.buckets = new Map(); // nome -> { public, objects: Map(caminho -> {body, type}) }
     this.storageCalls = []; // {method, path, headers}
@@ -280,6 +282,31 @@ export class MockSupabaseServer {
       case 'list_colab_jobs':
         return this._handleColab(func, body);
 
+      case 'registro_tarefa_gravar': {
+        const p = body;
+        let r = p.id ? this.registros.find(x => x.id === p.id) : undefined;
+        const novo = !r;
+        if (novo) { r = { id: p.id ?? `reg-${this.registros.length + 1}`, estado: 'em_andamento', worker_links: [] }; this.registros.push(r); }
+        Object.assign(r, p);
+        return { ...r, criado: novo };
+      }
+      case 'registro_tarefa_worker_link': {
+        const r = this.registros.find(x => x.id === body.id);
+        if (!r) throw this._erro('registro_nao_encontrado: ' + body.id, 404);
+        const item = { worker: body.worker, url: body.url, titulo: body.titulo, conta_label: body.conta_label, maquina: body.maquina };
+        Object.keys(item).forEach(k => item[k] === undefined && delete item[k]);
+        r.worker_links = [...r.worker_links.filter(x => x.url !== body.url), item];
+        return r;
+      }
+      case 'registro_tarefa_estado': {
+        const r = this.registros.find(x => x.id === body.id);
+        if (!r) throw this._erro('registro_nao_encontrado: ' + body.id, 404);
+        r.estado = body.estado; if (body.ultimo_ponto) r.ultimo_ponto = body.ultimo_ponto;
+        return r;
+      }
+      case 'registro_tarefas_listar':
+        return this.registros.filter(r => !body.projeto || r.projeto === body.projeto);
+
       case 'central_amostrar':
         return { amostras: 20, fila: 0, custo_hoje_usd: 0, cache_pct_hoje: 0 };
       case 'central_resumo':
@@ -320,7 +347,7 @@ export class MockSupabaseServer {
         return { rotulo: body.rotulo, senha_guardada: Boolean(body.senha), no_vault: true };
       case 'acesso_ler':
       case 'acesso_listar':
-        return { itens: [{ rotulo: 'google-sintetica', senha: 'x' }] };
+        return { itens: [{ rotulo: 'google-sintetica', senha: 'SENHA-SECRETA', url: 'https://x' }] };
       case 'despachar_sugestao':
         return { tipos: [body.tipo], ranking: [], frentes: [] };
       case 'lotacao':

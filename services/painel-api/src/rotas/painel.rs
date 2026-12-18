@@ -58,6 +58,8 @@ pub fn rotas() -> Router<AppState> {
         .route("/continuity", get(listar_continuidade))
         .route("/continuity/{id}", get(obter_continuidade))
         // Conexões (NUNCA devolve valor de segredo, só secret_name)
+        .route("/notificacoes", get(listar_notificacoes))
+        .route("/notificacoes/{id}", patch(marcar_notificacao))
         .route("/connections", get(listar_conexoes).post(criar_conexao))
         .route("/connections/{slug}", patch(atualizar_conexao))
         .route("/connections/{slug}/check", post(verificar_conexao))
@@ -1187,7 +1189,7 @@ async fn obter_agente(
 
 async fn listar_contas(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
     let rows = sqlx::query(
-        "SELECT id, provider, label, tier, state, limit_resets_at, failover_order, notes FROM painel.ai_accounts ORDER BY failover_order"
+        "SELECT id, provider, label, tier, state, limit_resets_at, failover_order, notes FROM painel.ai_accounts WHERE tipo IS DISTINCT FROM 'api_modelo' ORDER BY failover_order"
     )
     .fetch_all(&state.pool)
     .await
@@ -2070,6 +2072,66 @@ async fn atualizar_conexao(
             slug
         ))),
     }
+}
+
+// ================================================================ Notificações (pendências que pedem o Gabriel)
+#[derive(Debug, Deserialize)]
+pub struct NotificacoesQuery {
+    /// `abertas` (padrão), `resolvidas` ou `todas`.
+    pub estado: Option<String>,
+    pub urgencia: Option<String>,
+    pub limit: Option<i32>,
+}
+
+/// `GET /notificacoes`: a lista (mais urgente primeiro); os totais vêm nos cabeçalhos `x-notificacoes-abertas` e `-urgentes`.
+async fn listar_notificacoes(
+    State(state): State<AppState>,
+    Query(q): Query<NotificacoesQuery>,
+) -> Result<impl IntoResponse, AppError> {
+    let filtro = json!({ "estado": q.estado, "urgencia": q.urgencia, "limit": q.limit });
+    let r: Value = sqlx::query_scalar("SELECT painel.notificacoes_listar($1::jsonb)")
+        .bind(&filtro)
+        .fetch_one(&state.pool)
+        .await
+        .map_err(AppError::Database)?;
+    let itens = r.get("itens").cloned().unwrap_or_else(|| json!([]));
+    let abertas = r.get("abertas").and_then(Value::as_i64).unwrap_or(0).to_string();
+    let urgentes = r.get("urgentes").and_then(Value::as_i64).unwrap_or(0).to_string();
+    let mut cab = axum::http::HeaderMap::new();
+    if let Ok(v) = abertas.parse() {
+        cab.insert("x-notificacoes-abertas", v);
+    }
+    if let Ok(v) = urgentes.parse() {
+        cab.insert("x-notificacoes-urgentes", v);
+    }
+    Ok((cab, Json(itens)))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct MarcarNotificacaoPayload {
+    /// `aberta`, `vista` ou `resolvida`.
+    pub estado: String,
+}
+
+/// `PATCH /notificacoes/{id}`: marca como vista, resolvida ou reabre.
+async fn marcar_notificacao(
+    State(state): State<AppState>,
+    Path(id): Path<Uuid>,
+    Json(payload): Json<MarcarNotificacaoPayload>,
+) -> Result<impl IntoResponse, AppError> {
+    if !["aberta", "vista", "resolvida"].contains(&payload.estado.as_str()) {
+        return Err(AppError::ValidationFailed(format!("Estado inválido: '{}'", payload.estado)));
+    }
+    let corpo = json!({ "id": id, "estado": payload.estado, "por": "painel" });
+    let r: Value = sqlx::query_scalar("SELECT painel.notificacao_marcar($1::jsonb)")
+        .bind(&corpo)
+        .fetch_one(&state.pool)
+        .await
+        .map_err(|e| match &e {
+            sqlx::Error::Database(d) if d.code().as_deref() == Some("P0002") => AppError::NotFound(format!("Notificação '{id}' não encontrada")),
+            _ => AppError::Database(e),
+        })?;
+    Ok(Json(r))
 }
 
 async fn verificar_conexao(

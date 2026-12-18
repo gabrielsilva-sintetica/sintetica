@@ -116,6 +116,31 @@
   height: 100%;
 }
 
+.listaTitulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.soDesktop {
+  display: inline-flex;
+  min-width: 34px;
+  justify-content: center;
+  padding: 0 9px;
+}
+
+/* cortina atrás das gavetas (celular e tela média): toque fora fecha */
+.cortina {
+  display: none;
+  position: fixed;
+  inset: 64px 0 0 0;
+  z-index: 39;
+  border: 0;
+  background: rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+
 .atividade {
   width: 360px;
   height: 100%;
@@ -346,7 +371,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  margin-bottom: 26px;
+  margin-bottom: clamp(18px, 2.4cqi, 30px);
 }
 
 .mensagemVega {
@@ -360,12 +385,16 @@
 .mensagemLinha {
   display: flex;
   gap: 14px;
-  max-width: min(90%, 820px);
+  max-width: 100%;
+}
+
+.mensagemVega .mensagemConteudo {
+  flex: 1 1 auto;
 }
 
 .mensagemVoce .mensagemLinha {
   flex-direction: row-reverse;
-  max-width: min(80%, 680px);
+  max-width: min(86%, 680px);
 }
 
 .rostoVega {
@@ -444,8 +473,7 @@
 .textoVega {
   padding: 2px 0 2px 16px;
   border-left: 1px solid rgba(168, 85, 247, 0.35);
-  font-size: var(--step-0);
-  line-height: 1.65;
+  min-width: 0;
   color: var(--text-primary);
 }
 
@@ -456,8 +484,7 @@
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  font-size: var(--step-0);
-  line-height: 1.6;
+  min-width: 0;
 }
 
 .packet {
@@ -988,6 +1015,10 @@
   min-width: 132px;
 }
 
+.seletorDeAgente {
+  min-width: 150px;
+}
+
 /* anexos na mensagem enviada */
 .anexosDaMensagem {
   display: flex;
@@ -1049,7 +1080,7 @@
 
 .transcricaoColuna {
   width: 100%;
-  max-width: 860px;
+  max-width: 920px;
   margin: 0 auto;
 }
 
@@ -1347,7 +1378,24 @@
   box-shadow: 0 0 10px var(--danger);
 }
 
+/* telas largas: lateral e painel de trabalho se recolhem (estado lembrado) e o texto ganha o espaço */
+@media (min-width: 769px) {
+  .conversasRecolhidas {
+    display: none;
+  }
+}
+
+@media (min-width: 1025px) {
+  .atividadeRecolhida {
+    display: none;
+  }
+}
+
 @media (max-width: 1024px) {
+  .cortinaAtividade {
+    display: block;
+  }
+
   .atividade {
     display: none;
     position: fixed;
@@ -1355,7 +1403,7 @@
     top: 64px;
     bottom: 0;
     z-index: 40;
-    width: 340px;
+    width: min(380px, 92vw);
     box-shadow: -8px 0 32px rgba(0, 0, 0, 0.7);
   }
 
@@ -1369,6 +1417,57 @@
 }
 
 @media (max-width: 768px) {
+  .soDesktop {
+    display: none;
+  }
+  /* as ações do cabeçalho (Edwin, gasto, Atividade) descem para uma segunda linha em vez de sair da tela */
+  .topo {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .topoIdentidade {
+    flex-shrink: 1;
+  }
+  .topoAcoes {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .rotuloDoBotao {
+    display: none;
+  }
+  .cortinaLista {
+    display: block;
+  }
+  .transcricao {
+    padding: 14px 12px;
+  }
+  .mensagemLinha {
+    gap: 10px;
+  }
+  .rostoVega,
+  .rostoVoce {
+    width: 28px;
+    height: 28px;
+  }
+  .textoVega {
+    padding-left: 12px;
+  }
+  .mensagemVoce .mensagemLinha {
+    max-width: 94%;
+  }
+  .conversas {
+    width: min(320px, 88vw);
+  }
+  /* as gavetas terminam acima da barra de baixo do celular, para o fim da lista não ficar escondido */
+  .conversas,
+  .atividade {
+    bottom: 64px;
+  }
+  .cortina {
+    bottom: 64px;
+  }
   /* no celular a dica sai: ficam a voz, o microfone e o enviar */
   .compositorDica {
     display: none;
@@ -1390,7 +1489,8 @@
     justify-content: center;
     padding: 0;
   }
-  .seletorDeEsforco {
+  .seletorDeEsforco,
+  .seletorDeAgente {
     min-width: 0;
   }
   .anexoChip {
@@ -1402,7 +1502,7 @@
     position: fixed;
     left: 0;
     top: 64px;
-    bottom: 0;
+    bottom: 64px;
     z-index: 40;
     box-shadow: 8px 0 32px rgba(0, 0, 0, 0.7);
   }

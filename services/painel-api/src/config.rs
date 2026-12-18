@@ -94,6 +94,10 @@ pub struct ChecagemEnv {
     pub vercel_api_url: String,
     pub cursor_api_url: String,
     pub supabase_url: Option<String>,
+    /// `ATLAS_MCP_URL` (endpoint `/mcp` do Atlas no Fly); sem ele a conexão `atlas` usa a `base_url` da linha.
+    pub atlas_mcp_url: Option<String>,
+    /// `PAINEL_CAMADAS_ESTADO`: `estado.json` dos agentes gerenciados (ids e versões esperadas), no repositório da VPS.
+    pub camadas_estado: String,
 }
 
 fn url_ou(nome: &str, padrao: &str) -> String {
@@ -112,6 +116,9 @@ impl ChecagemEnv {
             supabase_url: var_opcional("SUPABASE_URL")
                 .or_else(|| var_opcional("A2A_SUPABASE_URL"))
                 .map(|u| u.trim_end_matches('/').to_string()),
+            atlas_mcp_url: var_opcional("ATLAS_MCP_URL").map(|u| u.trim_end_matches('/').to_string()),
+            camadas_estado: var_opcional("PAINEL_CAMADAS_ESTADO")
+                .unwrap_or_else(|| "/srv/sintetica/sintetica/agentes/camadas-piloto/estado.json".to_string()),
         }
     }
 }

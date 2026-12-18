@@ -1,0 +1,55 @@
+{
+  "schema": "a2a.colab-job.v1",
+  "name": "wan-gvi",
+  "project": "painel-a2a",
+  "requested_by": "fabrica-de-pecas",
+  "repo": {
+    "url": "https://github.com/gabrielsilva-sintetica/sintetica.git",
+    "ref": "main"
+  },
+  "runtime": {
+    "gpu": "T4",
+    "high_mem": true
+  },
+  "setup": {
+    "pip": [
+      "ftfy==6.3.1",
+      "sentencepiece==0.2.1",
+      "imageio-ffmpeg==0.6.0"
+    ]
+  },
+  "inputs": [
+    {
+      "local": "C:/dev/_painel_assets_originais/gvi/vistas/estacao-k2con-parcerias.png",
+      "dest": "/content/in/gvi/estacao-k2con-parcerias.png"
+    },
+    {
+      "local": "C:/dev/_painel_assets_originais/gvi/vistas/estacao-iocus-webapp.png",
+      "dest": "/content/in/gvi/estacao-iocus-webapp.png"
+    },
+    {
+      "local": "C:/dev/Sintetica/.claude/worktrees/videos-gratis-wan-1cdfbf/assets-src/gvi/estacoes-wan.pecas.json",
+      "dest": "/content/in/gvi/pecas.json"
+    }
+  ],
+  "run": {
+    "script": "agentes/colab/receitas/wan_video.py",
+    "args": [
+      "--pecas",
+      "/content/in/gvi/pecas.json"
+    ],
+    "timeout_minutes": 180
+  },
+  "outputs": {
+    "paths": [
+      "*.mp4",
+      "resultado.json"
+    ]
+  },
+  "log": {
+    "path": "logs/colab/wan-gvi"
+  },
+  "checkpoint": {
+    "every_minutes": 5
+  }
+}

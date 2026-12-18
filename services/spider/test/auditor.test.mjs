@@ -9,7 +9,7 @@ import path from 'node:path';
 import { auditarBase, auditarPrompts, auditarTexto, conteudoVariavel, extrairBlocos, problemasDeNumeracao } from '../src/auditoria-prompts.mjs';
 import { auditarCusto, resumoDeExecucoes } from '../src/auditoria-custo.mjs';
 import { consertar, consertavel, lerSaidaClaude, montarPrompt, nomeDaBranch, podeAbrir, propostasPendentes, testeDaArea } from '../src/conserto.mjs';
-import { cacarBugs, deveCacar, resumoDaFalha, ultimaCaca } from '../src/caca.mjs';
+import { cacarBugs, deveCacar, reconferirCaca, resumoDaFalha, ultimaCaca } from '../src/caca.mjs';
 import { execucaoDeClaude, execucoesLocais, registrarExecucao, reenviarPendentes } from '../src/execucoes.mjs';
 import { enriquecer, executarAuditor } from '../src/auditor.mjs';
 import { carregarConfig } from '../src/config.mjs';
@@ -133,6 +133,7 @@ test('montarPrompt preenche os campos (e não interpreta $ do texto do achado)',
   assert.match(p, /prompt_numeracao: custa US\$ 1 e \$& não vale/);
   assert.match(p, /Arquivo principal: services\/agente\/src\/papeis\.ts/);
   assert.ok(!p.includes('{achado}') && !p.includes('{teste}'));
+  assert.match(p, /^MÉTODO DO GABRIEL/);
 });
 
 test('podeAbrir: ritmo, tentativas e o que já tem resultado', () => {
@@ -266,6 +267,52 @@ test('caça: falha vira achado com arquivo e conserto; sucesso não; resultado r
   assert.match(resumoDaFalha('a\nerror TS2345: tipo errado\nb'), /TS2345/);
 });
 
+test('caça: reconfere só o que falhou; o que passou sai dos achados e do caca.json (o caso fecha sozinho)', async () => {
+  const cfg = mkcfg({ repo: pasta() });
+  mkdirSync(path.join(cfg.repo, 'services/spider'), { recursive: true });
+  mkdirSync(path.join(cfg.repo, 'services/agente'), { recursive: true });
+  const rodados = [];
+  const falha = async (cmd, args, op) => op.cwd.endsWith('agente') && cmd === 'node'
+    ? { codigo: 1, ms: 100, erro: '', saida: 'not ok 1 - mapa' } : { codigo: 0, ms: 1, erro: '', saida: '' };
+  const agora = Date.now();
+  await cacarBugs({ cfg, rpc: async () => ({}), run: falha, agora });
+  assert.equal(ultimaCaca(cfg, agora).achados.length, 1);
+
+  // consertado: passa agora; só o comando que falhou roda de novo
+  const passa = async (cmd, args, op) => { rodados.push(op.cwd); return { codigo: 0, ms: 5, erro: '', saida: '' }; };
+  const rpcs = [];
+  const depois = agora + 40 * 60e3;
+  const r = await reconferirCaca({ cfg, rpc: async (fn, c) => { rpcs.push(c.p); return {}; }, run: passa, agora: depois });
+  assert.equal(rodados.length, 1, 'não roda de novo o que já passava');
+  assert.ok(rodados[0].endsWith('agente'));
+  assert.equal(r.achados.length, 0);
+  assert.deepEqual(r.reconferidos.map((x) => x.ok), [true]);
+  assert.equal(ultimaCaca(cfg, depois).achados.length, 0, 'caca.json atualizado');
+  assert.equal(rpcs[0].achado, 'bug_resolvido');
+
+  // sem falha guardada não roda nada
+  rodados.length = 0;
+  await reconferirCaca({ cfg, rpc: async () => ({}), run: passa, agora: depois + 60e3 });
+  assert.equal(rodados.length, 0);
+});
+
+test('caça: falha que continua fica com o detalhe novo e só é reconferida a cada 30 min', async () => {
+  const cfg = mkcfg({ repo: pasta() });
+  mkdirSync(path.join(cfg.repo, 'services/agente'), { recursive: true });
+  const agora = Date.now();
+  let vezes = 0;
+  const falha = async () => { vezes += 1; return { codigo: 1, ms: 1, erro: '', saida: 'not ok 2 - ainda quebrado' }; };
+  await cacarBugs({ cfg, rpc: async () => ({}), run: falha, agora });
+  vezes = 0;
+  const r1 = await reconferirCaca({ cfg, rpc: async () => ({}), run: falha, agora: agora + 31 * 60e3 });
+  assert.equal(vezes, 2, 'os dois comandos do agente (testes e typecheck) falham no mock');
+  assert.equal(r1.achados.length, 2);
+  assert.match(r1.achados[0].detalhe, /continua falhando/);
+  const r2 = await reconferirCaca({ cfg, rpc: async () => ({}), run: falha, agora: agora + 35 * 60e3 });
+  assert.equal(vezes, 2, 'dentro de 30 min não roda de novo');
+  assert.equal(r2.achados.length, 2);
+});
+
 test('caça: estouro de tempo não propõe conserto', async () => {
   const cfg = mkcfg({ repo: pasta() });
   mkdirSync(path.join(cfg.repo, 'services/spider'), { recursive: true });
@@ -345,7 +392,7 @@ test('revisão diária: `$&` e `$\'` nos dados não inflam o pedido e o teto da 
   const dados = { janela: { horas: 24 }, logs: { agentes: [], mensagens: [{ texto: "custo US$& e $' e $` repetidos ".repeat(200) }] } };
   const p = montarPedido(dados, mkcfg(), () => 'horas {horas}\n{dados}');
   assert.ok(p.length <= 19_900);
-  assert.ok(p.startsWith('horas 24'));
+  assert.match(p, /^MÉTODO DO GABRIEL[\s\S]*\n\nhoras 24/); // o aviso do método (processo/08) abre o pedido
   assert.ok(!p.includes('{dados}'));
 });
 
@@ -417,4 +464,32 @@ test('pool-do-banco: avisa perto de lotar, alerta lotado e aponta transação pa
   assert.equal(avaliar({ pooler: 15 })[0].gravidade, 'alerta');
   assert.equal(avaliar({ pooler: 2, transacoes_paradas: 4 })[0].alvo, 'transacoes_paradas');
   assert.deepEqual(avaliar(null), []);
+});
+
+test('modelos-por-tarefa: Opus no chat, Opus lendo e Opus pesando no gasto do dia', async () => {
+  const { avaliar } = await import('../checagens/modelos-por-tarefa.mjs');
+  assert.deepEqual(avaliar({ opus_no_chat: 0, opus_lendo: 0, opus_parte_do_custo: 0.2, custo_total_usd: 5 }), []);
+  assert.deepEqual(avaliar({ opus_no_chat: 2 }).map((a) => a.alvo), ['opus_no_chat']);
+  assert.deepEqual(avaliar({ nao_haiku_no_chat: 3 }).map((a) => a.alvo), ['chat_fora_do_haiku']);
+  assert.deepEqual(avaliar({ opus_lendo: 1 }).map((a) => a.alvo), ['opus_lendo']);
+  assert.deepEqual(avaliar({ opus_parte_do_custo: 0.7, custo_total_usd: 10 }).map((a) => a.alvo), ['opus_parte_do_custo']);
+  assert.deepEqual(avaliar({ opus_parte_do_custo: 0.9, custo_total_usd: 1 }), []);
+});
+
+test('checagem aviso-do-metodo: aponta o que ficou sem o aviso e passa quando tudo leva', async () => {
+  const { avaliar } = await import('../checagens/aviso-do-metodo.mjs');
+  const AVISO = 'MÉTODO DO GABRIEL ... processo/09 ... Para de pressupor';
+  const tudo = {
+    'processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md': 'x', 'processo/09_METODO_COMPLETO_DE_EFICIENCIA.md': 'x', 'docs/integracoes/aviso-do-metodo.txt': AVISO,
+    'services/agente/base/BASE.txt': AVISO, 'services/agente/base/DISTILLA_BASE.txt': AVISO, 'services/agente/src/papeis.ts': AVISO,
+    'services/executor-vps/src/aviso.mjs': 'x', 'services/executor-vps/src/prompts.mjs': 'comAviso',
+    'services/spider/src/aviso.mjs': 'x', 'services/spider/src/ia.mjs': 'comAviso', 'services/spider/src/conserto.mjs': 'comAviso',
+    'services/oficina-gpt/src/aviso.mjs': 'x', 'services/oficina-gpt/src/oficina.mjs': 'comAviso',
+  };
+  assert.deepEqual(avaliar((p) => tudo[p] ?? null), []);
+  const quebrado = { ...tudo, 'services/agente/base/BASE.txt': 'sem nada', 'services/spider/src/ia.mjs': 'sem' };
+  assert.deepEqual(avaliar((p) => quebrado[p] ?? null).map((a) => a.alvo), ['services/agente/base/BASE.txt', 'services/spider/src/ia.mjs']);
+  assert.equal(avaliar((p) => tudo[p] ?? null, { copiaDoSpider: false })[0].alvo, '/opt/spider/src/aviso.mjs');
+  const sem6a = { ...tudo, 'services/agente/base/BASE.txt': 'MÉTODO DO GABRIEL sem a regra' };
+  assert.match(avaliar((p) => sem6a[p] ?? null)[0].detalhe, /sem o item 6a/);
 });

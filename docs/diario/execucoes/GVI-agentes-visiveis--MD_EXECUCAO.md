@@ -28,10 +28,9 @@ Início 31/10/2026. Chat `agentes-visiveis` (Claude Code), worktree `gvi-agentes
 - [x] Conferência local (porta 3233, frota de produção pelo Fly): 1440 — no IOCUS, o chat da branch `feat/admin-nfc` agindo agora no Admin, Backend e Agente NFC; rastros da Distilla no Admin ("há 54 min" Eventos/CRM, "há 1 h" as duas execuções da fila, "há 6 h" Planta) e no App ("há 2 h" Lançamento em breve); o foco responde em cada nave. 375 — três naves agindo com andaime, 5 rastros na tela, sem rolagem lateral.
 - [x] Combinado com `secao-abre-projeto` por mensagem: eu não toco no painel de hover/clique (`PainelLateralDoProjeto`, `EstacoesDoPlaneta`, `CartaoFlutuante`, `GalaxiaDaFrota`); `frota.rastros` e `textoDaPassagem` ficam prontos para o painel da seção usar.
 - [x] Publicado na main por push (`674654d2`); typecheck e 710 testes na VPS depois do merge com a main (aranhas do Spider).
-- [ ] Timer na VPS: a instalação (`scripts/galaxia/deploy/instalar-vps.sh`, serviço persistente do usuário) foi barrada pelo classificador do agente. O rastro já gravado no banco é o das 18 h de 31/10; sem o timer ele não se renova. Com o OK do Gabriel:
-  ```bash
-  ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43 'bash -s' < scripts/galaxia/deploy/instalar-vps.sh
-  ```
+- [x] Timer na VPS instalado com o OK do Gabriel (31/10, 18:41): `rastros-das-secoes.timer` a cada 5 min (`~/rastros-repo`); a primeira rodada renovou o Admin (commit de `feat/admin-eventos` 3 min antes) e o Agente NFC. Executor reiniciado com a main (sem pedido rodando), `relato na frota: ligado`: briefs com `ref.corpo` já agem na seção.
+
+- [x] Painel da seção (liberado pela `secao-abre-projeto` depois do 65abd5eb): bloco **Esteve aqui** em `PainelDaSecao` (commits das últimas 12 h: assunto, quem, telas, commits, arquivos, branch, há quanto tempo) e quem commita agora entra no **Agora**. Typecheck e 716 testes na VPS; conferido na tela local: Admin do IOCUS com NFC (há 32 min), Eventos (há 1 h), Planta e check-up (há 6 h); em 375 o painel cabe (297 px), sem rolagem lateral.
 
 ## Achados
 - Fila da VPS (aviso da fábrica, 31/10): 28 pedidos da Distilla nas últimas 24 h, só 2 viraram execução com seção. Conferido pelo `vps_pedidos_listar`: os 2 eram os únicos com `ref.projeto` (Admin do IOCUS); os outros 26 mexem no próprio painel (peças do Antigravity, Wan, desenho das seções, trilha), que é a sede e não tem seções, então não há planeta onde mostrá-los. Os 2 briefs da máquina viva trazem `ref.corpo = secoes/k2con--sistema-de-parcerias`: o executor passa a tirar projeto e seção daí (`alvoDoPedido`, 14 testes). Vale para os próximos pedidos depois que o executor reiniciar com a main na VPS (o mesmo passo da frente 3, com o OK do Gabriel).

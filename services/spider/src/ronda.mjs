@@ -9,6 +9,21 @@ import { escolherPedidos, pedirLogs } from './pedidos.mjs';
 import { enriquecer } from './auditor.mjs';
 import { log } from './util.mjs';
 
+/**
+ * Bots centrais do Grok do grupo que não está ativo (a conta dele ficou sem crédito e o Atlas trocou para o outro grupo,
+ * `painel.conta_ativa_ler`): o silêncio é o esperado. O achado vira informação, sem pedido de log e sem caso; antes disso o
+ * Spider mandava pedido de log a cada ronda e eles se acumulavam na fila do bot parado (visto em 03/11).
+ */
+export function semGrupoInativo(achados, dossie, grupoAtivo) {
+  if (!grupoAtivo || !dossie?.agentes) return achados;
+  const inativos = new Set(dossie.agentes
+    .filter((a) => a.tipo === 'grok_bot' && a.camada === 'diretor' && (a.slug.endsWith('-b') ? 'secundaria' : 'principal') !== grupoAtivo)
+    .map((a) => a.slug));
+  return achados.map((a) => (inativos.has(a.alvo) && a.gravidade !== 'info'
+    ? { ...a, gravidade: 'info', conserto: 'nenhum', detalhe: `${a.detalhe} (grupo da conta sem crédito, fora do ar até a conta voltar: o grupo ativo é o ${grupoAtivo})` }
+    : a));
+}
+
 /** O caso no painel guarda só o detalhe: causa provável e correção proposta vão junto no texto. */
 export const paraOCaso = (a) => ({ check: a.check, gravidade: a.gravidade, alvo: a.alvo, conserto: a.conserto,
   detalhe: [a.detalhe, a.causa && `Causa provável: ${a.causa}.`, a.correcao && `Correção proposta: ${a.correcao}.`].filter(Boolean).join(' ') });
@@ -35,15 +50,17 @@ export async function executarRonda({ cfg, rpc, checagens = [], fetchImpl = fetc
     try { compute = await rpc('list_compute', { p: { kind: 'vms' } }); } catch (e) { log('erro', 'não leu as VMs do Colab', { erro: String(e?.message ?? e) }); }
   }
 
-  // 3. achados
-  const achados = [
+  // 3. achados (os do grupo de bots que não está ativo viram informação)
+  let grupoAtivo = null;
+  try { grupoAtivo = (await rpc('conta_ativa_ler', { p: { camada: 'diretor', provider: 'grok' } }))?.[0]?.grupo_ativo ?? null; } catch { /* sem a função: segue como antes */ }
+  const achados = semGrupoInativo([
     ...(dossie ? analisarDossie(dossie, cfg, agora) : []),
     ...achadosDasSondas(resultadosDasSondas),
     ...achadosDosRecursos(maquina, cfg),
     ...achadosDeCapacidade(maquina, cfg, compute),
     ...(await rodarChecagens(checagens, { cfg, rpc, dossie, sondas: resultadosDasSondas, maquina, repo: cfg.repo })),
     ...extras, // do auditor (prompts, custo, caça a bugs, propostas de conserto): a ronda os renova nos casos a cada 5 min
-  ].map(enriquecer);
+  ].map(enriquecer), dossie, grupoAtivo);
   if (!dossie) achados.push({ check: 'spider_sem_logs', gravidade: 'aviso', alvo: 'spider', conserto: 'nenhum', detalhe: `O Spider não conseguiu ler os logs: ${erroDossie}` });
 
   // 4. pedir os logs que faltam

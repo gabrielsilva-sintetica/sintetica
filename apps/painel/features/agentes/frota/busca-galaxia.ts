@@ -17,7 +17,9 @@ export interface Achado {
   foco: string | null;
   /** slug para o link "Ver no mapa do Spider" */
   slug: string | null;
-  tipo: 'sol' | 'diretor' | 'planeta' | 'estacao' | 'sede' | 'especialista' | 'agente' | 'servico' | 'rele';
+  tipo: 'sol' | 'diretor' | 'planeta' | 'estacao' | 'sede' | 'especialista' | 'agente' | 'servico' | 'rele' | 'secao';
+  /** quando o corpo é uma seção de projeto (estrutura no chão do planeta): a câmera voa até a base dela */
+  secao?: { corpo: string; projeto: string };
 }
 
 const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -26,6 +28,9 @@ const ROTULO_DO_ESTADO: Record<EstadoDoServico['status'], string> = { ok: 'ok', 
 
 /** O estado da conexão como texto do resultado da busca ("ok · 39 ms"); sem a conexão carregada, fica sem estado. */
 const textoDoEstado = (e: EstadoDoServico | undefined): string | null => (e ? `${ROTULO_DO_ESTADO[e.status]}${e.latenciaMs != null ? ` · ${Math.round(e.latenciaMs)} ms` : ''}` : null);
+
+const NOME_DO_TIPO_DE_SECAO: Record<string, string> = { admin: 'Admin', app: 'App', site: 'Site', api: 'API', portal: 'Portal', module: 'Módulo', agent: 'Agente', package: 'Pacote', infra: 'Infraestrutura' };
+const NOME_DA_ESCALA = { regiao: 'região', cidade: 'cidade', complexo: 'complexo', obra: 'obra' } as const;
 
 /** Todos os corpos do sistema que dá para achar, em ordem estável. `conexoes` (GET connections, por slug) põe o estado das estações de serviço no `sub`. */
 export function corposDoSistema(s: Sistema, conexoes?: Map<string, EstadoDoServico>): Achado[] {
@@ -65,6 +70,22 @@ export function corposDoSistema(s: Sistema, conexoes?: Map<string, EstadoDoServi
     };
     lista.push(base);
     agentesDe(base, p.luas, base.raio);
+    // as seções reais do projeto (Admin, App e WebApp, Site...): x e y são os do centro do planeta mais o da base no chão
+    // (sem a rotação do chão; a câmera corrige na chegada, GalaxiaDaFrota.irAteSecao)
+    for (const b of p.secoes ?? []) {
+      lista.push({
+        id: `secao:${b.corpo}`,
+        titulo: b.s.nome,
+        sub: `Seção · ${NOME_DO_TIPO_DE_SECAO[b.s.tipo] ?? b.s.tipo} · ${NOME_DA_ESCALA[b.escala]} · em ${p.nome}`,
+        x: p.x + b.x,
+        y: p.y + b.y,
+        raio: Math.max(b.tamanho * 0.9, 12),
+        foco: p.chave,
+        slug: p.chave,
+        tipo: 'secao',
+        secao: { corpo: b.corpo, projeto: p.chave },
+      });
+    }
   }
   if (s.sede) {
     const base = { id: 'sede', titulo: s.sede.nome, sub: 'Sede da Sintetica · o próprio painel', x: s.sede.x, y: s.sede.y, raio: 160, foco: s.sede.chave, slug: s.sede.chave, tipo: 'sede' as const };

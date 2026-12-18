@@ -266,6 +266,92 @@ export const PECAS = {
     geradoPor: 'gpt',
     loopPor: 'grok-imagine',
   },
+  // Fábrica de peças 4K (galáxia viva, 31/10): ações dos agentes sobre as seções e as camadas da frota. Cada uma também tem
+  // pirâmide `pecas/<id>` no bucket galaxia-lod (4096 px); a imagem daqui é a parada de 1024 px e a mini de 256 px.
+  'andaime-orbital': {
+    id: 'andaime-orbital',
+    descricao: 'Andaime orbital: gaiola de treliça de grafite com nós de luz, vazia no meio para envolver a estação enquanto uma execução trabalha nela',
+    imagem: `${G}/andaime-orbital.webp`,
+    geradoPor: 'gemini',
+  },
+  'feixe-de-trabalho': {
+    id: 'feixe-de-trabalho',
+    descricao: 'Feixe de trabalho: luz verde-água e violeta em diagonal, com fagulhas na ponta, que liga a nave ao ponto onde ela age',
+    imagem: `${G}/feixe-de-trabalho.webp`,
+    geradoPor: 'gpt',
+  },
+  'nave-distilla-pintar': {
+    id: 'nave-distilla-pintar',
+    descricao: 'Drone pintor da Distilla: dois braços articulados com bicos que espalham leques de tinta de luz violeta e verde-água',
+    imagem: `${G}/nave-distilla-pintar.webp`,
+    geradoPor: 'gemini',
+  },
+  'nave-distilla-reconstruir': {
+    id: 'nave-distilla-reconstruir',
+    descricao: 'Nave de obra da Distilla: quatro guindastes robóticos seguram um painel novo de casco, faísca de solda e porão com painéis empilhados',
+    imagem: `${G}/nave-distilla-reconstruir.webp`,
+    geradoPor: 'gemini',
+  },
+  'nave-gerente': {
+    id: 'nave-gerente',
+    descricao: 'Gerente: cruzador de comando longo com torre de ponte, anel de antenas, três hangares com workers e luz violeta no dorso',
+    imagem: `${G}/nave-gerente.webp`,
+    geradoPor: 'gemini',
+  },
+  'nave-worker': {
+    id: 'nave-worker',
+    descricao: 'Worker: drone pequeno de uma cabine, dois braços de ferramenta, luz verde-água de trabalho e um propulsor',
+    imagem: `${G}/nave-worker.webp`,
+    geradoPor: 'gpt',
+  },
+  'industria-orbital': {
+    id: 'industria-orbital',
+    descricao: 'Indústria: fábrica orbital com núcleo de fundição em luz violeta, braços de esteira, baias de produção e pátio de doca',
+    imagem: `${G}/industria-orbital.webp`,
+    geradoPor: 'gpt',
+  },
+  'vm-modulo': {
+    id: 'vm-modulo',
+    descricao: 'VM: barcaça de computação com fileiras de aletas de GPU em verde-água, anel de energia numa ponta e mastro de dados na outra',
+    imagem: `${G}/vm-modulo.webp`,
+    geradoPor: 'gpt',
+  },
+  'acao-andaime': {
+    id: 'acao-andaime',
+    descricao: 'Andaime de obra sobre a seção: treliça de três andares em metal claro com juntas âmbar luminosas, aberta no meio',
+    imagem: `${G}/acao-andaime.webp`,
+    geradoPor: 'gpt',
+  },
+  'acao-drone-de-pintura': {
+    id: 'acao-drone-de-pintura',
+    descricao: 'Nave-pincel da Distilla: casco em gota de vidro rosa-lilás, bico emissor na frente e dois tanques de tinta luminosa',
+    imagem: `${G}/acao-drone-de-pintura.webp`,
+    geradoPor: 'gpt',
+  },
+  'acao-feixe-de-pintura': {
+    id: 'acao-feixe-de-pintura',
+    descricao: 'Feixe de pintura: cone fino rosa que se abre numa névoa de partículas e respingos de tinta luminosa (mistura screen)',
+    imagem: `${G}/acao-feixe-de-pintura.webp`,
+    geradoPor: 'gpt',
+  },
+  'acao-faiscas-de-fundicao': {
+    id: 'acao-faiscas-de-fundicao',
+    descricao: 'Faíscas da fundição pousada: leque laranja de faíscas e gotas de metal incandescente',
+    imagem: `${G}/acao-faiscas-de-fundicao.webp`,
+    geradoPor: 'gpt',
+  },
+  'acao-guindaste-de-estaleiro': {
+    id: 'acao-guindaste-de-estaleiro',
+    descricao: 'Guindaste do estaleiro pousado: braço articulado em metal claro com cabo, gancho e luz âmbar na ponta',
+    imagem: `${G}/acao-guindaste-de-estaleiro.webp`,
+    geradoPor: 'gpt',
+  },
+  'acao-anel-de-obra': {
+    id: 'acao-anel-de-obra',
+    descricao: 'Anel de obra no chão do planeta: círculo segmentado holográfico com marcas de canteiro, tom claro para receber cor por cima',
+    imagem: `${G}/acao-anel-de-obra.webp`,
+    geradoPor: 'gpt',
+  },
 } as const satisfies Record<string, PecaVisual>;
 
 export type IdDaPeca = keyof typeof PECAS;

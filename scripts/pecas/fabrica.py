@@ -101,11 +101,11 @@ FAMILIAS = {
     'terreno': {
         # seção de projeto construída NO chão do planeta (frente 2, 31/10: "tudo dentro do planeta", nada de bolinha):
         # img2img a partir do recorte da superfície do próprio cliente; a borda some no chão (alfa `borda`)
-        'composicao': 'exactly the attached terrain crop seen from orbit, the same framing, relief, coastlines and light, orthographic top-down, no horizon, the built structure integrated into that relief and centered, square',
+        'composicao': 'exactly the attached terrain crop seen from orbit, the same framing, relief, coastlines and light, orthographic top-down, no horizon, the built structure integrated into that relief and centered, square; the district always keeps two fixed places clear for the program that draws the ships: ONE flat circular landing apron (an empty paved disc about 17 percent of the district width across, no building, crane, vehicle or ship on it) centred at the lower right, 45 degrees down-right of the centre and 30 percent of the district width away from it, and ONE lit gateway arch on the left edge at the height of the centre, 40 percent of the district width away from it, where the roads enter',
         'luz': 'soft lavender-violet light from the upper left with long shadows, as in the attachment; the structure has its own teal and lavender lights and warm points of light where crowds gather',
         'tratamento': 'premium photoreal satellite imagery, palette basalt #1c1b22 and #3a3744, sea #0e1a2e, glow #5eead4 and #c084fc, nothing else',
         'registro': "premium photoreal sci-fi planetary concept art, the same family as the galaxy's planet surfaces, believable scale for its kind (region > city > complex > construction site), detail that rewards zooming in",
-        'evitar': 'visible people, globe, planet edge, sky, frame, border, cartoon, plastic, colors outside the palette',
+        'evitar': 'visible people, ships or spacecraft parked in the district, buildings on the landing apron, globe, planet edge, sky, frame, border, cartoon, plastic, colors outside the palette',
         'alfa': 'borda',
     },
     'superficie': {
@@ -285,13 +285,17 @@ def e_vista(pid, gerador=None, arquivo=None):
             rec = quadrado(rec).resize((max(1024, rec.size[0]),) * 2, Image.LANCZOS)
             rec.save(d / 'recorte.png')
             anexos = [d / 'recorte.png']
-        i = pedir_gpt(f'GVI fábrica: vista de {pid}', montar_brief(it), anexos, peca=pid)
-        print(f'  vista de {pid}: pedido {i} na fila da Oficina GPT', flush=True)
-        marcar(pid, estado='vista-na-fila', pedido_vista=i)
-        origem = esperar_gpt([i])[i]
+        origem = None
+        for tentativa in range(3):  # a Oficina pode reiniciar ou perder o Chrome no meio: pede de novo até 3 vezes
+            i = pedir_gpt(f'GVI fábrica: vista de {pid}', montar_brief(it), anexos, peca=pid)
+            print(f'  vista de {pid}: pedido {i} na fila da Oficina GPT (tentativa {tentativa + 1})', flush=True)
+            marcar(pid, estado='vista-na-fila', pedido_vista=i)
+            origem = esperar_gpt([i])[i]
+            if origem:
+                break
         if not origem:
             marcar(pid, estado='erro-vista')
-            sys.exit(f'vista de {pid} não saiu (pedido {i})')
+            sys.exit(f'vista de {pid} não saiu (3 tentativas, último pedido {i})')
     else:  # pasta: um Worker do navegador larga a imagem em <pasta>/<id>/vista-entrada.*
         achados = sorted(d.glob('vista-entrada.*'))
         if not achados:
@@ -585,7 +589,9 @@ def e_piramide(pid, versao=None):
     shutil.rmtree(saida, ignore_errors=True)
     origem = {'gerador': (it.get('vista') or {}).get('gerador') or it.get('gerador'), 'detalhe': (it.get('detalhe') or {}).get('gerador'),
               'ampliador': (it.get('ampliada') or {}).get('via'), 'coesao': 'vista ampliada + detalhe por ladrilho (img2img guiado) + mescla',
-              'pedacos4k': [[0, 0, 0]], 'por': 'fabrica-de-pecas', 'brief': montar_brief(it) if it.get('gerador') != 'arquivo' else None}
+              'pedacos4k': [[0, 0, 0]], 'por': 'fabrica-de-pecas', 'brief': montar_brief(it) if it.get('gerador') != 'arquivo' else None,
+              # a cidade com a clareira de pouso e o portão nas âncoras que a galáxia desenha (acoes.ts, ANCORAS_DA_CIDADE)
+              **({'ancoras': 'pouso:45:0.30:0.085;portao:180:0.40'} if it.get('familia') == 'terreno' else {})}
     im = Image.open(fonte)
     if it.get('proporcao'):  # peça que não é quadrada (tronco de aranha 0,42 x 1): tira central; o cortador a centra num quadrado
         W, H = im.size

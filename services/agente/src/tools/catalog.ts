@@ -15,7 +15,7 @@ import { TERMINAL } from "./terminal.ts";
 import { DISTILLA, DISTILLA_V3 } from "./distilla.ts";
 import { MEMORIA } from "./memoria.ts";
 import { EDWIN } from "./edwin.ts";
-import { VPS } from "./vps.ts";
+import { VER_PEDIDO_NA_VPS, VPS } from "./vps.ts";
 import { PROPOSTAS } from "./propostas.ts";
 import { CURSOR_CLOUD } from "./cursor.ts";
 import { INDICE } from "./indice.ts";
@@ -631,7 +631,7 @@ const MODELOS_V3: ToolDef[] = [
     name: "consultar_opus",
     class: "read",
     description:
-      "Leva um problema realmente complexo ao estrategista (Opus 5.5, esforço alto, com a mesma BASE que você): arquitetura, plano grande com muitas frentes, depuração difícil, decisão com muitas variáveis. Custa várias vezes mais que você: use só quando o Sonnet não der conta. Mande a pergunta e o contexto que você já juntou (ele não vê esta conversa); ele devolve recomendação, porquê, plano em frentes e riscos.",
+      "Leva um problema realmente complexo ao estrategista (Opus 5.5, esforço baixo, com a mesma BASE que você): arquitetura, plano grande com muitas frentes, depuração difícil, decisão com muitas variáveis. Custa várias vezes mais que você: use só quando o Sonnet não der conta. Mande a pergunta e o contexto que você já juntou (ele não vê esta conversa); ele devolve recomendação, porquê, plano em frentes e riscos.",
     schema: z.strictObject({
       pergunta: z.string().min(3).max(4000),
       contexto: z.string().max(60_000).describe("o que você já sabe: fatos, trechos, erros, restrições, decisões do Gabriel"),
@@ -673,7 +673,7 @@ export const CATALOGO: readonly ToolDef[] = [
   ...WHATSAPP,
   // Manual de Bordo: camadas e quem faz o quê (no fim, pelo mesmo motivo)
   ...MANUAL,
-  // Modelos por tarefa (Sonnet conversa; Haiku redige; Opus no complexo) e o briefing do Distilla pelo Diretor
+  // Modelos por tarefa (Haiku conversa, lê e redige; Opus no difícil, 01/11) e o briefing do Distilla pelo Diretor
   ...MODELOS_V3,
   ...DISTILLA_V3,
   // Edwin: o agente de captura (pedido, blocos e andamento), no fim pelo mesmo motivo
@@ -686,6 +686,8 @@ export const CATALOGO: readonly ToolDef[] = [
   ...CURSOR_CLOUD,
   // Índice leve dos repositórios (31/10): achar o lugar por SQL antes de mandar ler
   ...INDICE,
+  // ler o pedido da fila da VPS e esperar o fim (o Atlas e o Vega, depois de pedir_a_vps)
+  ...VER_PEDIDO_NA_VPS,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

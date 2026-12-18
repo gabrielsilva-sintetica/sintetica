@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Spider: a aplicação executável. `spider ajuda` lista os comandos.
-import { carregarConfig, faltas } from '../src/config.mjs';
+import { carregarConfig, faltas, problemasDaContaNova } from '../src/config.mjs';
 import { carregarChecagens, sondarTudo } from '../src/sondas.mjs';
 import { executarRonda } from '../src/ronda.mjs';
 import { rodarDaemon } from '../src/daemon.mjs';
 import { revisaoDiaria } from '../src/ia.mjs';
-import { emMarkdown, lerEstado } from '../src/relatorio.mjs';
+import { emMarkdown, gravarEstado, lerEstado } from '../src/relatorio.mjs';
+import { achadosNovos, acordar } from '../src/gerenciado.mjs';
 import { resumir } from '../src/analise.mjs';
 import { escolherPedidos, pedirLogs, textoDoPedido } from '../src/pedidos.mjs';
 import { dicaDoPlaybook, dicaEmTexto } from '../src/playbook.mjs';
@@ -30,6 +31,8 @@ const AJUDA = `Spider: lê os logs dos Diretores, pede o que falta, confere efic
   spider pedir-log <slug> [--seco]
                                pede o log de um agente agora (o texto do pedido sai com --seco)
   spider revisao [--seco]      a revisão diária com o agente de API Claude agora (--seco: mostra o tamanho do pedido)
+  spider gerenciado [ronda|achado]
+                               acorda o Spider gerenciado agora (Claude Platform, pelo Atlas) com a ronda dele ou os achados novos
   spider capacidade [tipo]     onde cada tarefa pesada deve rodar agora (VPS, VM do Colab ou adiar)
   spider construir-app [windows|android] [--agora]
                                constrói e publica o instalador do Windows (padrão) ou o APK do Android onde há folga (VPS; Colab se a VPS estiver cheia)
@@ -45,7 +48,9 @@ Variáveis (só nomes; valores em /etc/spider/spider.env ou ~/.spider/env): A2A_
 PAINEL_INTERNAL_KEY, SPIDER_SECO, SPIDER_JANELA_H, SPIDER_RONDA_MIN, SPIDER_SONDA_S, SPIDER_SILENCIO_MIN, SPIDER_PEDIR_LOGS,
 SPIDER_PEDIR_LOG_MIN, SPIDER_PEDIR_LOG_MAX, SPIDER_PEDIR_LOG_CAMADAS, SPIDER_IA, SPIDER_REVISAO_HORA, SPIDER_SONDAS,
 SPIDER_PASTA, SPIDER_CHECAGENS_DIR, SPIDER_REPO, SPIDER_AUDITOR_MIN, SPIDER_CONSERTOS, SPIDER_CONSERTO_DIR, SPIDER_CONSERTO_PUSH,
-SPIDER_CONSERTO_POR_DIA, SPIDER_CONSERTO_TENTATIVAS, SPIDER_CONSERTO_MIN, SPIDER_CONSERTO_MODELO, SPIDER_CLAUDE_BIN, SPIDER_CACA, SPIDER_CACA_HORA.`;
+SPIDER_CONSERTO_POR_DIA, SPIDER_CONSERTO_TENTATIVAS, SPIDER_CONSERTO_MIN, SPIDER_CONSERTO_MODELO, SPIDER_CLAUDE_BIN, SPIDER_CACA, SPIDER_CACA_HORA,
+ANTHROPIC_API_KEY_SPIDER, SPIDER_GERENCIADO, SPIDER_GERENCIADO_ESTADO, SPIDER_GERENCIADO_MIN, SPIDER_GERENCIADO_ACHADO_MIN,
+SPIDER_GERENCIADO_TURNO_S, SPIDER_GERENCIADO_TETO_CENTAVOS.`;
 
 const [, , comando = 'ajuda', ...args] = process.argv;
 const cfg = carregarConfig();
@@ -57,6 +62,11 @@ async function main() {
   const faltando = faltas(cfg);
   if (['rodar', 'ronda', 'pedir-log', 'revisao', 'auditar', 'caca'].includes(comando) && faltando.length) {
     console.error(`Faltam credenciais: ${faltando.join(', ')} (ambiente, /etc/spider/spider.env ou ~/.spider/env).`);
+    process.exit(2);
+  }
+  const contaNova = problemasDaContaNova(cfg);
+  if (contaNova.length && comando !== 'ajuda') {
+    console.error(`Trava da conta nova: ${contaNova.join('; ')}.`);
     process.exit(2);
   }
   switch (comando) {
@@ -89,6 +99,17 @@ async function main() {
       const alvo = { check: 'log_ausente', gravidade: 'aviso', alvo: slug, conserto: 'pedir_log', detalhe: `Pedido manual de log para ${slug}` };
       if (cfg.seco) { console.log(textoDoPedido(alvo)); break; }
       console.log(JSON.stringify(await pedirLogs([alvo], rpc, cfg), null, 2));
+      break;
+    }
+    case 'gerenciado': {
+      // um turno agora; a ronda de código vai em modo seco (não grava casos), só para levar os achados
+      const motivo = args.find((a) => !a.startsWith('--')) ?? 'ronda';
+      const r = await executarRonda({ cfg: { ...cfg, seco: true }, rpc, checagens: await carregarChecagens(cfg.checagensDir ?? checagensPadrao) });
+      const estado = lerEstado(cfg.pasta);
+      const abertos = r.achados.filter((a) => a.gravidade === 'alerta' || a.gravidade === 'aviso');
+      const t = await acordar({ cfg, rpc, estado, motivo, achados: motivo === 'achado' ? achadosNovos(r.achados, estado.gerenciado?.vistos) : abertos });
+      gravarEstado(cfg.pasta, estado);
+      console.log(t.seco ? t.texto : `${t.texto}\n\n[parada ${t.parada} · US$ ${t.custo_usd.toFixed(4)} · Atlas ${t.atlas.chamadas} pedido(s), US$ ${t.atlas.custo_usd.toFixed(4)} · conselheiro ${t.conselheiro ? 'sim' : 'não'} · sessão ${t.sessao}]`);
       break;
     }
     case 'revisao': {

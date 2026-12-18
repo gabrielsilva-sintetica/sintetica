@@ -9,6 +9,7 @@ import path from 'node:path';
 import { auditarPrompts } from './auditoria-prompts.mjs';
 import { execucaoDeClaude, registrarExecucao } from './execucoes.mjs';
 import { cortar, emBrasilia, hashCurto, log, rodar, slugar } from './util.mjs';
+import { comAviso } from './aviso.mjs';
 
 const PROMPT = new URL('../prompts/conserto.md', import.meta.url);
 
@@ -26,12 +27,12 @@ export function testeDaArea(arquivo) {
 
 export function montarPrompt(a, ler = () => readFileSync(PROMPT, 'utf8')) {
   const teste = testeDaArea(a.arquivo);
-  return ler()
+  return comAviso(ler()
     .replace('{achado}', () => `${a.check}: ${a.detalhe}`)
     .replace('{arquivo}', () => a.arquivo)
     .replace('{causa}', () => a.causa ?? 'ver o achado')
     .replace('{correcao}', () => a.correcao ?? 'ver o achado')
-    .replace('{teste}', () => `${teste ? teste.nome : 'git diff --check'}${a.tipo === 'prompt' ? ' e a auditoria de prompts do Spider (o achado não pode mais aparecer)' : ''}`);
+    .replace('{teste}', () => `${teste ? teste.nome : 'git diff --check'}${a.tipo === 'prompt' ? ' e a auditoria de prompts do Spider (o achado não pode mais aparecer)' : ''}`));
 }
 
 /** Lê o JSON de `claude -p --output-format json` (a última linha com JSON válido). */
@@ -90,7 +91,7 @@ export async function consertar(a, { cfg, rpc, run = rodar, agora = Date.now(), 
   // 2. o Claude Code aplica a correção (assinatura: `claude -p`, sem chave de API)
   const args = ['-p', montarPrompt(a), '--output-format', 'json', '--permission-mode', 'acceptEdits', '--no-session-persistence',
     '--allowedTools', 'Read,Edit,Write,Glob,Grep,Bash(node:*),Bash(npm:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*)',
-    ...(cfg.consertoModelo ? ['--model', cfg.consertoModelo] : [])];
+    ...(cfg.consertoModelo ? ['--model', cfg.consertoModelo] : []), ...(cfg.consertoEsforco ? ['--effort', cfg.consertoEsforco] : [])];
   const r = await run(cfg.claudeBin, args, { cwd: dir, timeoutMs: cfg.consertoMin * 60_000, env: { ...process.env, ANTHROPIC_API_KEY: '' } });
   const saida = lerSaidaClaude(r.saida);
   if (r.codigo !== 0 || !saida || saida.is_error) {

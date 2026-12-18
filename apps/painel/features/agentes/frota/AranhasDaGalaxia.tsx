@@ -13,15 +13,18 @@
 // Fio em vetor (nítido em qualquer zoom); corpo pela peça (PecaNoSvg, que ganha a pirâmide do contrato de níveis).
 // Sem texto fixo: o cartão do painel (CartaoDoCorpo, ao passar o mouse ou no foco) diz quem é, o que faz e por quê. Critério e porquê em POSICOES.md ("Aranhas do Spider").
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { NivelDeDetalheContexto, PecaNoSvg } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 import { casosRenovados, MODULOS, VERBO_DA_ACAO, type AcaoDaAranha, type AranhaDoCaso, type ModuloDoSpider, type Tripulacao } from '../../spider/aranhas/casos';
+import { NOME_DA_FONTE } from '../../spider/aranhas/ligacoes';
 import { ordemDaRonda, passoDaRonda, type PontoDaRonda } from '../../spider/aranhas/ronda';
 import { gestoNoCorpo, type GestoNoCorpo } from '../../spider/aranhas/gestos';
 import { DESENHO_DO_MODULO, type DesenhoDaAranha } from '../../spider/aranhas/desenho';
 import { hash } from './galaxia';
 import { CartaoDosCorpos, type ConteudoDoCartao } from './CartaoDoCorpo';
 import { SpiderIcone } from '../../../components/spider/SpiderIcone';
+import { TEXTO_DO_ESTADO, type EstadoDoSpider, type Teia } from '../../../components/spider/spider-api';
 import estilos from './aranhas.module.css';
 
 const NOME_DA_GRAVIDADE: Record<string, string> = { alerta: 'alerta', aviso: 'aviso', info: 'informação' };
@@ -34,7 +37,10 @@ export function cartaoDaAranha(a: AranhaDoCaso, onde: string, fase: 'descendo' |
     ['Caso', a.check],
     ['Gravidade', `${NOME_DA_GRAVIDADE[a.gravidade] ?? a.gravidade} · visto ${a.repeticoes}×`],
     ['Programa', quem.faz],
+    ['Conexão', `${a.ligacao.conexao.rotulo}${a.ligacao.conexao.estado ? ` (${a.ligacao.conexao.estado})` : ''} · ${a.ligacao.conexao.porque}`],
+    ['Próximo passo', a.ligacao.proximo],
   ];
+  const log = a.ligacao.logs[0];
   return {
     chave: `aranha:${a.id}`,
     icone: <SpiderIcone tamanho={16} />,
@@ -42,10 +48,47 @@ export function cartaoDaAranha(a: AranhaDoCaso, onde: string, fase: 'descendo' |
     subtitulo: `Especialista · ${a.acao === 'soldar' ? 'conserto' : a.acao === 'capturar' ? 'erro preso' : a.acao === 'tecer' ? 'registro' : 'auditoria'}`,
     estado: fase === 'subindo' ? { rotulo: 'caso fechado, voltando', status: 'idle' } : { rotulo: fase === 'descendo' ? 'descendo pelo fio' : VERBO_DA_ACAO[a.acao], status: a.gravidade === 'alerta' ? 'error' : 'busy' },
     agora: fase === 'subindo' ? null : [a.detalhe || `${VERBO_DA_ACAO[a.acao]} ${onde}`],
-    ultimo: a.ultimaVez ? { texto: `varredura viu o caso (${a.repeticoes}×)`, quando: a.ultimaVez } : null,
-    porque: a.porque,
+    ultimo: { texto: `${NOME_DA_FONTE[log.fonte]}: ${log.texto}`, quando: log.em },
+    porque: `${a.ligacao.oQueE} ${a.porque}`,
     linhas,
-    dica: 'Clique: abre a aranha no mapa do Spider',
+    dica: `Clique: abre a aranha no mapa do Spider (link para ${a.ligacao.conexao.rotulo})`,
+  };
+}
+
+const STATUS_DO_SPIDER: Record<EstadoDoSpider, ConteudoDoCartao['estado']['status']> = { tecendo: 'online', consertando: 'busy', alerta: 'error', dormindo: 'idle' };
+
+/** O cartão da estação do Spider na galáxia (no lugar do <title> nativo): estado da teia, casos abertos por programa,
+ *  a última ronda real da VPS, o último ciclo da painel-api e os nós presos. Tudo dado real (teia + spider/casos). */
+export function cartaoDaEstacaoDoSpider(
+  nome: string,
+  narrativa: string | null,
+  estado: EstadoDoSpider,
+  teia: Teia | null,
+  trip: Tripulacao,
+): ConteudoDoCartao {
+  const porPrograma = new Map<ModuloDoSpider, number>();
+  for (const a of trip.fora) porPrograma.set(a.modulo, (porPrograma.get(a.modulo) ?? 0) + 1);
+  const programas = MODULOS.filter((m) => porPrograma.has(m.id)).map((m) => `${m.nome} ${porPrograma.get(m.id)}`);
+  const linhas: Array<[string, string]> = [['Casos abertos', trip.abertos ? `${trip.abertos}${trip.abertos > trip.fora.length ? ` (${trip.fora.length} aranhas fora)` : ''}` : 'nenhum']];
+  if (programas.length) linhas.push(['Fora agora', programas.join(' · ')]);
+  if (trip.ociosos.length) linhas.push(['Em casa', trip.ociosos.map((m) => MODULOS.find((x) => x.id === m)!.nome).join(', ')]);
+  if (teia) linhas.push(['Nós presos', String(teia.presos)]);
+  if (teia?.ronda) linhas.push(['Última ronda', `${teia.ronda.alerta} alerta · ${teia.ronda.aviso} aviso · ${teia.ronda.info} info`]);
+  const agora = trip.fora
+    .filter((a) => a.gravidade === 'alerta')
+    .slice(0, 3)
+    .map((a) => `${MODULOS.find((m) => m.id === a.modulo)!.nome}: ${VERBO_DA_ACAO[a.acao]} (${a.check})`);
+  return {
+    chave: 'especialista:spider',
+    icone: <SpiderIcone tamanho={16} />,
+    nome,
+    subtitulo: narrativa ?? 'Especialista · a teia que vigia a frota',
+    estado: { rotulo: TEXTO_DO_ESTADO[estado], status: STATUS_DO_SPIDER[estado] },
+    agora: agora.length ? agora : trip.fora.length ? [`${trip.fora.length} aranhas agindo nos corpos`] : null,
+    ultimo: teia?.ronda ? { texto: 'ronda real da VPS', quando: teia.ronda.em } : teia?.cicloEm ? { texto: 'ciclo da painel-api', quando: teia.cicloEm } : null,
+    porque: 'Cada caso aberto em painel.spider_casos vira uma aranha que sai do braço do programa que achou o caso e age no corpo do alvo até ele fechar.',
+    linhas,
+    dica: 'Clique: abre o Spider no mapa',
   };
 }
 
@@ -72,15 +115,21 @@ export interface DestinoDaAranha {
   y: number;
   r: number;
   nome: string;
+  /** a aranha numa cidade do planeta é pequena, na proporção dela (~16% do diâmetro da cidade): 1 = o tamanho de sempre */
+  escala?: number;
 }
 
 /** Medidas de desenho (não vêm de dado): descida e subida pelo fio, pulso de rádio, tamanho no mundo. */
 export const DURACAO_DA_DESCIDA = 3600;
 export const DURACAO_DA_SUBIDA = 3600;
 const DURACAO_DO_RADIO = 2400;
-/** Corpo da aranha em unidades do mundo: menor que o drone do worker (16), o cruzador do gerente (20-26) e a indústria (28). */
-export const TAMANHO_DA_ARANHA = 13;
-const TAMANHO_DA_ARANHA_EM_ALERTA = 16;
+/**
+ * Corpo da aranha em unidades do mundo. Gabriel (01/11): "não faria sentido elas serem maiores que as naves". Com as pernas
+ * a aranha mede ~1,7× o corpo de lado a lado: 8 de corpo dão ~13 de envergadura, menos que o drone do worker (16), o
+ * cruzador do gerente (20 a 26) e a indústria (28).
+ */
+export const TAMANHO_DA_ARANHA = 8;
+const TAMANHO_DA_ARANHA_EM_ALERTA = 9.5;
 /** A Ronda só anda se a última ronda real da VPS tem até 15 min (o ciclo é de 5). */
 const RONDA_VALE_MS = 15 * 60_000;
 
@@ -98,8 +147,23 @@ const COR_DA_ACAO: Record<AcaoDaAranha, string> = { inspecionar: '#a5d6ff', sold
 export function bracoDoModulo(estacao: { x: number; y: number; tamanho: number }, modulo: ModuloDoSpider): { x: number; y: number; ang: number } {
   const i = MODULOS.findIndex((m) => m.id === modulo);
   const ang = -Math.PI / 2 + (i / MODULOS.length) * Math.PI * 2;
-  const r = estacao.tamanho * 0.46;
+  const r = estacao.tamanho * 0.42;
   return { x: estacao.x + Math.cos(ang) * r, y: estacao.y + Math.sin(ang) * r, ang };
+}
+
+/**
+ * O fio nasce no CENTRO da estação, por baixo da arte dela (camada de baixo da galáxia), e a aranha começa a andar nele já na
+ * borda da estação, do lado do alvo. Devolve a fração do fio (0 a 1) onde a aranha começa.
+ */
+export function inicioNoFio(centro: { x: number; y: number }, pouso: { x: number; y: number }, raioDaEstacao: number): number {
+  const d = Math.hypot(pouso.x - centro.x, pouso.y - centro.y);
+  return d <= 0 ? 0 : Math.min(0.6, raioDaEstacao / d);
+}
+
+/** Um ponto da curva quadrática do fio na fração t. */
+export function pontoNoFio(a: { x: number; y: number }, c: { x: number; y: number }, b: { x: number; y: number }, t: number) {
+  const u = 1 - t;
+  return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y };
 }
 
 /** O ponto onde a aranha se prende no corpo: na borda dele virada para a estação (ela desce do lado de onde vem o fio). */
@@ -179,7 +243,12 @@ function Pernas({ pose, d }: { pose: Pose; d: DesenhoDaAranha }) {
           const joelho = { x: ombro.x + Math.sin(a1) * 0.36 * L * s, y: ombro.y - Math.cos(a1) * 0.36 * L - 0.1 * L };
           const pe = { x: joelho.x + Math.sin(a2) * 0.4 * L * s, y: joelho.y - Math.cos(a2) * 0.4 * L };
           return (
-            <g key={`${s}${i}`} className={estilos.perna} style={{ '--i': i, '--s': s, transformOrigin: `${ombro.x}px ${ombro.y}px` } as React.CSSProperties}>
+            <g
+              key={`${s}${i}`}
+              className={`${estilos.perna} ${i === 0 ? estilos.dianteira : ''}`}
+              // marcha em tripé: as pernas de um grupo avançam enquanto as do outro apoiam (--g = 0 ou 1)
+              style={{ '--i': i, '--s': s, '--g': (i + (s === 1 ? 1 : 0)) % 2, transformOrigin: `${ombro.x}px ${ombro.y}px` } as React.CSSProperties}
+            >
               {/* coxa mais grossa que a canela, cada uma com o filete de luz por cima; junta escura com aro de aço; garra no pé */}
               <path d={`M${ombro.x} ${ombro.y} L${joelho.x} ${joelho.y}`} className={estilos.osso} style={{ strokeWidth: d.grossura * 1.25 }} />
               <path d={`M${joelho.x} ${joelho.y} L${pe.x} ${pe.y}`} className={estilos.osso} style={{ strokeWidth: d.grossura * 0.8 }} />
@@ -255,12 +324,16 @@ function Equipamento({ d, pose }: { d: DesenhoDaAranha; pose: Pose }) {
 }
 
 /** Uma aranha: pernas em vetor + o tronco pela peça (vista de cima) + o equipamento do programa, virada para `ang` (rad). */
-function Aranha({ x, y, ang, tamanho, pose, modulo, comPeca }: { x: number; y: number; ang: number; tamanho: number; pose: Pose; modulo: ModuloDoSpider; comPeca: boolean }) {
+function Aranha({ x, y, ang, tamanho, pose, modulo, comPeca, pendurada = false }: { x: number; y: number; ang: number; tamanho: number; pose: Pose; modulo: ModuloDoSpider; comPeca: boolean; pendurada?: boolean }) {
   const d = DESENHO_DO_MODULO[modulo];
   const giro = (ang * 180) / Math.PI + 90;
   const k = d.corpo;
   return (
     <g transform={`translate(${x} ${y}) rotate(${giro}) scale(${tamanho})`} className={estilos.aranha} data-pose={pose} data-modulo={modulo}>
+      {/* surge: aparece crescendo ao sair da estação; balanço: quem desce ou sobe pelo fio balança como pêndulo; corpo vivo: o jeito de cada pose */}
+      <g className={estilos.surge}>
+        <g className={estilos.balanco} data-pendurada={pendurada || undefined}>
+          <g className={estilos.corpoVivo} data-pose={pose}>
       <Pernas pose={pose} d={d} />
       {comPeca ? (
         // o tronco do programa pela pirâmide da fábrica (`aranhas/aranha-<programa>`); até ela existir, a aranha-corpo de sempre
@@ -273,6 +346,9 @@ function Aranha({ x, y, ang, tamanho, pose, modulo, comPeca }: { x: number; y: n
       )}
       <circle cy={-0.04 * k} r={0.055} fill={d.destaque} className={estilos.nucleo} />
       <Equipamento d={d} pose={pose} />
+          </g>
+        </g>
+      </g>
     </g>
   );
 }
@@ -287,9 +363,17 @@ const arco = (c: { x: number; y: number }, r: number, de: number, ate: number) =
 /** A interação no corpo (o que se vê acontecer nele), pelo gesto. De longe só a luz no ponto. */
 function InteracaoNoCorpo({ g, d, cor, perto, cabeca }: { g: GestoNoCorpo; d: DestinoDaAranha; cor: string; perto: boolean; cabeca: { x: number; y: number } }) {
   const r = d.r;
+  const T = TAMANHO_DA_ARANHA * (d.escala ?? 1);
   return (
     <g className={estilos.acao} style={{ '--cor': cor } as React.CSSProperties}>
-      {perto ? null : <circle cx={g.x} cy={g.y} r={TAMANHO_DA_ARANHA} className={estilos.luz} />}
+      {perto ? null : <circle cx={g.x} cy={g.y} r={T} className={estilos.luz} />}
+      {/* contato: a onda que sai de onde a aranha toca o corpo, para a interação se ver no alvo */}
+      {perto ? (
+        <>
+          <circle cx={g.x} cy={g.y} r={T * 0.45} className={estilos.contato} />
+          <circle cx={g.x} cy={g.y} r={T * 0.45} className={`${estilos.contato} ${estilos.contatoAtrasado}`} />
+        </>
+      ) : null}
       {!perto ? null : g.lente ? (
         <>
           {/* a lente: leque de luz da cabeça até a superfície, com a linha de varredura correndo nele */}
@@ -307,9 +391,9 @@ function InteracaoNoCorpo({ g, d, cor, perto, cabeca }: { g: GestoNoCorpo; d: De
             <>
               <line x1={cabeca.x} y1={cabeca.y} x2={g.costura.ponta.x} y2={g.costura.ponta.y} className={estilos.feixeDoMacarico} vectorEffect="non-scaling-stroke" />
               <g transform={`translate(${g.costura.ponta.x} ${g.costura.ponta.y})`} className={estilos.solda}>
-                <circle r={TAMANHO_DA_ARANHA * 0.1} className={estilos.arco} />
+                <circle r={T * 0.1} className={estilos.arco} />
                 {Array.from({ length: 9 }, (_, i) => (
-                  <circle key={i} r={TAMANHO_DA_ARANHA * 0.028} className={estilos.faisca} style={{ '--a': `${i * 40 - 20}deg`, '--d': `${TAMANHO_DA_ARANHA * (0.6 + (i % 3) * 0.25)}px`, '--t': `${-i * 0.11}s` } as React.CSSProperties} />
+                  <circle key={i} r={T * 0.028} className={estilos.faisca} style={{ '--a': `${i * 40 - 20}deg`, '--d': `${T * (0.6 + (i % 3) * 0.25)}px`, '--t': `${-i * 0.11}s` } as React.CSSProperties} />
                 ))}
               </g>
             </>
@@ -328,17 +412,17 @@ function InteracaoNoCorpo({ g, d, cor, perto, cabeca }: { g: GestoNoCorpo; d: De
           {/* o erro: bicho vermelho que pisca; o casulo de fio cresce em volta dele e ela o leva pendurado */}
           {g.captura.levando ? <line x1={0} y1={0} x2={g.x - g.captura.erro.x} y2={g.y - g.captura.erro.y} className={estilos.fioTecido} vectorEffect="non-scaling-stroke" /> : null}
           <g className={g.captura.casulo < 1 ? estilos.bicho : undefined}>
-            <circle r={TAMANHO_DA_ARANHA * 0.22} className={estilos.erro} />
+            <circle r={T * 0.22} className={estilos.erro} />
             {g.captura.casulo < 1
               ? Array.from({ length: 6 }, (_, i) => {
                   const a = (i / 6) * Math.PI * 2 + 0.3;
-                  return <line key={i} x2={Math.cos(a) * TAMANHO_DA_ARANHA * 0.42} y2={Math.sin(a) * TAMANHO_DA_ARANHA * 0.42} className={estilos.perninha} vectorEffect="non-scaling-stroke" />;
+                  return <line key={i} x2={Math.cos(a) * T * 0.42} y2={Math.sin(a) * T * 0.42} className={estilos.perninha} vectorEffect="non-scaling-stroke" />;
                 })
               : null}
           </g>
           {g.captura.casulo > 0
             ? Array.from({ length: Math.ceil(g.captura.casulo * 6) }, (_, i) => (
-                <ellipse key={i} rx={TAMANHO_DA_ARANHA * 0.34} ry={TAMANHO_DA_ARANHA * 0.2} transform={`rotate(${i * 30})`} className={estilos.casuloFio} vectorEffect="non-scaling-stroke" />
+                <ellipse key={i} rx={T * 0.34} ry={T * 0.2} transform={`rotate(${i * 30})`} className={estilos.casuloFio} vectorEffect="non-scaling-stroke" />
               ))
             : null}
         </g>
@@ -347,24 +431,104 @@ function InteracaoNoCorpo({ g, d, cor, perto, cabeca }: { g: GestoNoCorpo; d: De
   );
 }
 
+/**
+ * O fio de seda da aranha, do centro da estação até ela: duas fibras que se cruzam, um brilho que corre e gotas de orvalho,
+ * tudo em vetor (largura fixa na tela, nítido em qualquer zoom). Vive na camada de baixo da galáxia, sob todos os corpos.
+ */
+function FioDeSeda({
+  centro,
+  controle,
+  fim,
+  ate,
+  preso,
+  px,
+  fechando,
+  atraso,
+}: {
+  centro: { x: number; y: number };
+  controle: { x: number; y: number };
+  fim: { x: number; y: number };
+  /** até que fração do fio está esticado (a aranha vai na ponta) */
+  ate: number;
+  preso: boolean;
+  px: number;
+  fechando: boolean;
+  atraso: number;
+}) {
+  const f = fioAte(centro, controle, fim, Math.max(0.001, ate));
+  const dx = fim.x - centro.x;
+  const dy = fim.y - centro.y;
+  const comp = Math.hypot(dx, dy) || 1;
+  // a segunda fibra: mesma curva com a barriga um pouco para o lado (cruza a primeira no meio por causa da inversão)
+  const c2 = { x: controle.x - (dy / comp) * comp * 0.025, y: controle.y + (dx / comp) * comp * 0.025 };
+  const f2 = fioAte(centro, c2, fim, Math.max(0.001, ate));
+  const n = Math.max(2, Math.min(9, Math.round((comp * ate) / (TAMANHO_DA_ARANHA * 3.2))));
+  const raio = Math.min(TAMANHO_DA_ARANHA * 0.1, Math.max(0.35, 1.3 / px));
+  return (
+    <g className={estilos.fioDeSeda} data-preso={preso || undefined} data-fechando={fechando || undefined} aria-hidden="true">
+      <path d={f.d} className={estilos.fioBrilho} vectorEffect="non-scaling-stroke" />
+      <path d={f2.d} className={estilos.fioGemeo} vectorEffect="non-scaling-stroke" />
+      <path d={f.d} className={estilos.fio} vectorEffect="non-scaling-stroke" />
+      <path d={f.d} className={estilos.fioLuz} style={{ animationDelay: `${atraso}s` }} vectorEffect="non-scaling-stroke" />
+      {Array.from({ length: n }, (_, i) => {
+        const p = pontoNoFio(centro, controle, fim, ((i + 1) / (n + 1)) * ate);
+        return (
+          <g key={i} transform={`translate(${p.x} ${p.y})`}>
+            <circle r={raio * 1.9} className={estilos.orvalhoHalo} />
+            <circle r={raio} className={estilos.orvalho} />
+            <circle cx={-raio * 0.3} cy={-raio * 0.3} r={raio * 0.35} className={estilos.orvalhoBrilho} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+const RAIOS_DA_TEIA = 16;
+
 /** A teia da estação de perto (raios e anéis em vetor) com as vagas dos programas e um ponto por caso aberto. */
 function TeiaDaEstacao({ estacao, trip }: { estacao: { x: number; y: number; tamanho: number }; trip: Tripulacao }) {
   const R = estacao.tamanho * 0.62;
-  const aneis = [0.45, 0.68, 0.86, 1];
+  const aneis = [0.4, 0.58, 0.76, 0.92];
   const casos = trip.fora.map((a) => a.gravidade);
   const extra = Math.max(0, trip.abertos - trip.fora.length);
   return (
     <g transform={`translate(${estacao.x} ${estacao.y})`} className={estilos.teiaDaEstacao} aria-hidden="true">
-      {Array.from({ length: 14 }, (_, i) => {
-        const a = (i / 14) * Math.PI * 2;
-        return <line key={i} x1={Math.cos(a) * R * 0.3} y1={Math.sin(a) * R * 0.3} x2={Math.cos(a) * R} y2={Math.sin(a) * R} vectorEffect="non-scaling-stroke" />;
+      {/* a estação de perto (fábrica: berços das sete aranhas e a teia entre os braços) pela pirâmide; sem ela, a peça de sempre */}
+      <PecaNoSvg id={'estacao-spider' as IdDaPeca} corpoProprio="pecas/estacao-spider-perto" x={-estacao.tamanho / 2} y={-estacao.tamanho / 2} largura={estacao.tamanho} parada />
+      {/* a teia orbital: raios e, entre cada par, fios que ficam com a barriga para dentro, como seda de verdade */}
+      {Array.from({ length: RAIOS_DA_TEIA }, (_, i) => {
+        const a = (i / RAIOS_DA_TEIA) * Math.PI * 2;
+        return <line key={i} x1={Math.cos(a) * R * 0.28} y1={Math.sin(a) * R * 0.28} x2={Math.cos(a) * R} y2={Math.sin(a) * R} vectorEffect="non-scaling-stroke" />;
       })}
-      {aneis.map((k) => (
-        <circle key={k} r={R * k} vectorEffect="non-scaling-stroke" />
+      {aneis.map((k, ki) => (
+        <g key={k}>
+          {Array.from({ length: RAIOS_DA_TEIA }, (_, i) => {
+            const a0 = (i / RAIOS_DA_TEIA) * Math.PI * 2;
+            const a1 = ((i + 1) / RAIOS_DA_TEIA) * Math.PI * 2;
+            const meio = (a0 + a1) / 2;
+            const r = R * k;
+            const caida = r * Math.cos(Math.PI / RAIOS_DA_TEIA) * (0.9 - ki * 0.012);
+            return (
+              <path
+                key={i}
+                d={`M${Math.cos(a0) * r} ${Math.sin(a0) * r} Q${Math.cos(meio) * caida} ${Math.sin(meio) * caida} ${Math.cos(a1) * r} ${Math.sin(a1) * r}`}
+                className={ki === aneis.length - 1 ? estilos.fioDaTeiaBrilha : undefined}
+                vectorEffect="non-scaling-stroke"
+              />
+            );
+          })}
+          {ki >= aneis.length - 2
+            ? Array.from({ length: RAIOS_DA_TEIA }, (_, i) => {
+                const a = (i / RAIOS_DA_TEIA) * Math.PI * 2;
+                return <circle key={i} cx={Math.cos(a) * R * k} cy={Math.sin(a) * R * k} r={estacao.tamanho * 0.006} className={estilos.orvalhoDaTeia} />;
+              })
+            : null}
+        </g>
       ))}
       {[...casos, ...Array.from({ length: extra }, () => 'aviso' as const)].map((g, i, todos) => {
         const a = -Math.PI / 2 + (i / Math.max(1, todos.length)) * Math.PI * 2;
-        return <circle key={i} cx={Math.cos(a) * R * 0.86} cy={Math.sin(a) * R * 0.86} r={estacao.tamanho * 0.016} className={estilos.casoNaTeia} data-gravidade={g} />;
+        return <circle key={i} cx={Math.cos(a) * R * 1.02} cy={Math.sin(a) * R * 1.02} r={estacao.tamanho * 0.016} className={estilos.casoNaTeia} data-gravidade={g} />;
       })}
     </g>
   );
@@ -378,7 +542,10 @@ export function AranhasDaGalaxia({
   rondaEm,
   apagado,
   aoAbrir,
+  camadaDeBaixo = null,
 }: {
+  /** a camada de baixo da galáxia (sob estações, planetas e naves), onde os fios de seda são desenhados por portal */
+  camadaDeBaixo?: SVGGElement | null;
   estacao: { x: number; y: number; tamanho: number };
   trip: Tripulacao;
   /** o corpo do alvo do caso na galáxia (null = o alvo não está na tela: a aranha fica na estação) */
@@ -438,12 +605,14 @@ export function AranhasDaGalaxia({
   }, [fora, agora]);
   const leques = useMemo(() => lequesNoCorpo(lista.map((e) => ({ id: e.a.id, d: e.d }))), [lista]);
 
-  const rondaViva = rondaEm !== null && agora - rondaEm < RONDA_VALE_MS && !trip.fora.some((a) => a.modulo === 'ronda');
+  // a Ronda só é desenhada com a ligação real dela (a última ronda da VPS e o agente spider-vps)
+  const ligacaoDaRonda = trip.programas.ronda;
+  const rondaViva = !!ligacaoDaRonda && rondaEm !== null && agora - rondaEm < RONDA_VALE_MS && !trip.fora.some((a) => a.modulo === 'ronda');
   const ordem = useMemo(() => ordemDaRonda(corposDaRonda, estacao), [corposDaRonda, estacao]);
 
   const tamanhoNaTela = TAMANHO_DA_ARANHA * px;
-  const perto = tamanhoNaTela >= 18;
-  const comPeca = tamanhoNaTela >= 26;
+  const perto = tamanhoNaTela >= 14;
+  const comPeca = tamanhoNaTela >= 22;
   const estacaoDePerto = estacao.tamanho * px >= 220;
 
   // relógio: liso (rAF, ~15 qps) enquanto alguém desce, sobe, recebe rádio ou, de perto, age no corpo; senão 4 qps
@@ -471,27 +640,51 @@ export function AranhasDaGalaxia({
     return () => window.clearInterval(iv);
   }, [movendo]);
 
+  // os fios de seda (vão para a camada de baixo) montados junto com as aranhas
+  const fios: React.ReactNode[] = [];
+  const centro = { x: estacao.x, y: estacao.y };
+  const raioDaCasa = estacao.tamanho * 0.3;
+
   const desenhaAranha = (e: Estado) => {
-    const b = bracoDoModulo(estacao, e.a.modulo);
+    // o fio nasce no centro da estação; a aranha anda nele a partir da borda, do lado do alvo
+    const b = centro;
     const pouso = pontoDePouso(b, e.d, leques.get(e.a.id) ?? 0);
     const c = controleDoFio(b, pouso);
+    const t0 = inicioNoFio(b, pouso, raioDaCasa);
     const k = e.fase === 'agindo' ? 1 : Math.min(1, (agora - e.desde) / (e.fase === 'descendo' ? DURACAO_DA_DESCIDA : DURACAO_DA_SUBIDA));
-    const t = e.fase === 'descendo' ? suave(k) : e.fase === 'subindo' ? 1 - suave(k) : 1;
+    const t = e.fase === 'descendo' ? t0 + (1 - t0) * suave(k) : e.fase === 'subindo' ? t0 + (1 - t0) * (1 - suave(k)) : 1;
     // agindo: o gesto no corpo (ela anda, solda, tece ou caça nele) e o fio segue preso nela
     const base = Math.atan2(pouso.y - e.d.y, pouso.x - e.d.x);
     const detalhe = perto && naTela.current.has(e.a.id);
     const g = e.fase === 'agindo' && detalhe ? gestoNoCorpo(e.a.acao, e.d, base, (agora - e.desde) / 1000, (hash(e.a.id) % 100) / 16) : null;
     const f = g ? fioAte(b, controleDoFio(b, g), g, 1) : fioAte(b, c, pouso, Math.max(0.001, t));
     const longe = e.fase === 'agindo' && !g;
-    const tamanho = e.a.gravidade === 'alerta' ? TAMANHO_DA_ARANHA_EM_ALERTA : TAMANHO_DA_ARANHA;
+    const tamanho = (e.a.gravidade === 'alerta' ? TAMANHO_DA_ARANHA_EM_ALERTA : TAMANHO_DA_ARANHA) * (e.d.escala ?? 1);
     const cor = COR_DA_ACAO[e.a.acao];
     const ang = g ? g.ang : e.fase === 'subindo' ? f.ang + Math.PI : f.ang;
     const cabeca = { x: f.p.x + Math.cos(ang) * tamanho * 0.5, y: f.p.y + Math.sin(ang) * tamanho * 0.5 };
     const radio = radios.current.get(e.a.id);
     const kr = radio !== undefined ? (agora - radio) / DURACAO_DO_RADIO : 2;
-    const pulso = kr >= 0 && kr < 1 ? fioAte(b, c, pouso, kr * t).p : null;
+    const pulso = kr >= 0 && kr < 1 ? pontoNoFio(b, c, pouso, t0 + kr * (t - t0)) : null;
     const quem = MODULOS.find((m) => m.id === e.a.modulo)!;
     const onde = e.d.nome;
+    // o fio inteiro vai por baixo dos corpos; só um rabo curto fica por cima, preso na aranha
+    const fim = g ?? pouso;
+    const ctrl = g ? controleDoFio(b, g) : c;
+    fios.push(
+      <g key={`fio-${e.a.id}`}>
+        <FioDeSeda centro={b} controle={ctrl} fim={fim} ate={g ? 1 : Math.max(0.001, t)} preso={e.a.gravidade === 'alerta'} px={px} fechando={e.fase === 'subindo'} atraso={-(hash(e.a.id) % 40) / 10} />
+        {pulso ? (
+          <g transform={`translate(${pulso.x} ${pulso.y})`}>
+            <circle r={Math.max(2, 4 / px)} className={estilos.radioHalo} />
+            <circle r={Math.max(1, 1.6 / px)} className={estilos.radio} />
+          </g>
+        ) : null}
+      </g>,
+    );
+    const compFio = Math.hypot(fim.x - b.x, fim.y - b.y) || 1;
+    const tAtual = g ? 1 : Math.max(0.001, t);
+    const rabo = pontoNoFio(b, ctrl, fim, Math.max(0, tAtual - (tamanho * 2.4) / compFio));
     return (
       <g
         key={e.a.id}
@@ -514,12 +707,10 @@ export function AranhasDaGalaxia({
           }
         }}
       >
-        <path d={f.d} className={estilos.fioBrilho} vectorEffect="non-scaling-stroke" />
-        <path d={f.d} className={estilos.fio} vectorEffect="non-scaling-stroke" />
-        {pulso ? <circle cx={pulso.x} cy={pulso.y} r={Math.max(2.2, 5 / px)} className={estilos.radio} /> : null}
-        {g ? <InteracaoNoCorpo g={g} d={e.d} cor={cor} perto={perto} cabeca={cabeca} /> : longe ? <circle cx={f.p.x} cy={f.p.y} r={TAMANHO_DA_ARANHA} className={estilos.luz} style={{ '--cor': cor } as React.CSSProperties} /> : null}
+        <line x1={rabo.x} y1={rabo.y} x2={f.p.x} y2={f.p.y} className={estilos.fio} vectorEffect="non-scaling-stroke" />
+        {g ? <InteracaoNoCorpo g={g} d={e.d} cor={cor} perto={perto} cabeca={cabeca} /> : longe ? <circle cx={f.p.x} cy={f.p.y} r={tamanho} className={estilos.luz} style={{ '--cor': cor } as React.CSSProperties} /> : null}
         {detalhe ? (
-          <Aranha x={f.p.x} y={f.p.y} ang={ang} tamanho={tamanho} pose={g ? g.pose : 'andando'} modulo={e.a.modulo} comPeca={comPeca} />
+          <Aranha x={f.p.x} y={f.p.y} ang={ang} tamanho={tamanho} pose={g ? g.pose : 'andando'} modulo={e.a.modulo} comPeca={comPeca} pendurada={e.fase !== 'agindo'} />
         ) : (
           <circle cx={f.p.x} cy={f.p.y} r={Math.max(tamanho * 0.4, 2.6 / px)} className={estilos.pontoDeLonge} style={{ '--cor': cor } as React.CSSProperties} />
         )}
@@ -531,8 +722,8 @@ export function AranhasDaGalaxia({
   // a Ronda: volta de varredura pelos corpos, no ritmo da última ronda real
   let ronda: React.ReactNode = null;
   const passo = rondaViva ? passoDaRonda(ordem, rondaEm, agora) : null;
-  if (passo) {
-    const b = bracoDoModulo(estacao, 'ronda');
+  if (passo && ligacaoDaRonda) {
+    const b = centro;
     // anda nos primeiros 35% do trecho e inspeciona o corpo no resto
     const k = suave(Math.min(1, passo.k / 0.35));
     const de = pontoDePouso(b, passo.de);
@@ -542,7 +733,11 @@ export function AranhasDaGalaxia({
     const corpo = { x: passo.para.x, y: passo.para.y, r: passo.para.r, nome: passo.para.id };
     const gr = inspecionando ? gestoNoCorpo('inspecionar', corpo, Math.atan2(para.y - corpo.y, para.x - corpo.x), (passo.k - 0.35) * 10) : null;
     const pr = gr ?? p;
-    const fr = fioAte(b, controleDoFio(b, pr), pr, 1);
+    fios.push(
+      <g key="fio-ronda" className={estilos.fioDaRondaSeda}>
+        <FioDeSeda centro={b} controle={controleDoFio(b, pr)} fim={pr} ate={1} preso={false} px={px} fechando={false} atraso={-1.3} />
+      </g>,
+    );
     const angR = gr ? gr.ang : Math.atan2(para.y - de.y, para.x - de.x);
     ronda = (
       <g
@@ -557,16 +752,19 @@ export function AranhasDaGalaxia({
           subtitulo: 'Especialista · volta de varredura',
           estado: { rotulo: inspecionando ? 'inspecionando' : 'andando para o próximo corpo', status: 'busy' },
           agora: [`Varrendo ${passo.para.id}`],
-          ultimo: rondaEm !== null ? { texto: 'ronda real da VPS', quando: new Date(rondaEm).toISOString() } : null,
+          ultimo: { texto: ligacaoDaRonda.logs[0].texto, quando: ligacaoDaRonda.logs[0].em },
           porque: 'A ronda da VPS roda a cada 5 min; a volta passa por todos os corpos em ordem horária em volta da estação, no ritmo da última ronda real.',
-          linhas: [['Volta', `${passo.volta + 1}ª desde a última ronda`]],
+          linhas: [
+            ['Volta', `${passo.volta + 1}ª desde a última ronda`],
+            ['Conexão', `${ligacaoDaRonda.conexao.rotulo}${ligacaoDaRonda.conexao.estado ? ` (${ligacaoDaRonda.conexao.estado})` : ''} · ${ligacaoDaRonda.conexao.porque}`],
+            ['Próximo passo', ligacaoDaRonda.proximo],
+          ],
           dica: 'Clique: abre o Spider no mapa',
         })}
       >
-        <path d={fr.d} className={estilos.fioDaRonda} vectorEffect="non-scaling-stroke" />
         {gr ? <InteracaoNoCorpo g={gr} d={corpo} cor="#a5d6ff" perto={perto} cabeca={{ x: pr.x + Math.cos(angR) * TAMANHO_DA_ARANHA * 0.5, y: pr.y + Math.sin(angR) * TAMANHO_DA_ARANHA * 0.5 }} /> : null}
         {perto ? (
-          <Aranha x={pr.x} y={pr.y} ang={angR} tamanho={TAMANHO_DA_ARANHA} pose={gr ? gr.pose : 'andando'} modulo="ronda" comPeca={comPeca} />
+          <Aranha x={pr.x} y={pr.y} ang={angR} tamanho={TAMANHO_DA_ARANHA} pose={gr ? gr.pose : 'andando'} modulo="ronda" comPeca={comPeca} pendurada={!gr} />
         ) : (
           <circle cx={pr.x} cy={pr.y} r={Math.max(TAMANHO_DA_ARANHA * 0.4, 2.6 / px)} className={estilos.pontoDeLonge} style={{ '--cor': '#a5d6ff' } as React.CSSProperties} />
         )}
@@ -593,9 +791,14 @@ export function AranhasDaGalaxia({
                 subtitulo: 'Especialista · em casa',
                 estado: { rotulo: 'tecendo na estação', status: 'idle' },
                 agora: null,
-                ultimo: null,
+                ultimo: trip.programas[m] ? { texto: trip.programas[m]!.logs[0].texto, quando: trip.programas[m]!.logs[0].em } : null,
                 porque: `Nenhum caso aberto deste programa: fica no braço dele na estação. ${MODULOS.find((x) => x.id === m)!.faz}.`,
-                linhas: [],
+                linhas: trip.programas[m]
+                  ? [
+                      ['Conexão', `${trip.programas[m]!.conexao.rotulo}${trip.programas[m]!.conexao.estado ? ` (${trip.programas[m]!.conexao.estado})` : ''} · ${trip.programas[m]!.conexao.porque}`],
+                      ['Próximo passo', trip.programas[m]!.proximo],
+                    ]
+                  : [],
               })}
             >
               <Aranha x={b.x} y={b.y} ang={b.ang} tamanho={TAMANHO_DA_ARANHA * 0.8} pose="tecendo-em-casa" modulo={m} comPeca={comPeca} />
@@ -604,12 +807,16 @@ export function AranhasDaGalaxia({
         })
     : null;
 
+  const aranhas = lista.map(desenhaAranha);
   return (
-    <g ref={camadaRef} className={`${estilos.camada} ${apagado ? estilos.apagada : ''}`} data-aranhas={lista.length}>
-      {estacaoDePerto ? <TeiaDaEstacao estacao={estacao} trip={trip} /> : null}
-      {ronda}
-      {lista.map(desenhaAranha)}
-      {emCasa}
-    </g>
+    <>
+      {camadaDeBaixo ? createPortal(<g className={`${estilos.camadaDosFios} ${apagado ? estilos.apagada : ''}`}>{fios}</g>, camadaDeBaixo) : null}
+      <g ref={camadaRef} className={`${estilos.camada} ${apagado ? estilos.apagada : ''}`} data-aranhas={lista.length}>
+        {estacaoDePerto ? <TeiaDaEstacao estacao={estacao} trip={trip} /> : null}
+        {ronda}
+        {aranhas}
+        {emCasa}
+      </g>
+    </>
   );
 }

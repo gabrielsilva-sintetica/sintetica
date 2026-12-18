@@ -1,5 +1,14 @@
 # Processo da Sintetica — índice normativo
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 6a. NUNCA, NUNCA, JAMAIS, diga que algo funciona ou não funciona sem testar de fato (palavras do Gabriel, 01/11: "Para de pressupor"). Rode o teste real, cite o que observou; sem teste, diga "não testei".
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](09_METODO_COMPLETO_DE_EFICIENCIA.md)
+<!-- /aviso-do-metodo -->
+
 ```
 Projeto:     Sintetica (estrutura multi-agêntica / A2A)
 Família:     Execução
@@ -19,6 +28,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 | `06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` | **Fonte primária:** todas as regras do Gabriel, no texto dele, sem edição (rituais, relatórios, higiene, organização, backend, push, segmentação, testes, commits, branches). Vale mais que `01` a `05` |
 | `07_ORIENTACOES_DO_GABRIEL.md` | **Documento vivo:** as orientações que o Gabriel repete aos chats (cada uma com a frase dele e a origem), mantidas pelo Spider, que lembra os agentes em cada comando e audita se seguem. Gerado de `painel.orientacoes` |
 | `05_METODO_DE_EFICIENCIA.md` | **Fundacional, cresce a cada rodada:** código antes de IA (escada de decisão), cache e custo medidos, dados e índices, rotinas com pré-checagem, delegação por camada, paralelismo, credenciais e continuidade, limpeza, como medir, candidatos e registro de melhorias |
+| `11_OS_DOIS_MDS_BASE_E_O_PACOTE_DE_PEDIDO_AO_WORKER.md` | **Pedido do Gabriel, 03/11:** os 2 MDs base de todo projeto (`contexto/projetos/<slug>/contexto-da-empresa.md` e `contexto-do-projeto.md`, lidos na abertura e atualizados no fechamento) e o pacote de pedido ao Worker (os 2 MDs + 2 a 4 parágrafos do que extrair + formato de retorno: arquivo, texto ou índice), montado por código (`scripts/worker/pacote.mjs`) |
 | `base_standard_rituals_v2/` | Constituição original (Session Start/End, Task Packet, papéis, invariantes, fases F0–F15, templates). Sem os exemplos da Áurea |
 | `../a2a/00_LEIA_PRIMEIRO.md` | A estrutura A2A que estas regras sustentam |
 
@@ -48,3 +58,6 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 
 ## Outras formalizações das mesmas regras
 `C:\dev\K2CON\docs\rituais\REGRAS_COMPLEMENTARES_2026-10.md` (2026-10-23) já traz R1–R12 ditados pelo Gabriel e declara valer para todo projeto da Sintetica. Correspondência com estes IDs em `../a2a/02_referencia_stack_k2con_para_o_painel.md`. Em divergência de texto, vale o do Gabriel de 2026-10-27 e este conjunto.
+
+## Conexões
+`docs/ambiente/MAPA_DAS_CONEXOES.md`: o Mapa das conexões (fonte única e viva de como cada serviço, servidor, banco e programa de requisição se fala; `a2a conexoes mapa [slug]`). Carregado na BASE do Vega, no Spider (`agentes/spider/TREINAMENTO.md` seção 10) e na Distilla. Teste: `services/agente/test/mapa-das-conexoes.test.ts`.

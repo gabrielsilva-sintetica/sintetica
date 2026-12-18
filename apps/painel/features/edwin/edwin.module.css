@@ -886,3 +886,18 @@ button.chip:hover {
     animation: none;
   }
 }
+
+/* pedido cancelado: apagado, sem a cápsula andando */
+.estado_cancelado {
+  color: var(--text-soft);
+  border-color: var(--border-subtle, rgba(255, 255, 255, 0.14));
+  background: transparent;
+}
+.linkCancelar:hover,
+.linkCancelar:focus-visible {
+  color: var(--danger);
+}
+.linkCancelar:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

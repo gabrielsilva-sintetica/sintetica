@@ -61,6 +61,7 @@ export function promptDoBrief(d, sujeitoBase) {
     'Dado real do projeto, tirado do banco e do repositório:',
     JSON.stringify({ projeto: d.projetoNome, resumo: d.projetoResumo, secao: d.secao, nome: d.nome, descricao: d.descricao, caminhos: d.caminhos, leitura_do_repositorio: d.leitura || null, porque: d.porque || null, escala: d.escala || null, contexto_da_empresa: d.contexto || null }, null, 1),
     'Sujeito de partida (por código): ' + sujeitoBase,
+    'A cidade tem sempre dois lugares livres, que a galáxia usa para desenhar as naves (a família já pede isso à imagem): uma clareira circular de pouso em baixo à direita e um portão aceso do lado esquerdo. Não ponha prédio nem nave nesses dois lugares; todo o resto da cidade é seu.',
     'Reescreva o sujeito em inglês, uma linha só, até 600 caracteres, a partir do DADO REAL (nunca de um modelo por tipo): construções concretas que mostram o que o produto faz para o cliente, o setor da empresa e os números reais do contexto (visitantes, associados, tipos de parceiro, meios de pagamento, pulseira NFC...), reconhecíveis de longe e com detalhe que recompensa aproximar. Escala pedida: ' + (d.escala || 'complexo') + '. Termine com o farol da Sintetica: "' + FAROL + '" Sem texto escrito, sem logo, sem nome próprio na imagem, sem cores (a família já fixa a paleta).',
     'Responda só com a linha, começando por `SUBJECT:`.',
   ].join('\n');

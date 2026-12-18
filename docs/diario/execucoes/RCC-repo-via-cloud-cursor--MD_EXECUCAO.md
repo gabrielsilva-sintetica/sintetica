@@ -69,3 +69,26 @@ Próximo ato (atualizado): Gabriel decide o saldo da cursor-2 (nenhuma compra pe
 | 4 | BASE com referência sob demanda (`SOB_DEMANDA` em `base-build.ts`): 419.911 → 281.935 caracteres | no ar (`base_sha` 1ca5986c347f) |
 | — | Grok Machine: pedido de worker do Cursor na máquina dele com a cursor-1 (comando `f62003d6`) | enviado, sem resposta ainda |
 Números e comparativo: `docs/integracoes/cursor.md` §7b, §7c, §7d.
+
+## 6. Rodada 5 (31/10, noite)
+| O quê | Estado |
+|---|---|
+| Orientação `modelos-por-tarefa` gravada (`processo/07` regenerado) | feito |
+| Haiku condensa entregas longas (Cloud Cursor no Vega e no Distilla; `ler_conhecimento` com foco) | publicado |
+| `painel.uso_por_modelo` (migration 20261031235800) + checagem `modelos-por-tarefa` | aplicada, testes 53/53 |
+| Fallback final de `repo_pelo_cursor`: fila da VPS | publicado |
+| Workers da cursor-1 na VPS (`vps1-*`) e agentes do Grok Machine (`grok-vm-*`) | no ar; cofre `cursor-1` e `cursor-2` completados |
+| CLI: `a2a repo achar`, `a2a cursor ler|alterar|resumo` | testado (24 s), 82/82 testes |
+
+## 7. Rodada 6 (01/11): modelos por tarefa, pedido do Gabriel
+| O quê | Estado |
+|---|---|
+| Vega (manager), scout e worker no Haiku em esforço mínimo; estrategista e Distilla no Opus em esforço mínimo (`camadas.ts`, `papeis.ts`) | publicado |
+| BASE 283 mil → 186 mil caracteres (19 documentos de referência sob demanda); núcleo de ferramentas 68 → 20; prompt do Vega 166 mil → 98.352 tokens | publicado |
+| Executor da VPS: Edwin e plano no Haiku, leitura Haiku, Distilla Opus, Spider e código Sonnet; `--effort low` em todos | no ar na VPS (executor reiniciado, sem pedido rodando) |
+| Conserto do Spider: Sonnet em esforço mínimo (antes caía no Opus) | no ar (`/opt/spider` reinstalado pelo `deploy/instalar-vps.sh`, checagens novas carregadas) |
+| `painel.uso_por_modelo` com `nao_haiku_no_chat` (migration 20261101000000) + checagem `modelos-por-tarefa` | aplicada |
+| Orientação `modelos-por-tarefa` atualizada com a frase de 01/11 | feito |
+| Fly v87: camadas conferidas dentro da máquina (Vega, scout, worker Haiku `low`; estrategista e Distilla Opus `low`), BASE 187.689 | no ar |
+| VPS: `painel-agente` estava sem `zod` e SDK nos `node_modules` (rodava com o que tinha na memória); `npm ci --workspace=services/agente` + build + reinício: ativo com a BASE nova. Nenhum outro serviço da VPS usa pacote da raiz (conferido) | no ar |
+| Ajuste do Gabriel (01/11): Distilla no Sonnet em esforço alto (`camadas.ts`, executor `distilla: sonnet/high`) | publicado |

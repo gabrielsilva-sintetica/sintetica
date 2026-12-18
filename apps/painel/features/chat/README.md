@@ -1,5 +1,14 @@
 # features/chat — chat do painel (B9: ligado à API de verdade)
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 6a. NUNCA, NUNCA, JAMAIS, diga que algo funciona ou não funciona sem testar de fato (palavras do Gabriel, 01/11: "Para de pressupor"). Rode o teste real, cite o que observou; sem teste, diga "não testei".
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
+<!-- /aviso-do-metodo -->
+
 O chat fala com a `painel-api` pelo BFF (`/api/chat/*`). Sem API, mostra erro com "Tentar de novo"; **dado de exemplo só existe em `demo/`**, carregado por import dinâmico quando a chave de demonstração está ligada.
 
 ## Arquivos
@@ -14,9 +23,10 @@ O chat fala com a `painel-api` pelo BFF (`/api/chat/*`). Sem API, mostra erro co
 | `lib/turno.ts` | `executarTurno`: abre o SSE e classifica o fim (concluído, queda, abortado, falha HTTP); `servidorJaGravou` decide quando a retomada pode confiar no servidor |
 | `lib/chat-api.ts` | chamadas a `/api/chat/*` (conversas, histórico, POST SSE de mensagem e de approve/reject) e `GET packets/{code}` para a gaveta |
 | `lib/anexos.ts` | anexos e opções da mensagem: sobe o arquivo direto no Storage pela URL assinada (`POST /api/chat/anexos`, depois PUT com progresso), opções Web, Código e esforço (lembradas no navegador), leitura dos anexos gravados |
+| `ChatComposer` · seletor "Quem responde" | Vega (padrão) ou VEGA gerenciado da Claude Platform; vai em `options.agente`, lembrado no navegador junto das outras opções; o Vega flutuante tem o mesmo seletor (`services/agente/src/gerenciado/README.md`) |
 | `components/AnexosDoCampo.tsx` | hook `useAnexosDoCampo`, colar, arrastar e os chips com progresso; usado pelo `ChatComposer` e pelo Vega flutuante |
 | `lib/safe-markdown.tsx` | markdown sem HTML bruto (texto de agente continua texto) |
-| `components/` | peças visuais (`ConfirmationCard`, `ChatMessage*`, `ChatThreadList`, `AgentActivityPanel`, `RoutingGraph`, `ToolExecutionTimeline`, `UsageChip`, `ChatErrorState`, `ChatAviso`...) |
+| `components/` | peças visuais (`ConfirmationCard`, `ChatMessage*`, `ChatThreadList`, `AgentActivityPanel`, `ToolExecutionTimeline`, `UsageChip`, `ChatErrorState`, `ChatAviso`...) |
 | `demo/` | **só demonstração**: `ChatDemo.tsx`, `demo-scenarios.ts` (conversas de exemplo), `roteiro-de-demonstracao.ts` (cenários roteirizados) |
 
 ## Conexões

@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { COLECAO_DE_ATRIBUICOES, COLECAO_DE_EXECUCOES } from "../distilla/nomes.ts";
 import { ErroDeFerramenta, type ToolDef } from "./tipos.ts";
+import { comAviso } from "../metodo.ts";
 import { gravarPedidoNaVps } from "./vps.ts";
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,62}$/, "slug em minúsculas");
@@ -75,7 +76,7 @@ export const DISTILLA: ToolDef[] = [
     name: "invocar_distilla",
     class: "internal_write",
     description:
-      "Chama o Distilla, o seu subagente de front-end (Opus 5.5, esforço médio; método em agentes/distilla/DISTILLA.md). Antes, peça o briefing ao Diretor (pedir_briefing_ao_diretor) e passe-o em `briefing`, com o `diretor`: o Distilla não lê o repositório, ele cria e planeja, e o plano dele (sempre em várias frentes: várias branches, gerentes, workers e VMs) vai sozinho ao Diretor para distribuir. Use SEMPRE que houver front-end: no começo (modo plano), no FIM DE TODA EXECUÇÃO de front-end, de qualquer agente (modo polimento, 5 rodadas: estrutura, responsividade, componentes e peças, movimento e som, acabamento) e em dúvidas de front (consulta). " +
+      "Chama o Distilla, o seu subagente de front-end (Sonnet 5.5, esforço médio; método em agentes/distilla/DISTILLA.md). Antes, peça o briefing ao Diretor (pedir_briefing_ao_diretor) e passe-o em `briefing`, com o `diretor`: o Distilla não lê o repositório, ele cria e planeja, e o plano dele (sempre em várias frentes: várias branches, gerentes, workers e VMs) vai sozinho ao Diretor para distribuir. Use SEMPRE que houver front-end: no começo (modo plano), no FIM DE TODA EXECUÇÃO de front-end, de qualquer agente (modo polimento, 5 rodadas: estrutura, responsividade, componentes e peças, movimento e som, acabamento) e em dúvidas de front (consulta). " +
       "Ele consulta o índice do próprio repositório de front-end e devolve, por rodada, achados, mudanças com caminho, peças a gerar com o prompt no mini prompt-lens, as frentes (branch, gerente, workers, VM, onde buscar no índice, o que gerar) e testes. Passe o que ele precisa (ele não tem a sua BASE). Ele aparece no chat como subagente; a execução fica gravada em distilla-execucoes.",
     schema: esquemaInvocar,
     inputSchema: (() => {
@@ -163,13 +164,13 @@ export const DISTILLA_V3: ToolDef[] = [
           : "Peça ao chat do Claude (ou aos gerentes) que já está no repositório deste projeto que absorva o que segue; se não houver, abra um.",
         `O que absorver:\n${x.absorver.map((i) => `- ${i}`).join("\n")}`,
         FORMATO_DO_BRIEFING,
-        "Devolva o briefing com `a2a responder` nesta conversa. Não execute nada do front-end agora: o Distilla manda o plano em várias frentes depois.",
+        "O leitor (CLI do Cursor, worker de navegador, Gemini) já lê o repositório: o briefing traz o EXATO (arquivo, link, caminho, ferramentas, máquinas, workers, regras), não resumo. Devolva o briefing com `a2a responder` nesta conversa. Não execute nada do front-end agora: o Distilla manda o plano em várias frentes depois.",
       ]
         .filter(Boolean)
         .join("\n\n");
       const data = await ctx.painel.escrever(
         "agents/talk",
-        { agent: x.diretor, text: texto.slice(0, 12_000), intent: "message", thread_id: ctx.threadId },
+        { agent: x.diretor, text: comAviso(texto, 12_000), intent: "message", thread_id: ctx.threadId },
         `${ctx.threadId}:${ctx.toolUseId}`,
       );
       return { data, origem: "pedir_briefing_ao_diretor", resumo: `briefing pedido ao ${x.diretor}` };

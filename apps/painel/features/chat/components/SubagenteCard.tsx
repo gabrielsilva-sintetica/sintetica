@@ -6,6 +6,7 @@
 import React from 'react';
 import { DistillaMarca } from '@painel/vega';
 import type { SubagenteExecucao } from '../types';
+import { AtlasCard } from './AtlasCard';
 import c from './execucoes.module.css';
 
 const MODO: Record<NonNullable<SubagenteExecucao['mode']>, string> = {
@@ -25,6 +26,8 @@ const ESTADO: Record<SubagenteExecucao['status'], string> = {
 const LENTES = ['Estrutura e hierarquia', 'Responsividade e toque', 'Componentes e peças', 'Movimento, som e estados', 'Acabamento'];
 
 export const SubagenteCard: React.FC<{ subagente: SubagenteExecucao }> = ({ subagente: s }) => {
+  // o Atlas tem o cartão dele (identidade própria: o céu que carrega)
+  if (s.agent === 'atlas') return <AtlasCard subagente={s} />;
   const rodando = s.status === 'running';
   const total = s.totalRounds ?? Math.max(1, s.rounds.length);
   const feitas = s.rounds.filter((r) => r.summary || r.ok).length;

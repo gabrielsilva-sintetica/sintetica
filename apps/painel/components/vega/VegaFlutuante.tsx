@@ -17,12 +17,14 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { itemDaRota, secaoDaRota } from '@painel/ui';
+import { Seletor, itemDaRota, secaoDaRota } from '@painel/ui';
 import { VegaMarca, useVega } from '@painel/vega';
 import { ArrowUpRight, AudioLines, ExternalLink, Paperclip, Plus, Send, Volume2, VolumeX, X } from 'lucide-react';
 import { criarConversa, enviarMensagem, lerConversa } from '../../features/chat/lib/chat-api';
 import { executarTurno } from '../../features/chat/lib/turno';
-import { lerOpcoes, opcoesSaoPadrao, type ExtrasDaMensagem } from '../../features/chat/lib/anexos';
+import { criarAgrupador } from '../../features/chat/lib/agrupar';
+import { gravarOpcoes, lerOpcoes, opcoesSaoPadrao, type AgenteDoChat, type ExtrasDaMensagem } from '../../features/chat/lib/anexos';
+import { OPCOES_DE_AGENTE } from '../../features/chat/components/ChatComposer';
 import { ChipsDeAnexos, colarArquivos, useAnexosDoCampo, useSoltarArquivos } from '../../features/chat/components/AnexosDoCampo';
 import { SafeMarkdown } from '../../features/chat/lib/safe-markdown';
 import {
@@ -110,6 +112,9 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   const [conversa, setConversa] = useState<string | null>(null);
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
   const [texto, setTexto] = useState('');
+  // quem responde (Vega ou VEGA gerenciado): o mesmo do Chat, lembrado neste navegador
+  const [quemResponde, setQuemResponde] = useState<AgenteDoChat>('vega');
+  useEffect(() => setQuemResponde(lerOpcoes().agente), []);
   const [rodando, setRodando] = useState(false);
   const anexosDoCampo = useAnexosDoCampo();
   const soltar = useSoltarArquivos(anexosDoCampo.adicionar);
@@ -377,12 +382,17 @@ Anexos: ${enviados.map((a) => a.nome).join(', ')}` : limpo;
         }
       }
       const mensagem = montarMensagemComContexto(limpo, { rota, tela, secao: secao?.label }, agente ? focoDoAgente(agente) : focoEfetivo, vozAtivaRef.current);
+      // O texto chega em rajada: a tela do Vega atualiza no máximo a cada 100 ms, com tudo o que já chegou.
+      const mostrarResposta = criarAgrupador(() => {
+        const inteira = resposta;
+        setMensagens((m) => m.map((x) => (x.id === idDaResposta ? { ...x, texto: inteira } : x)));
+      }, 100);
       const desfecho = await executarTurno(
         (sinal) => enviarMensagem(id!, mensagem, sinal, 'chat', extras),
         (ev) => {
           if (ev.tipo === 'texto') {
             resposta += ev.texto;
-            setMensagens((m) => m.map((x) => (x.id === idDaResposta ? { ...x, texto: x.texto + ev.texto } : x)));
+            mostrarResposta.pedir();
           } else if (ev.tipo === 'tool_call') {
             agiu = true;
             vega.sinalizar('roteando', 1200);
@@ -394,6 +404,7 @@ Anexos: ${enviados.map((a) => a.nome).join(', ')}` : limpo;
         },
         c.signal,
       );
+      mostrarResposta.descarregar();
       if (desfecho.tipo === 'falha_http') erro = mensagemDeErro(desfecho.erro);
       if (desfecho.tipo === 'queda') erro = 'A conexão caiu no meio da resposta. O que o Vega gravou fica na conversa do Chat.';
     } catch (e) {
@@ -572,6 +583,23 @@ Anexos: ${enviados.map((a) => a.nome).join(', ')}` : limpo;
             </div>
           ) : null}
           <ChipsDeAnexos anexos={anexosDoCampo.anexos} aoRemover={anexosDoCampo.remover} />
+          {agente ? null : (
+            <div className={estilos.quemResponde}>
+              <Seletor
+                variante="filtro"
+                valor={quemResponde}
+                opcoes={OPCOES_DE_AGENTE}
+                aoMudar={(v) => {
+                  const a = v as AgenteDoChat;
+                  setQuemResponde(a);
+                  gravarOpcoes({ ...lerOpcoes(), agente: a });
+                }}
+                disabled={rodando}
+                rotulo="Quem responde"
+                data-testid="vega-flutuante-agente"
+              />
+            </div>
+          )}
           <form
             className={estilos.envio}
             data-arrastando={soltar.arrastando || undefined}

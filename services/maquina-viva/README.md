@@ -34,7 +34,7 @@ cd /srv/sintetica/sintetica && git pull --ff-only && bash services/maquina-viva/
 O `atualizar-repos.timer` já faz o `git pull` a cada 10 min, e o ciclo seguinte roda o código novo sem reinstalar. Reinstale só quando a unit mudar.
 
 ## Variáveis (nomes; valores em `~/.sintetica/painel-prod.env` e `~/.sintetica/maquina-viva.env`)
-`A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` (do painel-prod.env); `MAQUINA_SECOES_RPC`, `MAQUINA_VARREDURA_CMD`, `MAQUINA_BRIEF`, `MAQUINA_DETALHE`, `MAQUINA_POR_CICLO`, `MAQUINA_FAMILIAS`, `MAQUINA_REFAZER_ABAIXO_DE`, `MAQUINA_ESPERA_PEDIDO_MIN`, `MAQUINA_FABRICA_TIMEOUT_MIN`, `MAQUINA_LEITURA_CURSOR`, `MAQUINA_CARGA_ADIAR`, `MAQUINA_MEMORIA_ADIAR`, `MAQUINA_ARQUIVAR`, `MAQUINA_ARQUIVAR_HORAS`, `CURSOR_API_KEY_SINTETICA`, `CURSOR_API_KEY`, `MAQUINA_BUCKET`, `MAQUINA_PIRAMIDE`, `MAQUINA_FABRICA`, `MAQUINA_PASTA`, `MAQUINA_RAIZ`. Os números são padrões de ritmo e nenhum deles é trava.
+`A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` (do painel-prod.env); `MAQUINA_SECOES_RPC`, `MAQUINA_VARREDURA_CMD`, `MAQUINA_BRIEF`, `MAQUINA_DETALHE`, `MAQUINA_POR_CICLO`, `MAQUINA_FAMILIAS`, `MAQUINA_REFAZER_ABAIXO_DE`, `MAQUINA_ESPERA_PEDIDO_MIN`, `MAQUINA_FABRICA_TIMEOUT_MIN`, `MAQUINA_COLAB`, `MAQUINA_COLAB_AGENTE`, `MAQUINA_COLAB_ESPERA_MIN`, `MAQUINA_COLAB_PASSO_S`, `GOOGLE_DRIVE_*` (do painel-prod.env), `MAQUINA_LEITURA_CURSOR`, `MAQUINA_CARGA_ADIAR`, `MAQUINA_MEMORIA_ADIAR`, `MAQUINA_ARQUIVAR`, `MAQUINA_ARQUIVAR_HORAS`, `MAQUINA_BUCKET`, `MAQUINA_PIRAMIDE`, `MAQUINA_FABRICA`, `MAQUINA_PASTA`, `MAQUINA_RAIZ`. Os números são padrões de ritmo e nenhum deles é trava.
 
 ## Arquivos
 | Arquivo | Para quê |
@@ -48,7 +48,9 @@ O `atualizar-repos.timer` já faz o `git pull` a cada 10 min, e o ciclo seguinte
 | `src/frota.mjs` | agente e execuções na frota |
 | `src/supabase.mjs` | RPC e Storage |
 | `src/ciclo.mjs` | o ciclo, a produção de um corpo e o arquivamento de finalizados |
-| `src/cursor.mjs` | leitura do repositório pelo Cloud Cursor (regra do Gabriel, 31/10) |
+| `src/cursor.mjs` | leitura do repositório pelo Cursor, só pela CLI via fila (`cursor-leitura`; regras do Gabriel de 31/10 e 01/11) |
+| `src/colab.mjs` | ampliação no Colab pela troca do Drive (`MAQUINA_COLAB`), com queda para a CPU |
+| `src/textura.mjs` | a textura de superfície do projeto (a mesma que a galáxia desenha), para o recorte da seção |
 | `src/capacidade.mjs` | folga da VPS pela decisão do Spider (gera aqui, aponta o Colab ou adia) |
 | `deploy/` | unit, timer e instalador (systemd de usuário) |
 | `test/` | testes do plano, do brief e das leituras |

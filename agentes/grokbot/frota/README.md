@@ -11,9 +11,11 @@ O que o Gabriel entrega a cada Grok Bot central da seção **"Painel de Controle
 | `04_PROMPT_VEGA_RETRO.md` | instrução do VEGA Retro (muda o Vega, o painel e os agentes; avisa antes e depois do deploy) |
 | `05_MODELO_DO_BOT_DE_TAREFA.md` | instrução que o Task Giver preenche para cada bot de tarefa |
 | `06_LOGINS_DA_MAQUINA.md` | lista de logins que o Grok Machine confere todo dia |
+| `07_ROTINA_DIARIA_DE_MEMORIAS.md` | rotina diária única de cada bot: grava as memórias das últimas 24 h em `continuidade/grok/<slug>.md` (o Atlas lê na troca de contas) |
+| `secundaria/<slug>-b.md` | prompts de ativação do grupo secundário (conta `grok-2`, slugs com `-b`), gerados por `../scripts/gerar-prompts-secundaria.mjs` a partir de `01` a `04` e do prompt do Cobaia |
 
 ## Arquivos de ambiente (fora do Git)
-Um `.env` por bot central, já com o slug dele e a `CURSOR_API_KEY`:
+Um `.env` por bot central, já com o slug dele:
 - `agentes/grokbot/.env.grok-machine`
 - `agentes/grokbot/.env.grok-task-giver`
 - `agentes/grokbot/.env.grok-vega-chat`
@@ -26,3 +28,5 @@ Ficam no `C:\dev\Sintetica` do Gabriel, com cópia em `~/.sintetica/grok-bots/`,
 - CLI: `../cli/src/comandos-frota.js` (`a2a bot`, `frota`, `responder`, `conversa`, `falar`, `aviso`, `avisos`).
 - Vega: `services/agente/instrucoes/FROTA_DO_GROK.md` (o mesmo método, do lado do Vega) e `services/agente/src/tools/frota.ts`.
 - Painel: tela Agentes (por projeto e constelação, com chat focado), `services/painel-api/src/rotas/frota.rs`.
+
+**Aviso do método (01/11/2026):** todo prompt desta pasta (`01` a `05`) abre com o bloco canônico `docs/integracoes/aviso-do-metodo.txt`; a seção 7h de `00_METODO_DA_FROTA.md` diz onde mais ele vive.

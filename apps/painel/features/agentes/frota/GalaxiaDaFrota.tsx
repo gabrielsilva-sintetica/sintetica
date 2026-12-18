@@ -36,6 +36,7 @@ import {
   cartaoDoPlaneta,
   cartaoDoServico,
   cartaoDoSol,
+  paraSelo,
   NOME_DO_TIPO_DO_PROJETO,
   type ConteudoDoCartao,
 } from './CartaoDoCorpo';
@@ -54,7 +55,7 @@ import { avisarCamera, limiteDaVista } from './lod/motor';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
 import { corposDoSistema, type Achado } from './busca-galaxia';
-import { aproximar, arrastar, enquadrar, zoomEm, type Camera } from '../../spider/mapa/camera';
+import { aproximar, arrastar, enquadrar, paraMundo, zoomEm, type Camera } from '../../spider/mapa/camera';
 import type { AmbienteHandle, ChaveDeDado } from '../../../lib/universo/tipos';
 import { useTarefasDosClientes } from './useTarefasDosClientes';
 import { duracaoDoCicloDoServico, useConexoesDosServicos, type EstadoDoServico } from './useConexoesDosServicos';
@@ -69,8 +70,10 @@ import { EstacaoDoSpider, FiosDaTeia, type AlvoDoFio } from '../../../components
 import { JanelaDaTeia } from '../../../components/spider/JanelaDaTeia';
 import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
 import { useCasosDoSpider } from '../../spider/aranhas/useCasosDoSpider';
+import { useBaseDasLigacoes } from '../../spider/aranhas/useBaseDasLigacoes';
+import { seloVivoDoAgente } from '../../spider/aranhas/reorganizado';
 import { tripulacao, type AranhaDoCaso } from '../../spider/aranhas/casos';
-import { AranhasDaGalaxia, type DestinoDaAranha } from './AranhasDaGalaxia';
+import { AranhasDaGalaxia, cartaoDaEstacaoDoSpider, TAMANHO_DA_ARANHA, type DestinoDaAranha } from './AranhasDaGalaxia';
 import { viajar } from '../../../lib/viagem';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
@@ -200,6 +203,52 @@ function LogoNaPlaca({ a, tamanho, pecaId = 'satelite' }: { a: AgenteDaFrota; ta
   );
 }
 
+/**
+ * A peça da fábrica de cada camada que trabalha (pirâmide `pecas/<id>` no bucket galaxia-lod): gerente = cruzador de comando,
+ * worker = drone de carga com garras, indústria (Cursor Cloud) = fábrica orbital redonda, VM (`cloud_vm`, Colab) = módulo de racks. Silhuetas
+ * diferentes a olho nu (POSICOES.md, "Agentes agindo"); peças do catálogo, com a pirâmide pelo PecaNoSvg.
+ */
+function pecaNovaDaLua(l: Pick<Lua, 'tipo' | 'a'>): string | null {
+  if (l.tipo === 'cruzador') return 'nave-gerente';
+  if (l.tipo === 'worker') return 'nave-worker';
+  // VM de verdade (cloud_vm, VM do Colab) = módulo de racks; Cursor Cloud (agente que sobe numa VM e devolve branch) = fábrica orbital
+  if (l.tipo === 'fabrica') return l.a.tipo === 'cloud_vm' || l.a.tipo === 'colab' ? 'vm-modulo' : 'industria-orbital';
+  return null;
+}
+
+/** A logo da ferramenta num selo no canto da peça nova (a arte da fábrica não tem a placa das peças antigas). */
+function SeloDaMarca({ a, tamanho }: { a: AgenteDaFrota; tamanho: number }) {
+  const marca = marcaDoAgente(a.tipo, a.provedor);
+  const r = tamanho * 0.15;
+  return (
+    <g transform={`translate(${tamanho * 0.34} ${tamanho * 0.34})`}>
+      <circle r={r} className={estilos.seloDaMarca} />
+      <LogoGravada href={marca ? `/painel/logos/${marca.arquivo}.svg` : '/painel/logos/vega-mascara.svg'} cx={0} cy={0} lado={r * 1.3} />
+    </g>
+  );
+}
+
+/** O corpo de um agente em órbita ou pousado: a peça nova da fábrica (com o selo da marca) ou a de sempre (com a placa). */
+function CorpoDoAgente({ l, tamanho, parada }: { l: Pick<Lua, 'tipo' | 'a' | 'industria'>; tamanho: number; parada: boolean }) {
+  const antiga = pecaDaLua(l as Lua);
+  const nova = pecaNovaDaLua(l);
+  const pecaAntiga = <PecaNoSvg id={antiga} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={parada} />;
+  if (nova) {
+    return (
+      <>
+        <PecaNoSvg id={nova as IdDaPeca} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={parada} />
+        <SeloDaMarca a={l.a} tamanho={tamanho} />
+      </>
+    );
+  }
+  return (
+    <>
+      {pecaAntiga}
+      {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={tamanho} /> : null}
+    </>
+  );
+}
+
 /** A peça de cada corpo pela camada: estação (diretor), cruzador (gerente), drone (worker), estaleiro ou fundição (indústria). */
 function pecaDaLua(l: Lua): 'estacao' | 'worker' | 'satelite' | 'cruzador' | 'estaleiro' | 'fundicao' {
   if (l.tipo === 'fabrica') return l.industria ?? 'estaleiro';
@@ -271,18 +320,7 @@ function Orbitas({
                   aoEscolher={aoEscolher}
                 >
                   {l.a.status === 'busy' ? <circle r={l.tamanho / 2 + 5} className={estilos.pulso} /> : null}
-                  <PecaNoSvg
-                    id={pecaDaLua(l)}
-                    x={-l.tamanho / 2}
-                    y={-l.tamanho / 2}
-                    largura={l.tamanho}
-                    className={estilos.sprite}
-                    parada={!focado && l.a.status !== 'busy'}
-                  />
-                  {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={l.tamanho} /> : null}
-                  {l.tipo === 'fabrica' || l.tipo === 'cruzador' ? (
-                    <LogoNaPlaca a={l.a} tamanho={l.tamanho} pecaId={pecaDaLua(l) as 'estaleiro' | 'fundicao' | 'cruzador'} />
-                  ) : null}
+                  <CorpoDoAgente l={l} tamanho={l.tamanho} parada={!focado && l.a.status !== 'busy'} />
                   <Rotulo y={l.tamanho / 2} gap={11} className={`${estilos.nomeDaLua} ${l.tipo === 'estacao' ? estilos.nomeDaEstacaoDeTarefa : ''}`}>
                     {curto(l.a.nome, 22)}
                   </Rotulo>
@@ -320,15 +358,12 @@ function PousoNaSuperficie({
     <g className={estilos.pouso} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
       {corpos.map((l) => {
         const q = pousos.get(l.a.slug)!;
-        const peca = pecaDaLua(l);
         return (
           <g key={`pouso-${l.a.slug}`} transform={`translate(${q.x} ${q.y})`}>
             <Alvo a={l.a} frota={frota} className={estilos.pousado} aoSobrevoar={(e) => aoSobrevoarAgente(l.a, e)} aoSair={aoSairAgente} aoEscolher={aoEscolher}>
               <ellipse cx={q.tamanho * 0.08} cy={q.tamanho * 0.12} rx={q.tamanho * 0.46} ry={q.tamanho * 0.4} className={estilos.sombraDoPouso} />
               {l.a.status === 'busy' ? <circle r={q.tamanho * 0.62} className={estilos.pulso} /> : null}
-              <PecaNoSvg id={peca} x={-q.tamanho / 2} y={-q.tamanho / 2} largura={q.tamanho} className={estilos.sprite} parada={l.a.status !== 'busy'} />
-              {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={q.tamanho} /> : null}
-              {l.tipo === 'fabrica' || l.tipo === 'cruzador' ? <LogoNaPlaca a={l.a} tamanho={q.tamanho} pecaId={peca as 'estaleiro' | 'fundicao' | 'cruzador'} /> : null}
+              <CorpoDoAgente l={l} tamanho={q.tamanho} parada={l.a.status !== 'busy'} />
               <Rotulo y={q.tamanho / 2} gap={11} className={estilos.nomeDaLua}>
                 {curto(l.a.nome, 22)}
               </Rotulo>
@@ -430,7 +465,7 @@ function PlanetaDoProjeto({
   const luasNaOrbita = useMemo(() => semOsQueAgem(p.luas, new Set(acoes.map((a) => a.slug))), [p.luas, acoes]);
   const acaoNoChao = p.forma === 'planeta' && opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) >= 1;
   const acaoDoPlaneta = acoes.length ? (
-    <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y }]))} />
+    <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} corpo={p.forma === 'estacao'} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y, tamanho: b.tamanho }]))} />
   ) : null;
 
   return (
@@ -507,7 +542,8 @@ function PlanetaDoProjeto({
         aoSairAgente={aoSairAgente}
         aoEscolher={aoEscolher}
       />
-      {p.forma === 'planeta' && !acaoNoChao ? acaoDoPlaneta : null}
+      {/* de longe a ação fica por cima do planeta (ou da estação), fora do botão dele: o clique nela também abre o projeto */}
+      {!acaoNoChao && acaoDoPlaneta ? <g onClick={() => aoFocar(p.chave)}>{acaoDoPlaneta}</g> : null}
       <Rotulo y={(nomeEmCima ? -1 : 1) * Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas))} gap={nomeEmCima ? -10 : 20} className={estilos.nomeDoPlaneta}>
         {curto(p.nome, 22)}
       </Rotulo>
@@ -550,6 +586,7 @@ function SedeDaSintetica({
   aoEscolher,
   aoSobrevoarSede,
   conexoes,
+  acoes = [],
 }: {
   sede: Sede;
   frota: Frota;
@@ -561,8 +598,11 @@ function SedeDaSintetica({
   aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
   aoSobrevoarSede: (c: string | null) => void;
   conexoes?: Map<string, EstadoDoServico>;
+  /** quem age no projeto da sede agora (execução real): sai da órbita e trabalha na sede */
+  acoes?: Acao[];
 }) {
   const focado = foco === sede.chave;
+  const luasNaOrbita = useMemo(() => semOsQueAgem(sede.luas, new Set(acoes.map((a) => a.slug))), [sede.luas, acoes]);
   const apagado = foco !== null && !focado;
   const quantos = todosOsCorpos(sede.luas).length;
   const nivel = useContext(NivelDeDetalheContexto);
@@ -639,7 +679,7 @@ function SedeDaSintetica({
           </g>
         );
       })}
-      <Orbitas luas={sede.luas} frota={frota} focado={focado} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} aoEscolher={aoEscolher} />
+      <Orbitas luas={luasNaOrbita} frota={frota} focado={focado} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} aoEscolher={aoEscolher} />
       <g
         className={estilos.corpoDoPlaneta}
         role="button"
@@ -671,6 +711,8 @@ function SedeDaSintetica({
         {sede.ativo || focado ? <circle r={sede.tamanho / 2 + 8} className={estilos.halo} /> : null}
         <PecaNoSvg id="sede-sintetica" x={-sede.tamanho / OCUPA / 2} y={-sede.tamanho / OCUPA / 2} largura={sede.tamanho / OCUPA} parada={!focado && !sede.ativo} />
       </g>
+      {/* a sede também é lugar de trabalho: quem tem execução no painel-a2a vem até ela e age por cima dela */}
+      <AcaoNaSecao acoes={acoes} raio={sede.tamanho / 2} corpo />
       <Rotulo y={Math.max(sede.tamanho / 2, alcanceDasOrbitas(sede.luas), sede.orbitaDosServicos + 14)} gap={22} className={estilos.nomeDoPlaneta}>
         Sede da Sintetica
       </Rotulo>
@@ -772,6 +814,7 @@ const CHAVE_DAS_CAMADAS = 'sintetica.galaxia.camadas';
 
 /** Cor de cada tipo de corpo no minimapa. */
 const COR_NO_MINI: Record<Achado['tipo'], string> = {
+  secao: '#5eead4',
   sol: '#fbbf24',
   diretor: '#a78bfa',
   planeta: '#5eead4',
@@ -906,6 +949,9 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   };
   const camRef = useRef<Camera>({ x: CX, y: CY, zoom: 1 });
   const alvoRef = useRef<Camera | null>(null);
+  /** o voo que segue um corpo em movimento (a seção que gira com a superfície): devolve a mira a cada quadro */
+  const seguirRef = useRef<(() => { x: number; y: number }) | null>(null);
+  const corposRef = useRef<Achado[]>([]);
   const mexeu = useRef(false);
   const [zoomRel, setZoomRel] = useState(1);
   const zoomRelRef = useRef(1);
@@ -967,9 +1013,14 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       const dt = Math.min(0.1, (agora - ultimoQuadro.current) / 1000);
       ultimoQuadro.current = agora;
       if (alvoRef.current) {
+        // voo que segue um corpo que anda (a seção gira com a superfície até o planeta passar de 1000 px): a mira é
+        // refeita a cada quadro, então a câmera chega onde o corpo está, não onde ele estava ao sair
+        const mira = seguirRef.current?.();
+        if (mira) alvoRef.current = { ...alvoRef.current, x: mira.x, y: mira.y };
         camRef.current = aproximar(camRef.current, alvoRef.current, dt, 5.5);
         if (camRef.current === alvoRef.current) alvoRef.current = null;
       }
+      if (!alvoRef.current) seguirRef.current = null;
       aplicar();
       if (alvoRef.current) quadro.current = requestAnimationFrame(passo);
     };
@@ -981,6 +1032,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   const irPara = useCallback(
     (alvo: Camera) => {
       mexeu.current = true;
+      seguirRef.current = null;
       const { min, max } = limites();
       const a = { ...alvo, zoom: Math.min(max, Math.max(min, alvo.zoom)) };
       if (reduzido) {
@@ -1027,6 +1079,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   // o Spider (Especialista da teia): a teia ao vivo, a estação no cinturão e os fios dele até todos os corpos
   const { teia: teiaDoSpider, estado: estadoDoSpider } = useSpiderTeia(true);
   const [teiaAberta, setTeiaAberta] = useState(false);
+  // onde os fios de seda das aranhas do Spider são desenhados (por portal): a camada mais de baixo da galáxia
+  const [camadaDosFios, setCamadaDosFios] = useState<SVGGElement | null>(null);
   const spiderNoCinturao = (s.especialistas ?? []).find((e) => e.slug === 'spider') ?? null;
   const alvosDoSpider = useMemo<AlvoDoFio[]>(() => {
     if (!spiderNoCinturao) return [];
@@ -1061,14 +1115,21 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     if (s.sede) pendura(s.sede.luas, s.sede, null);
     return m;
   }, [s]);
+  // a base das ligações: toda aranha desenhada tem log e conexão reais (o mesmo critério do mapa e do Universo)
+  const projetosDaGalaxia = useMemo(() => s.planetas.map((p) => p.chave), [s.planetas]);
+  const baseDasAranhas = useBaseDasLigacoes({ teia: teiaDoSpider, projetos: projetosDaGalaxia });
   const tripulacaoDoSpider = useMemo(
     () =>
-      tripulacao(casosDoSpider, {
-        agentes: new Set([...corpoDoAgenteNaGalaxia.keys()]),
-        projetos: new Set(s.planetas.map((p) => p.chave)),
-        servicos: new Set(SERVICOS.map((sv) => sv.id)),
-      }),
-    [casosDoSpider, corpoDoAgenteNaGalaxia, s.planetas],
+      tripulacao(
+        casosDoSpider,
+        {
+          agentes: new Set([...corpoDoAgenteNaGalaxia.keys()]),
+          projetos: new Set(s.planetas.map((p) => p.chave)),
+          servicos: new Set(SERVICOS.map((sv) => sv.id)),
+        },
+        baseDasAranhas,
+      ),
+    [casosDoSpider, corpoDoAgenteNaGalaxia, s.planetas, baseDasAranhas],
   );
   // a borda que se vê: a arte de cada corpo ocupa ~80% da caixa dela (o resto é halo e folga); a aranha pousa nessa borda
   const BORDA_DA_PECA = 0.8;
@@ -1077,7 +1138,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       const visto = (d: DestinoDaAranha): DestinoDaAranha => ({ ...d, r: d.r * BORDA_DA_PECA });
       const naSecao = (p: Planeta, secao: string | null) => {
         const b = secao ? (p.secoes ?? []).find((x) => x.s.slug === secao || x.s.slug.endsWith(`/${secao}`)) : undefined;
-        return b ? { x: p.x + b.x, y: p.y + b.y, r: Math.max(8, b.tamanho / 2), nome: `${p.nome} · ${b.s.nome}` } : visto({ x: p.x, y: p.y, r: p.tamanho / 2, nome: p.nome });
+        return b ? { x: p.x + b.x, y: p.y + b.y, r: Math.max(8, b.tamanho / 2), nome: `${p.nome} · ${b.s.nome}`, escala: Math.min(1, (b.tamanho * 0.16) / TAMANHO_DA_ARANHA) } : visto({ x: p.x, y: p.y, r: p.tamanho / 2, nome: p.nome });
       };
       const alvo = a.alvo;
       if (alvo.tipo === 'agente') {
@@ -1166,22 +1227,29 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   // quanto detalhe de texto cabe: longe só os corpos grandes, de perto os agentes também
   const nivelDeTexto = pxDeTela < 0.8 ? 'longe' : pxDeTela < 2.1 ? 'medio' : 'perto';
 
-  /** A câmera que mostra um corpo inteiro (com as órbitas), deixando de fora o painel lateral ou a gaveta. */
-  const camaraDoCorpo = useCallback((x: number, y: number, raio: number, comPainel = false): Camera => {
+  /** A área livre do palco (sem a coluna de controles à esquerda em tela larga e sem o painel do projeto à direita, ou a
+   *  gaveta no celular), em unidades da vista, e quanto o centro dela fica longe do centro do palco (a dividir pelo zoom). */
+  const areaLivre = useCallback((comPainel: boolean) => {
     const v = vistaRef.current;
     const k = escalaRef.current;
     const p = palcoRef.current;
     const larga = p.w > 768;
-    // a área livre: sem a coluna de controles à esquerda (tela larga) e sem o painel do projeto à direita (ou a gaveta, no celular)
     const esquerdaPx = p.w > 900 ? 300 : 0;
     const direitaPx = comPainel && larga ? 360 : 0;
     const gavetaPx = comPainel && !larga ? p.h * 0.5 : 0;
-    const areaW = v.w - (esquerdaPx + direitaPx) / k;
-    const areaH = v.h - gavetaPx / k;
-    const { min, max } = limites();
-    const zoom = Math.min(max, Math.max(min, Math.min(Math.min(areaW, areaH) / (2 * raio), fitRef.current.zoom * 9)));
-    return { x: x + (direitaPx - esquerdaPx) / 2 / k / zoom, y: y + gavetaPx / 2 / k / zoom, zoom };
+    return { w: v.w - (esquerdaPx + direitaPx) / k, h: v.h - gavetaPx / k, dx: (direitaPx - esquerdaPx) / 2 / k, dy: gavetaPx / 2 / k };
   }, []);
+
+  /** A câmera que mostra um corpo inteiro (com as órbitas), deixando de fora o painel lateral ou a gaveta. */
+  const camaraDoCorpo = useCallback(
+    (x: number, y: number, raio: number, comPainel = false, semTeto = false): Camera => {
+      const a = areaLivre(comPainel);
+      const { min, max } = limites();
+      const zoom = Math.min(max, Math.max(min, Math.min(Math.min(a.w, a.h) / (2 * raio), semTeto ? max : fitRef.current.zoom * 9)));
+      return { x: x + a.dx / zoom, y: y + a.dy / zoom, zoom };
+    },
+    [areaLivre],
+  );
 
   // ---- o ambiente do Universo: onde está, na tela, o corpo de cada dado (`projeto:<slug>` e `agente:<slug>`)
   // Só tem posição fixa o que não gira por CSS: planetas, estações e sede (projeto), os diretores centrais e os
@@ -1292,15 +1360,79 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     setSecaoAberta(b.corpo);
   }, []);
 
+  /** Onde está agora, no mundo, a seção (o corpo dela gira com a superfície, 900 s por volta, parado de perto): medida na
+   *  tela quando a base está desenhada; antes disso, o centro do planeta mais a base girada pelo ângulo que o chão tem agora
+   *  (sem a superfície montada, 0). Chamada a cada quadro do voo, então a câmera chega onde a base está. */
+  const ondeEstaASecao = useCallback((p: Planeta, b: SecaoNoPlaneta): { x: number; y: number } => {
+    const svg = svgRef.current;
+    const el = svg?.querySelector(`[data-corpo-lod="${b.corpo}"]`);
+    if (svg && el && !toqueBaseRef.current) {
+      const r = el.getBoundingClientRect();
+      const sr = svg.getBoundingClientRect();
+      const k = escalaRef.current;
+      if (r.width > 0 && sr.width > 0) {
+        const v = vistaRef.current;
+        return paraMundo(camRef.current, { x: (r.left + r.width / 2 - sr.left) / k, y: (r.top + r.height / 2 - sr.top) / k }, v.w, v.h);
+      }
+    }
+    const chao = document.querySelector(`[data-id="projeto:${p.chave}"] .${estilos.superficieImagem}`);
+    const tr = chao ? getComputedStyle(chao).transform : 'none';
+    const m = tr && tr !== 'none' ? new DOMMatrix(tr) : null;
+    const ang = m ? Math.atan2(m.b, m.a) : 0;
+    return { x: p.x + b.x * Math.cos(ang) - b.y * Math.sin(ang), y: p.y + b.x * Math.sin(ang) + b.y * Math.cos(ang) };
+  }, []);
+
+  /** Voo que segue o corpo até o zoom pedido, com ele no centro da área livre. */
+  const voarSeguindo = useCallback(
+    (onde: () => { x: number; y: number }, zoom: number, comPainel: boolean) => {
+      const a = areaLivre(comPainel);
+      const mira = () => {
+        const o = onde();
+        return { x: o.x + a.dx / zoom, y: o.y + a.dy / zoom };
+      };
+      irPara({ ...mira(), zoom });
+      seguirRef.current = mira;
+    },
+    [areaLivre, irPara],
+  );
+
+  /** O corpo para onde vai o zoom do botão, da tecla e do duplo toque: a seção aberta, o projeto em foco ou, sem foco, o
+   *  corpo mais perto do centro (se estiver na tela). Ele fica parado no centro da área livre enquanto o zoom cresce. */
+  const corpoDoZoom = useCallback((): { onde: () => { x: number; y: number }; comPainel: boolean } | null => {
+    const p = foco ? planetaPorChave.get(foco) : undefined;
+    if (p) {
+      const b = secaoAberta ? p.secoes?.find((x) => x.corpo === secaoAberta) : undefined;
+      return { onde: b ? () => ondeEstaASecao(p, b) : () => ({ x: p.x, y: p.y }), comPainel: true };
+    }
+    const c = alvoRef.current ?? camRef.current;
+    const v = vistaRef.current;
+    let melhor: Achado | null = null;
+    let d = Infinity;
+    for (const a of corposRef.current) {
+      const dd = Math.hypot(a.x - c.x, a.y - c.y);
+      if (dd < d) {
+        d = dd;
+        melhor = a;
+      }
+    }
+    if (!melhor || d > Math.min(v.w, v.h) / 2 / c.zoom) return null;
+    const m = melhor;
+    return { onde: () => ({ x: m.x, y: m.y }), comPainel: false };
+  }, [foco, secaoAberta, planetaPorChave, ondeEstaASecao]);
+
   const zoomBotao = useCallback(
     (fator: number) => {
       tocarSom(fator > 1 ? 'zoomEntra' : 'zoomSai');
       const v = vistaRef.current;
       const { min, max } = limites();
       const base = alvoRef.current ?? camRef.current;
-      irPara(zoomEm(base, fator, { x: v.w / 2, y: v.h / 2 }, v.w, v.h, min, max));
+      const alvo = fator > 1 ? corpoDoZoom() : null;
+      // Gabriel, 31/10: aproximar leva até o corpo em foco, que fica fixo no centro (antes o zoom ia ao meio do quadro e o
+      // planeta saía da vista); afastar continua pelo meio do quadro
+      if (alvo) voarSeguindo(alvo.onde, Math.min(max, Math.max(min, base.zoom * fator)), alvo.comPainel);
+      else irPara(zoomEm(base, fator, { x: v.w / 2, y: v.h / 2 }, v.w, v.h, min, max));
     },
-    [irPara],
+    [irPara, corpoDoZoom, voarSeguindo],
   );
 
   const resetarVisao = useCallback(() => {
@@ -1312,8 +1444,32 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     mexeu.current = false;
   }, [irPara]);
 
+  // Voo até a base de uma seção no chão do planeta (busca e botão "Ir até aqui"): abre o painel da seção, como o clique, e
+  // leva a câmera até a base, sem o teto de zoom dos planetas (a seção só aparece com a superfície, planeta grande na tela).
+  // O chão gira até o planeta passar de 1000 px: o voo segue a base a cada quadro (ondeEstaASecao) e chega onde ela está,
+  // com a base ocupando ~70% da área livre (Gabriel, 31/10: chegar com a base inteira na tela).
+  const irAteSecao = useCallback(
+    (chave: string, corpo: string): boolean => {
+      const p = planetaPorChave.get(chave);
+      const b = p?.secoes?.find((x) => x.corpo === corpo);
+      if (!p || !b) return false;
+      tocarSom('aproximar');
+      window.clearTimeout(esperaDoCorpo.current);
+      setCorpoSob(null);
+      setCartaoAtivo(null);
+      setPainelFechado(null);
+      setFoco(chave);
+      setSecaoAberta(corpo);
+      const o = ondeEstaASecao(p, b);
+      voarSeguindo(() => ondeEstaASecao(p, b), camaraDoCorpo(o.x, o.y, b.tamanho * 0.72, true, true).zoom, true);
+      return true;
+    },
+    [planetaPorChave, voarSeguindo, camaraDoCorpo, ondeEstaASecao],
+  );
+
   const irAoAchado = useCallback(
     (a: Achado) => {
+      if (a.secao && irAteSecao(a.secao.projeto, a.secao.corpo)) return;
       tocarSom('selecao');
       if (a.foco && planetaPorChave.has(a.foco)) {
         focarPlaneta(a.foco, true);
@@ -1322,10 +1478,11 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       setFoco(null);
       irPara(camaraDoCorpo(a.x, a.y, a.raio));
     },
-    [planetaPorChave, focarPlaneta, irPara, camaraDoCorpo],
+    [planetaPorChave, focarPlaneta, irPara, camaraDoCorpo, irAteSecao],
   );
 
   const corpos = useMemo(() => corposDoSistema(s, conexoes), [s, conexoes]);
+  corposRef.current = corpos;
 
   // O foco que vem da URL (`/?foco=<slug>`, o link de volta do mapa do Spider): ao abrir, foca esse projeto, estação ou agente.
   // A frota chega antes da fila do cinturão (tarefas em aberto de cada cliente), que muda o lugar dos planetas: nos primeiros
@@ -1350,7 +1507,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       focoDaUrl.current = null;
       return;
     }
-    const achado = corpos.find((c) => c.tipo !== 'agente' && (c.foco === f.alvo || c.slug === f.alvo)) ?? corpos.find((c) => c.slug === f.alvo || c.foco === f.alvo);
+    const achado = corpos.find((c) => c.tipo !== 'agente' && c.tipo !== 'secao' && (c.foco === f.alvo || c.slug === f.alvo)) ?? corpos.find((c) => c.slug === f.alvo || c.foco === f.alvo);
     if (!achado || (achado.x === f.x && achado.y === f.y)) return;
     focoDaUrl.current = { ...f, x: achado.x, y: achado.y };
     irAoAchado(achado);
@@ -1429,7 +1586,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     return todos.find((a) => a.status === 'busy') ?? todos[0] ?? null;
   }, [proximo, planetaProximo, s]);
   const pontosDoMini = useMemo<PontoDoMini[]>(
-    () => corpos.filter((c) => c.tipo !== 'agente' && c.tipo !== 'servico').map((c) => ({ x: c.x, y: c.y, r: c.tipo === 'sol' ? 36 : c.tipo === 'planeta' || c.tipo === 'diretor' ? 24 : 16, cor: COR_NO_MINI[c.tipo] })),
+    () => corpos.filter((c) => c.tipo !== 'agente' && c.tipo !== 'servico' && c.tipo !== 'secao').map((c) => ({ x: c.x, y: c.y, r: c.tipo === 'sol' ? 36 : c.tipo === 'planeta' || c.tipo === 'diretor' ? 24 : 16, cor: COR_NO_MINI[c.tipo] })),
     [corpos],
   );
 
@@ -1654,14 +1811,41 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   }, []);
   useEffect(() => () => window.clearTimeout(esperaDoCorpo.current), []);
   const eventosDosCorpos = useMemo(() => ({ mostrar: mostrarCorpo, esconder: esconderCorpo }), [mostrarCorpo, esconderCorpo]);
+  // a estação do Spider ganha o cartão do painel (frente 6), com a teia e os casos ao vivo, no lugar do <title> nativo
+  const cartaoDoSpider = useMemo(
+    () => (spiderNoCinturao ? cartaoDaEstacaoDoSpider(spiderNoCinturao.nome, spiderNoCinturao.narrativa, estadoDoSpider, teiaDoSpider, tripulacaoDoSpider) : null),
+    [spiderNoCinturao, estadoDoSpider, teiaDoSpider, tripulacaoDoSpider],
+  );
+  const eventosDaEstacaoDoSpider = useMemo(
+    () =>
+      cartaoDoSpider
+        ? {
+            onMouseMove: (e: React.MouseEvent) => {
+              e.stopPropagation();
+              mostrarCorpo(cartaoDoSpider.chave, e, cartaoDoSpider);
+            },
+            onMouseLeave: esconderCorpo,
+            onFocus: (e: React.FocusEvent<Element>) => {
+              const q = e.currentTarget.getBoundingClientRect();
+              mostrarCorpo(cartaoDoSpider.chave, { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 }, cartaoDoSpider);
+            },
+            onBlur: esconderCorpo,
+          }
+        : undefined,
+    [cartaoDoSpider, mostrarCorpo, esconderCorpo],
+  );
   const acoesDasSecoes = useMemo<AcoesDasSecoes>(
     () => ({
       aberta: secaoAberta,
       aoAbrir: abrirSecao,
       aoSobrevoar: (b, _chave, e) => mostrarCorpo(`secao:${b.corpo}`, e),
       aoSair: esconderCorpo,
+      aoAbrirPorSlug: (projeto, secao) => {
+        const b = planetaPorChave.get(projeto)?.secoes?.find((x) => x.s.slug === secao);
+        if (b) abrirSecao(b, projeto);
+      },
     }),
-    [secaoAberta, abrirSecao, mostrarCorpo, esconderCorpo],
+    [secaoAberta, abrirSecao, mostrarCorpo, esconderCorpo, planetaPorChave],
   );
   const conteudoDoCorpo = useMemo<ConteudoDoCartao | null>(() => {
     if (!corpoSob) return null;
@@ -1672,25 +1856,25 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       const corpo = depois('secao:');
       for (const p of [...planetaPorChave.values()]) {
         const b = p.secoes?.find((x) => x.corpo === corpo);
-        if (b) return cartaoDaSecao(b, p.nome, frota.agentes);
+        if (b) return cartaoDaSecao(b, p.nome, frota.agentes, frota.rastros);
       }
       return null;
     }
     if (k.startsWith('planeta:')) {
       const p = planetaPorChave.get(depois('planeta:'));
       const projeto = p ? frota.projetos.find((x) => x.slug === p.chave) : null;
-      return p ? cartaoDoPlaneta(p, projeto?.tipo ? NOME_DO_TIPO_DO_PROJETO[projeto.tipo] ?? null : null) : null;
+      return p ? cartaoDoPlaneta(p, projeto?.tipo ? NOME_DO_TIPO_DO_PROJETO[projeto.tipo] ?? null : null, frota.rastros) : null;
     }
     if (k === 'sede') return s.sede ? cartaoDaSede(s.sede) : null;
     if (k.startsWith('nave:')) {
       const p = planetaPorChave.get(depois('nave:'));
-      return p ? cartaoDaNave(p) : null;
+      return p ? cartaoDaNave(p, frota.rastros) : null;
     }
     if (k.startsWith('vega:')) {
       const e = s.estacoes.find((x) => x.id === depois('vega:'));
       return e ? cartaoDaEstacaoDoVega(e, (c) => planetaPorChave.get(c)?.nome ?? c) : null;
     }
-    if (k === 'sol') return cartaoDoSol(frota.agentes);
+    if (k === 'sol') return cartaoDoSol(frota.agentes, baseDasAranhas);
     if (k.startsWith('acao:')) {
       const ac = acoes.get(depois('acao:'));
       if (!ac) return null;
@@ -1701,14 +1885,14 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     }
     if (k.startsWith('especialista:')) {
       const e = (s.especialistas ?? []).find((x) => x.slug === depois('especialista:'));
-      return e ? cartaoDoEspecialista(e) : null;
+      return e ? cartaoDoEspecialista(e, baseDasAranhas) : null;
     }
     if (k.startsWith('servico:')) {
       const sv = SERVICOS.find((x) => x.id === depois('servico:'));
       return sv ? cartaoDoServico(sv, conexoes?.get(sv.conexao)) : null;
     }
     return null;
-  }, [corpoSob, planetaPorChave, frota, frotaDaGalaxia, acoes, s, conexoes]);
+  }, [corpoSob, planetaPorChave, frota, frotaDaGalaxia, acoes, s, conexoes, baseDasAranhas]);
 
   // Toque: o primeiro toque num corpo mostra quem é; o segundo (no mesmo) abre a conversa
   const aoEscolher = useCallback(
@@ -1826,6 +2010,11 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
         aria-label="Galáxia da frota. Setas movem, mais e menos dão zoom, zero mostra tudo, F abre em tela cheia."
         onKeyDown={aoTeclar}
         onPointerDown={aoApertar}
+        onDoubleClick={(e) => {
+          // duplo clique ou duplo toque: aproxima em direção ao corpo em foco (ou ao mais perto do centro)
+          if ((e.target as Element).closest?.('button, a, input')) return;
+          zoomBotao(1.8);
+        }}
         onPointerMove={aoMover}
         onPointerUp={aoSoltar}
         onPointerCancel={aoSoltar}
@@ -1879,6 +2068,9 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
               <ellipse cx={CX} cy={CY} rx={geo.planetas.rx} ry={geo.planetas.ry} className={`${estilos.orbita} ${estilos.orbitaDosPlanetas}`} />
               <ellipse cx={CX} cy={CY} rx={geo.cinturao.rx} ry={geo.cinturao.ry} className={`${estilos.orbita} ${estilos.cinturao}`} />
               <CinturaoDeAsteroides pedras={pedras} />
+
+              {/* A camada de baixo das aranhas do Spider: os fios de seda saem do centro da estação por baixo de TUDO (estações, planetas, naves) */}
+              <g ref={setCamadaDosFios} className={estilos.camadaTeia} />
 
               {/* Linhas de comando: cada bot central até os planetas onde estão os bots e agentes dele */}
               {s.comandos.flatMap((c) =>
@@ -1998,6 +2190,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
                 <SedeDaSintetica
                   sede={s.sede}
                   frota={frota}
+                  acoes={acoesPorProjeto.get(s.sede.chave)}
                   sol={{ x: CX, y: CY }}
                   conexoes={conexoes}
                   foco={foco}
@@ -2034,6 +2227,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
                     aoAbrir={() => abrirAranhaNoMapa(null)}
                     aoSobrevoar={() => vozDoCorpo('spider', 'spiderPairar')}
                     aoSair={sairDaVoz}
+                    cartao={eventosDaEstacaoDoSpider}
                   />
                   </g>
                 ) : e.projeto ? (
@@ -2092,6 +2286,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
                     rondaEm={rondaDoSpiderEm}
                     apagado={foco !== null}
                     aoAbrir={abrirAranhaNoMapa}
+                    camadaDeBaixo={camadaDosFios}
                   />
                 </g>
               ) : null}
@@ -2260,6 +2455,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
             frota={frota}
             aoFechar={() => fecharPainel(painelDoPlaneta.chave)}
             secao={secaoAberta}
+            aoIrAteSecao={(corpo) => irAteSecao(painelDoPlaneta.chave, corpo)}
             aoAbrirSecao={(corpo) => {
               tocarSom('selecao');
               if (corpo) setFoco(painelDoPlaneta.chave);
@@ -2280,6 +2476,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
             aoConversar={cartaoAtivo.fixo ? () => abrirConversaCom(cartaoAtivo.a, frota) : undefined}
             aoFechar={cartaoAtivo.fixo ? () => setCartaoAtivo(null) : undefined}
             porque={porqueDoAgente.get(cartaoAtivo.a.slug) ?? null}
+            vivo={seloVivoDoAgente(paraSelo(cartaoAtivo.a), baseDasAranhas)}
             radio={radio && radio.t.slug === cartaoAtivo.a.slug ? radio : null}
             dicaDoRadio={zoomRel < ZOOM_DO_RADIO ? `Chegue a ${ZOOM_DO_RADIO}x de zoom para ouvir o rádio dele` : null}
             hrefDoSpider={hrefDoSpider}

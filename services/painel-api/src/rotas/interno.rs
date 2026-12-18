@@ -28,6 +28,7 @@ use crate::{
 
 pub fn rotas() -> Router<AppState> {
     Router::new()
+        .route("/metodo", get(ler_metodo))
         .route("/state", get(ler_state))
         .route("/projects", get(ler_projects))
         .route("/demands", get(ler_demands))
@@ -39,6 +40,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/events", get(ler_events))
         .route("/continuity", get(ler_continuity))
         .route("/usage", get(ler_usage).post(gravar_usage))
+        .route("/threads/{id}/dono", post(herdar_dono_da_conversa))
         .route("/repo-md", get(ler_repo_md))
         .route("/organize", post(organizar))
         .route("/packets", post(rascunhar_packet))
@@ -218,6 +220,14 @@ fn uuid_de(valor: &str, o_que: &str) -> Result<Uuid, AppError> {
 // ---------------------------------------------------------------- leituras
 /// Estado dinâmico que o agente põe na mensagem do usuário. Compacto de propósito: o agente corta o texto em
 /// 1500 caracteres, e o jsonb ordena as chaves por tamanho (`pending` vem antes de `active_projects`).
+/// O método do Gabriel (processo/08) e as regras 06 e 07 na íntegra, como estão no banco.
+async fn ler_metodo(State(state): State<AppState>, _s: Sessao) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar("SELECT painel.aviso_do_metodo('{\"completo\": true}'::jsonb)")
+        .fetch_one(&state.pool)
+        .await?;
+    Ok(Json(v))
+}
+
 async fn ler_state(State(state): State<AppState>, _s: Sessao) -> Result<Json<Value>, AppError> {
     let v: Value = sqlx::query_scalar(
         r#"
@@ -555,9 +565,9 @@ pub(super) async fn consultar_usage(
     grupo: Option<String>,
 ) -> Result<Value, AppError> {
     if let Some(g) = &grupo {
-        if !matches!(g.as_str(), "layer" | "model" | "day") {
+        if !matches!(g.as_str(), "layer" | "model" | "day" | "conta") {
             return Err(AppError::ValidationFailed(
-                "'group' deve ser layer, model ou day".to_string(),
+                "'group' deve ser layer, model, day ou conta".to_string(),
             ));
         }
     }
@@ -577,6 +587,7 @@ pub(super) async fn consultar_usage(
                       FROM base),
           'groups', (SELECT coalesce(jsonb_agg(to_jsonb(g) ORDER BY g.key), '[]'::jsonb) FROM (
                        SELECT CASE $3::text WHEN 'layer' THEN layer WHEN 'model' THEN model
+                                            WHEN 'conta' THEN coalesce(conta, 'sem_conta')
                                             ELSE to_char(created_at AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') END AS key,
                               sum(cost_usd) AS cost_usd, sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens,
                               sum(cache_write_tokens) AS cache_write_tokens, sum(cache_read_tokens) AS cache_read_tokens,
@@ -1162,6 +1173,8 @@ struct UsoIn {
     request_id: String,
     purpose: Option<String>,
     tool_names: Option<Vec<String>>,
+    /// Conta da API que cobrou: vega | spider | distilla | assinatura.
+    conta: Option<String>,
 }
 
 fn como_i32(n: i64, campo: &str) -> Result<i32, AppError> {
@@ -1191,6 +1204,13 @@ async fn gravar_usage(
             "'cost_usd' deve ser um número entre 0 e 999999".to_string(),
         ));
     }
+    if let Some(c) = u.conta.as_deref() {
+        if !matches!(c, "vega" | "spider" | "distilla" | "assinatura") {
+            return Err(AppError::ValidationFailed(
+                "'conta' deve ser vega, spider, distilla ou assinatura".to_string(),
+            ));
+        }
+    }
     // Uma conversa ou tarefa que não existe mais não deve perder o custo: a ligação fica vazia.
     let thread = u
         .thread_id
@@ -1204,9 +1224,9 @@ async fn gravar_usage(
         r#"
         INSERT INTO painel.llm_usage
           (thread_id, task_id, layer, model, input_tokens, output_tokens, cache_write_tokens, cache_read_tokens,
-           cost_usd, tool_names, request_id, purpose)
+           cost_usd, tool_names, request_id, purpose, conta)
         VALUES ((SELECT id FROM painel.chat_threads WHERE id = $1), (SELECT id FROM painel.tasks WHERE id = $2),
-                $3, $4, $5, $6, $7, $8, $9::float8::numeric, $10, $11, $12)
+                $3, $4, $5, $6, $7, $8, $9::float8::numeric, $10, $11, $12, $13)
         ON CONFLICT (request_id) DO NOTHING
         RETURNING id
         "#,
@@ -1223,6 +1243,7 @@ async fn gravar_usage(
     .bind(u.tool_names.unwrap_or_default())
     .bind(u.request_id.trim())
     .bind(u.purpose.as_deref().map(|p| p.chars().take(40).collect::<String>()))
+    .bind(u.conta.as_deref())
     .fetch_optional(&state.pool)
     .await?;
     match id {
@@ -1242,6 +1263,60 @@ async fn gravar_usage(
             ))
         }
     }
+}
+
+// ---------------------------------------------------------------- dono de conversa aberta por agente
+#[derive(Debug, Deserialize)]
+struct DonoIn {
+    /// Conversa da pessoa que originou o pedido (ex.: a do VEGA gerenciado que chamou o Atlas).
+    como_a_conversa: String,
+}
+
+/// Conversa aberta por um agente (o Atlas abre uma "Atlas: …" por pedido) passa a ter o mesmo dono da conversa da pessoa:
+/// o teto do Vega por usuário (`usuarios::gasto_do_vega`) soma o uso pelo dono das mensagens e, na conversa sem mensagem
+/// da pessoa (a do Atlas), pelo dono da conversa; assim o custo do Atlas entra no teto de quem pediu. Só preenche o que
+/// está vazio (nunca troca um dono que já existe).
+async fn herdar_dono_da_conversa(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Path(id): Path<String>,
+    corpo: Bytes,
+) -> Result<Json<Value>, AppError> {
+    let d: DonoIn = ler_corpo(&corpo)?;
+    let (Ok(alvo), Ok(origem)) = (
+        Uuid::parse_str(id.trim()),
+        Uuid::parse_str(d.como_a_conversa.trim()),
+    ) else {
+        return Err(AppError::ValidationFailed(
+            "ids de conversa inválidos".to_string(),
+        ));
+    };
+    let dono: Option<Uuid> = sqlx::query_scalar(
+        r#"SELECT coalesce((SELECT user_id FROM painel.chat_messages WHERE thread_id = $1 AND role = 'user' AND user_id IS NOT NULL
+                             ORDER BY created_at DESC LIMIT 1),
+                           (SELECT user_id FROM painel.chat_threads WHERE id = $1))"#,
+    )
+    .bind(origem)
+    .fetch_optional(&state.pool)
+    .await?
+    .flatten();
+    let Some(dono) = dono else {
+        return Ok(Json(json!({ "status": "sem_dono" })));
+    };
+    let mensagens = sqlx::query(
+        "UPDATE painel.chat_messages SET user_id = $2 WHERE thread_id = $1 AND role = 'user' AND user_id IS NULL",
+    )
+    .bind(alvo)
+    .bind(dono)
+    .execute(&state.pool)
+    .await?
+    .rows_affected();
+    sqlx::query("UPDATE painel.chat_threads SET user_id = $2 WHERE id = $1 AND user_id IS NULL")
+        .bind(alvo)
+        .bind(dono)
+        .execute(&state.pool)
+        .await?;
+    Ok(Json(json!({ "status": "ok", "mensagens": mensagens })))
 }
 
 // ---------------------------------------------------------------- pending_actions

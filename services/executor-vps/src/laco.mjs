@@ -4,10 +4,12 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ehLimite, pastaDoRepo, rodarClaude } from './claude.mjs';
+import { ehLimite, pastaDoRepo, rodarClaude, rodarCursor } from './claude.mjs';
 import { tipoDoPedido } from './config.mjs';
 import { rodarGpt } from './gpt.mjs';
+import { rodarShell } from './shell.mjs';
 import { blocosDoEdwin, promptDoAgente } from './prompts.mjs';
+import { acordarAtlas } from './atlas.mjs';
 import { gestoDasMudancas, mudancasDoWorktree } from './frota.mjs';
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -74,6 +76,14 @@ export async function entregarWorktree(w, pedido) {
 /** Roda uma vez com a sessão da frente; no limite da assinatura espera e repete (sem cair para a API). */
 async function rodarComEspera(cfg, params) {
   let r;
+  if (params.motor === 'cursor') {
+    // CLI do Cursor primeiro; recusada (limite das duas contas, chave, falha), o mesmo pedido cai para o Claude Code do tipo-base
+    r = await rodarCursor(cfg, params);
+    if (r.ok) return r;
+    log(`cursor falhou (${String(r.erro).slice(0, 160)}): caindo para o Claude Code`);
+    const f = cfg.tipos[params.fallback] || cfg.tipos.plano;
+    params = { ...params, motor: 'claude', modelo: f.modelo, esforco: f.esforco, voltas: f.voltas, modo: undefined, retomar: undefined };
+  }
   for (let i = 0; i <= cfg.tentativasLimite; i += 1) {
     r = await rodarClaude(cfg, params);
     if (r.ok || !ehLimite(r.erro) || i === cfg.tentativasLimite) break;
@@ -92,23 +102,32 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
   let wAtual = null;
   let gesto = 'repensar';
   let seq = 0;
-  const relatar = (t, extra) => (api.relatar ? api.relatar(pedido, t, { resumo: pedido.titulo, ...extra }).catch(() => false) : Promise.resolve(false));
+  // em fila, um evento por vez: um run_ended que chegasse antes do run_started (que espera o agente) deixava a execução
+  // aberta para sempre (31/10, pedido 0fe1812b: a nave ficou agindo no IOCUS depois da falha)
+  let filaDoRelato = Promise.resolve(false);
+  const relatar = (t, extra) => {
+    if (!api.relatar) return Promise.resolve(false);
+    filaDoRelato = filaDoRelato.then(() => api.relatar(pedido, t, { resumo: pedido.titulo, ...extra })).catch(() => false);
+    return filaDoRelato;
+  };
   relatar('run_started', { gesto });
-  const bat = setInterval(() => {
-    api.batimento(pedido.id, sessaoAtual).catch((e) => log('batimento falhou:', e.message));
-    mudancasDoWorktree(wAtual).then((arquivos) => {
-      const novo = gestoDasMudancas(arquivos);
-      if (novo !== gesto) {
-        gesto = novo;
-        relatar('progress', { gesto, seq: ++seq, branch: wAtual?.branch ?? null });
-      }
-    });
-  }, cfg.batimentoS * 1000);
+  // o gesto pelo que mudou no worktree; também logo antes do fim, para o último passo (commit poucos segundos antes de
+  // acabar) não se perder entre duas olhadas (31/10, pedido 69d29f61: o reconstruir final não chegou à galáxia)
+  const olharGesto = async () => {
+    const novo = gestoDasMudancas(await mudancasDoWorktree(wAtual));
+    if (novo !== gesto) {
+      gesto = novo;
+      await relatar('progress', { gesto, seq: ++seq, branch: wAtual?.branch ?? null });
+    }
+  };
+  const bat = setInterval(() => api.batimento(pedido.id, sessaoAtual).catch((e) => log('batimento falhou:', e.message)), cfg.batimentoS * 1000);
   bat.unref?.();
+  const olho = setInterval(() => { olharGesto().catch(() => {}); }, cfg.gestoS * 1000);
+  olho.unref?.();
   const frente = pedido.ref?.frente ? String(pedido.ref.frente) : null;
   try {
     const rodar = async () => {
-      const base = { repo: pedido.repo, modelo: tipo.modelo, motor: tipo.motor, voltas: tipo.voltas };
+      const base = { repo: pedido.repo, modelo: tipo.modelo, esforco: tipo.esforco, motor: tipo.motor, voltas: tipo.voltas, modo: tipo.modo, fallback: tipo.fallback };
       let extra = '';
       let w = null;
       if (tipo.worktree) {
@@ -143,7 +162,8 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
       }
       return r;
     };
-    const r = tipo.motor === 'gpt' ? await comTrava('gpt', () => rodarGpt(cfg, pedido))
+    const r = tipo.motor === 'gpt' ? await rodarGpt(cfg, pedido) // cada pedido abre a própria aba: as vagas (EXECUTOR_PARALELO) rodam juntas
+      : tipo.motor === 'shell' ? await rodarShell(cfg, pedido) // comando sem IA, na hora
       : frente ? await comTrava(`frente:${frente}`, rodar) : await rodar();
     sessaoAtual = r.sessao;
     const corpo = {
@@ -156,6 +176,7 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
       if (blocos) corpo.blocos = blocos;
     }
     await api.concluir(corpo);
+    if (r.ok) await olharGesto().catch(() => {});
     await relatar('run_ended', { ok: r.ok, resumo: `${r.ok ? 'Concluído' : 'Parou com erro'}: ${pedido.titulo || pedido.agente}`, branch: wAtual?.branch ?? null });
     log(`[${vaga}] ${tipo.nome} ${pedido.id.slice(0, 8)} ${r.ok ? 'feito' : 'erro'} em ${Math.round(corpo.duracao_ms / 1000)} s, ${corpo.voltas} voltas`);
     return corpo;
@@ -166,6 +187,7 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
     return null;
   } finally {
     clearInterval(bat);
+    clearInterval(olho);
   }
 }
 
@@ -180,6 +202,7 @@ export async function rodarLaco(cfg, api, { parar = { valor: false }, uma = fals
         await dormir(cfg.pollS * 1000);
         continue;
       }
+      void acordarAtlas(cfg); // sem esperar
       log(`[v${i}] reivindicou ${pedido.agente} ${pedido.id.slice(0, 8)} (${pedido.repo}, tentativa ${pedido.tentativas}): ${pedido.titulo}`);
       await executarPedido(cfg, api, pedido, `v${i}`);
     }

@@ -5,6 +5,9 @@
 // - comando novo: anota na caixa local do bot (~/.a2a/caixa/<slug>.jsonl) e roda o DESPERTAR configurado para aquele
 //   bot (o que faz o Grok Bot começar um turno agora, em vez de esperar a rotina de 5 minutos);
 // - comando que continua parado é despertado de novo (até 3 vezes); quando some da fila, o bot pegou: mede o tempo;
+// - ENVIA (03/11/2026): varre a pasta de saída (~/.a2a/outbox) a cada 5 s e leva ao Supabase o que o bot soltou (`a2a ... --so-local`
+//   ou um arquivo no formato do envelope), idempotente, com espera crescente se a rede cair e log neste mesmo arquivo; e coleta sem
+//   modelo (src/coleta.js): máquina, bots vivos, commits e registro de tarefas;
 // - a cada minuto, bate o ponto no painel como agente do Grok Machine ("Ouvinte da fila"), com fila, entregas e tempo.
 //
 //   a2a ouvinte                 roda em primeiro plano (Ctrl+C para)
@@ -18,12 +21,16 @@
 // Sem comando configurado, o ouvinte usa o WEBHOOK DA ROTINA do bot guardado no cofre do painel (rótulo
 // `webhook-ciclo-<slug>`: `url` = URL do gatilho webhook da rotina "Ciclo A2A <slug>", `senha` = a chave do remetente,
 // `login` = o nome do cabeçalho da chave quando não for `Authorization: Bearer`). O POST acorda a rotina na hora.
+import { AVISO_DO_METODO } from './aviso.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { OutboxManager } from './outbox.js';
+import { Entregador } from './entregador.js';
+import { coletarMaquina, atualizarRegistroDeTarefas } from './coleta.js';
 
-export const PADRAO = { intervalo_s: 3, redespertar_min: 2, max_despertares: 3, batimento_s: 60 };
+export const PADRAO = { intervalo_s: 3, redespertar_min: 2, max_despertares: 3, batimento_s: 60, envio_s: 5, coleta_min: 5 };
 export const SLUG_DO_OUVINTE = 'grok-machine--ouvinte-da-fila';
 
 export function caminhos(configDir) {
@@ -74,6 +81,7 @@ export function rodarDespertar(modelo, cmd, { timeoutMs = 60_000 } = {}) {
       A2A_CMD_INTENCAO: String(cmd.intent ?? ''),
       A2A_CMD_RESUMO: String(cmd.resumo ?? ''),
       A2A_CMD_CONVERSA: String(cmd.thread_id ?? ''),
+      A2A_CMD_AVISO: AVISO_DO_METODO,
     };
     const filho = spawn(montarDespertar(modelo, cmd), { shell: true, env, stdio: ['ignore', 'pipe', 'pipe'] });
     let saida = '';
@@ -239,7 +247,7 @@ export class Ouvinte {
       entregues_24h: tempos.length,
       tempo_mediano_s: mediana(tempos),
       fila_ok: this.erroDaFila === null,
-      ...(this.erroDaFila ? { erro: this.erroDaFila } : {}),
+      erro: this.erroDaFila, // null quando a fila voltou: o painel mescla o metadata e um erro antigo ficaria para sempre
       intervalo_s: this.cfg.intervalo_s,
     };
   }
@@ -264,12 +272,14 @@ export function lerPid(configDir) {
 }
 
 /** Roda para sempre (primeiro plano). */
-export async function rodarOuvinte({ client, config, host = os.hostname() }) {
+export async function rodarOuvinte({ client, config, host = os.hostname(), outbox = new OutboxManager(config.outboxDir) }) {
   const c = caminhos(config.configDir);
   fs.mkdirSync(c.caixa, { recursive: true });
   fs.writeFileSync(c.pid, String(process.pid));
   const log = (m) => console.log(`${new Date().toISOString()} ${m}`);
   let cfg = lerConfig(config.configDir);
+  const entregador = new Entregador({ outbox, client, cfg, log });
+  let coleta = null;
   const webhookDe = leitorDeWebhooks((p) => client.acessoLer(p));
   const ouvinte = new Ouvinte({
     cfg,
@@ -308,7 +318,7 @@ export async function rodarOuvinte({ client, config, host = os.hostname() }) {
         status: b.fila_ok ? (b.pendentes ? 'busy' : 'online') : 'error',
         external_ref: `pid:${process.pid}@${host}`,
         description: 'Programa sempre ligado na máquina do Grok: espia a fila do painel a cada poucos segundos e acorda o bot dono do comando.',
-        metadata: { ...b, host, despertar_configurado: !!cfg.despertar || Object.keys(cfg.por_bot ?? {}).length > 0 },
+        metadata: { ...b, host, entrega: entregador.resumo(), ...(coleta ? { coleta } : {}), despertar_configurado: !!cfg.despertar || Object.keys(cfg.por_bot ?? {}).length > 0 },
       });
     } catch (e) {
       log(`batimento não gravado: ${e.message}`);
@@ -324,11 +334,28 @@ export async function rodarOuvinte({ client, config, host = os.hostname() }) {
   log(`ouvinte ligado (pid ${process.pid}, a cada ${cfg.intervalo_s}s, despertar ${cfg.despertar ? 'configurado' : 'não configurado'})`);
   await baterPonto();
   let ultimoPonto = Date.now();
+  let ultimaColeta = 0;
   while (!parar) {
     cfg = lerConfig(config.configDir); // muda sem religar (a2a ouvinte configurar)
     ouvinte.cfg = cfg;
+    entregador.cfg = { ...entregador.cfg, ...cfg };
     const r = await ouvinte.passo();
-    if (r.novos || r.entregues || Date.now() - ultimoPonto >= cfg.batimento_s * 1000) {
+    // o que o bot soltou na pasta de saída vai ao Supabase aqui, sem o modelo gastar passo com a rede
+    const e = await entregador.varrer();
+    // coleta sem modelo: estado da máquina, bots vivos, commits e o registro de tarefas
+    let coletou = false;
+    if (Date.now() - ultimaColeta >= (cfg.coleta_min ?? 5) * 60_000) {
+      ultimaColeta = Date.now();
+      try {
+        coleta = coletarMaquina({ configDir: config.configDir, cfg, host });
+        const n = await atualizarRegistroDeTarefas({ client, coleta, log });
+        if (n) log(`coleta: ${n} tarefa(s) do registro atualizada(s) com o commit local`);
+        coletou = true;
+      } catch (err) {
+        log(`coleta não concluída: ${err.message}`);
+      }
+    }
+    if (r.novos || r.entregues || coletou || e.estado === 'ok' || Date.now() - ultimoPonto >= cfg.batimento_s * 1000) {
       await baterPonto();
       ultimoPonto = Date.now();
     }

@@ -1,0 +1,253 @@
+/* Frota ativa (gaveta Trabalho do Vega): uma linha por camada, com o fio que liga o Vega às camadas de baixo. */
+.frota {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm, 10px);
+  background: #000;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.rotulo {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted, #8e8e93);
+}
+
+.resumo {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-hi);
+}
+
+.despachando {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ok, #34d399);
+}
+
+.aviso {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.link {
+  color: var(--accent-hi);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lista {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  top: 14px;
+  bottom: 14px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--border-accent), rgba(255, 255, 255, 0.06));
+}
+
+.camada {
+  position: relative;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: rgba(10, 10, 14, 0.96);
+  transition: border-color var(--dur-fast) var(--easing-fluid), box-shadow var(--dur-fast) var(--easing-fluid);
+}
+
+.recebendo {
+  border-color: var(--cor-da-camada);
+  box-shadow: 0 0 18px -6px var(--cor-da-camada);
+}
+
+.cabeca {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'icone nomes seta' 'icone contagem seta';
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.cabeca:disabled {
+  cursor: default;
+}
+
+.icone {
+  grid-area: icone;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #0b0b10;
+  border: 1px solid color-mix(in srgb, var(--cor-da-camada) 45%, transparent);
+  color: var(--cor-da-camada);
+}
+
+.iconeVivo {
+  box-shadow: 0 0 12px color-mix(in srgb, var(--cor-da-camada) 60%, transparent);
+}
+
+.nomes {
+  grid-area: nomes;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-width: 0;
+}
+
+.nome {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.legenda {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.contagem {
+  grid-area: contagem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.contagem b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.vazia,
+.total {
+  color: var(--text-muted);
+}
+
+.erro {
+  color: var(--danger);
+}
+
+.seta {
+  grid-area: seta;
+  display: inline-block;
+  width: 13px;
+  color: var(--text-muted);
+}
+
+.cabeca > svg {
+  grid-area: seta;
+  color: var(--text-muted);
+}
+
+.agentes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 10px 8px 48px;
+  list-style: none;
+}
+
+.agente {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  min-width: 0;
+}
+
+.agenteTexto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.agenteNome {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenteDetalhe {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ponto {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.agente[data-status='busy'] .ponto {
+  background: var(--ok, #34d399);
+  box-shadow: 0 0 8px var(--ok, #34d399);
+}
+
+.agente[data-status='online'] .ponto,
+.agente[data-status='idle'] .ponto {
+  background: var(--accent-hi);
+}
+
+.agente[data-status='error'] .ponto {
+  background: var(--danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .iconeVivo {
+    animation: pulsa 1.8s ease-in-out infinite;
+  }
+  @keyframes pulsa {
+    0%,
+    100% {
+      opacity: 0.7;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}

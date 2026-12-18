@@ -1,0 +1,7 @@
+[Unit]
+Description=Espelha os MDs do repositorio a cada 10 minutos (depois do atualizar-repos)
+[Timer]
+OnCalendar=*:2,12,22,32,42,52
+Persistent=true
+[Install]
+WantedBy=timers.target

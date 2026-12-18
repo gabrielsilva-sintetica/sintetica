@@ -1,5 +1,35 @@
 [
  {
+  "id": "anuncio-avancou",
+  "texto": "You win!",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/anuncio-avancou.m4a",
+  "duracao": 2.13
+ },
+ {
+  "id": "anuncio-ganhou",
+  "texto": "Perfect!",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/anuncio-ganhou.m4a",
+  "duracao": 1.57
+ },
+ {
+  "id": "anuncio-novo",
+  "texto": "Here comes a new challenger!",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/anuncio-novo.m4a",
+  "duracao": 3.3
+ },
+ {
+  "id": "anuncio-perdeu",
+  "texto": "K. O.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/anuncio-perdeu.m4a",
+  "duracao": 1.29
+ },
+ {
+  "id": "anuncio-recuou",
+  "texto": "Round two. Fight!",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/anuncio-recuou.m4a",
+  "duracao": 3.5
+ },
+ {
   "id": "area-arquivo",
   "texto": "Arquivo de bordo.",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-arquivo.m4a",
@@ -72,9 +102,39 @@
   "duracao": 1.65
  },
  {
+  "id": "evento-pedido-vps-pronto",
+  "texto": "Pedido concluído.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/evento-pedido-vps-pronto.m4a",
+  "duracao": 2.29
+ },
+ {
+  "id": "evento-proposta-pronta",
+  "texto": "Proposta pronta.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/evento-proposta-pronta.m4a",
+  "duracao": 1.73
+ },
+ {
+  "id": "evento-tarefa-concluida",
+  "texto": "Tarefa concluída.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/evento-tarefa-concluida.m4a",
+  "duracao": 1.85
+ },
+ {
+  "id": "evento-worker-caiu",
+  "texto": "Worker fora do ar.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/evento-worker-caiu.m4a",
+  "duracao": 1.93
+ },
+ {
   "id": "portal-entrar",
   "texto": "Atravessando o portal.",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/portal-entrar.m4a",
   "duracao": 2.21
+ },
+ {
+  "id": "portal-sair",
+  "texto": "De volta à galáxia.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/portal-sair.m4a",
+  "duracao": 3.1
  }
 ]

@@ -1,8 +1,9 @@
 // Subcomandos da frota do Grok (D1), pelas mesmas funções que a tela e o Vega usam:
 // register_grok_bot, upsert_hosted_agent, list_fleet, post_agent_message, list_agent_messages, talk_to_agent,
 // post_system_notice, list_system_notices.
-//   a2a bot registrar [--slug <s>] [--nome <n>] [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--pai <slug>]
+//   a2a bot registrar [--slug <s>] [--nome <n>] [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--pai <slug>] [--secao-do-projeto <slug>]
 //                     [--projeto <slug>] [--secao "<seção no Grok>"] [--conversa <thread_id>] [--ref <link do bot>] [--descricao <t>]
+//                     [--conta <rótulo>] [--grupo principal|secundaria]
 //   a2a bot agente upsert --tipo claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|deepseek_web|cloud_vm|terminal|other
 //                     --nome "<nome exato do chat ou da tarefa>" [--projeto <slug>] [--ref <link ou id>] [--conta <rótulo>]
 //                     [--onde desktop_app|cli|browser|cloud_vm|colab_vm|api] [--status online|idle|busy|offline|error] [--aposentar] [--slug <s>]
@@ -11,13 +12,14 @@
 //   a2a conversa [--agente <slug>] [--bot <slug>] [--conversa <thread_id>] [--depois <seq>]
 //   a2a falar --agente <slug> | --papel <papel>  --texto "..." [--intencao ...] [--conversa <thread_id>] [--contexto <json>]
 //   a2a aviso update_started|update_done|update_failed|info [--titulo <t>] [--corpo <t>] [--sem-broadcast]
+//   a2a aviso creditos --conta <grok-1|grok-2|...> [--renova <ISO>]   (conta sem créditos: state=limit_reached + aviso; o Atlas troca de grupo)
 //   a2a avisos [--horas <n>]
 //   a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|claude_web|deepseek_web|other --nome "<título do chat>" --url <guia>
 //             --navegador "<Chrome do Grok…>" [--host <máquina>] [--comandante <slug>] [--conta <rótulo>] [--projeto <slug>] [--aposentar]
 //   a2a radio pendentes [--minutos 5]            (corpos e rotas com tráfego novo, com os dados, para escrever o rádio)
 //   a2a radio gravar --json '{"de":"<slug>","para":"<slug|vazio>","projeto":"<slug>","falas":[{"quem","texto","texto_en"}]}'
 //   a2a acesso gravar --rotulo <x> --servico <S> [--conta] [--login] [--senha] [--dois-fatores] [--vault-grok] [--perfil-chrome] [--url] [--usado-para a,b] [--tutorial "..."]
-//   a2a acesso ler --rotulo <x> | --servico <S> | --busca <texto>      a2a acesso listar      (cofre do painel: logins e senhas)
+//   a2a acesso ler --rotulo <x> | --servico <S> | --busca <texto> [--revelar: mostra a senha; sem ele vem mascarada]      a2a acesso listar (sem senha)      (cofre do painel: logins e senhas)
 //   a2a manual gravar --slug <x> [--status homologado] [--conta ...] [--limites ...]   (homologa ou completa uma ficha)
 //   a2a manual [--camada diretor|gerente|agente|fabrica|worker] [--status homologado|candidato]   (Manual de Bordo: quem faz o quê)
 //   a2a despachar [--tipo texto|pesquisa|codigo_simples|imagem_alto_nivel|imagem_volume|video_animacao|upscaling|transformar_arquivo|repo_pontual|codigo_branch|arquitetura_banco_api|front_end|gpu|mudar_painel|maquina_e_logins|criar_bot] [--tarefa "texto"] [--tamanho pequeno|medio|grande]   (quem usar, por quê e como multiplicar)
@@ -30,11 +32,13 @@
 // O bot é sempre o A2A_AGENT_SLUG deste terminal (cada Grok Bot tem o seu). Escrita com o Supabase fora do ar vai
 // para a fila local (a2a fila reenviar).
 
+import { workerLink, workerAbrir, workerListar, andamento } from './comandos-worker-link.js';
+import { executarCursor, executarRepo } from './comandos-cursor.js';
 import fs from 'node:fs';
 import { ErroDeUso } from './dados.js';
 import { escrever, lerEntradaBase } from './comandos-dados.js';
 
-export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual', 'acesso', 'despachar', 'lotacao', 'spider', 'orientacao']);
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'andamento', 'radio', 'manual', 'acesso', 'despachar', 'lotacao', 'spider', 'orientacao', 'repo', 'cursor']);
 
 const texto = (flags, nome) => {
   const v = flags[nome];
@@ -75,7 +79,15 @@ async function bot(ctx, positional, flags) {
       slug: 'slug', nome: 'name', papel: 'role', pai: 'parent', projeto: 'project', secao: 'section',
       conversa: 'origin_thread_id', ref: 'external_ref', descricao: 'description', conta: 'account_label', host: 'host',
     });
+    // a seção do PROJETO onde o bot trabalha (a cidade da galáxia onde a estação dele estaciona); `--secao` é a do Grok
+    const secaoDoProjeto = texto(flags, 'secao-do-projeto');
+    if (secaoDoProjeto !== undefined) p.metadata = { ...(p.metadata ?? {}), section: secaoDoProjeto };
     Object.assign(p, metadados(flags, p));
+    const grupo = texto(flags, 'grupo');
+    if (grupo !== undefined) {
+      if (!['principal', 'secundaria'].includes(grupo)) throw new ErroDeUso('--grupo aceita principal ou secundaria.');
+      p.metadata = { ...(p.metadata ?? {}), grupo };
+    }
     if (!p.slug) p.slug = eu;
     return await escrever(ctx, 'register_grok_bot', p, (x) => ctx.client.registerGrokBot(x));
   }
@@ -93,7 +105,7 @@ async function bot(ctx, positional, flags) {
   }
   if (acao === 'listar') return await frota(ctx, flags);
   throw new ErroDeUso(
-    'Uso: a2a bot registrar [--papel task_bot] [--pai grok-task-giver] [--projeto <slug>] [--secao "<seção>"] [--conversa <thread_id>] | a2a bot agente upsert --tipo claude_code --nome "<nome do chat>" [--ref <id>] [--conta <rótulo>] | a2a bot listar',
+    'Uso: a2a bot registrar [--papel task_bot] [--pai grok-task-giver] [--projeto <slug>] [--secao "<seção no Grok>"] [--secao-do-projeto <slug da seção do projeto>] [--conversa <thread_id>] | a2a bot agente upsert --tipo claude_code --nome "<nome do chat>" [--ref <id>] [--conta <rótulo>] | a2a bot listar',
   );
 }
 
@@ -140,6 +152,18 @@ async function falar(ctx, positional, flags) {
 
 async function aviso(ctx, positional, flags) {
   const [, kind] = positional;
+  if (kind === 'creditos') {
+    // Créditos esgotados numa conta: marca limit_reached (com a data de renovação) e avisa os bots.
+    const conta = texto(flags, 'conta');
+    if (!conta) throw new ErroDeUso('Uso: a2a aviso creditos --conta <grok-1|grok-2|...> [--renova <ISO>] [--corpo "..."]');
+    const renova = texto(flags, 'renova') ?? null;
+    const estado = await ctx.client.setAccountState(conta, 'limit_reached', renova);
+    const aviso = await escrever(ctx, 'post_system_notice', {
+      kind: 'info', title: `Créditos esgotados na conta ${conta}`, by: ctx.config.agentSlug,
+      body: texto(flags, 'corpo') ?? `A conta ${conta} ficou sem créditos${renova ? ` (renova em ${renova})` : ''}. O Atlas troca o grupo ativo.`,
+    }, (x) => ctx.client.postSystemNotice(x));
+    return { saida: { conta: estado, aviso: aviso.saida ?? aviso } };
+  }
   const KINDS = ['update_started', 'update_done', 'update_failed', 'info'];
   if (!KINDS.includes(kind)) throw new ErroDeUso(`Uso: a2a aviso ${KINDS.join('|')} [--titulo "..."] [--corpo "..."] [--sem-broadcast]`);
   const p = mapear({ kind }, flags, { titulo: 'title', corpo: 'body' });
@@ -151,6 +175,9 @@ async function aviso(ctx, positional, flags) {
 /** Chat de IA numa guia de navegador. Comandante padrão = este bot (A2A_AGENT_SLUG). */
 async function worker(ctx, positional, flags) {
   const [, acao] = positional;
+  if (acao === 'link') return await workerLink(ctx, positional, flags, escrever);
+  if (acao === 'abrir') return await workerAbrir(ctx, positional, flags);
+  if (acao === 'listar') return await workerListar(ctx, flags);
   if (acao !== 'upsert') throw new ErroDeUso('Uso: a2a worker upsert --tipo chatgpt_web --nome "<título do chat>" --url <guia> --navegador "<navegador>" [--host <máquina>]');
   const p = metadados(flags, mapear(await lerEntradaBase(flags, positional), flags, {
     tipo: 'kind', nome: 'name', url: 'tab_url', navegador: 'browser', host: 'host', comandante: 'commander',
@@ -180,7 +207,14 @@ async function radio(ctx, positional, flags) {
   throw new ErroDeUso(`Uso: a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{"de":"<slug>","falas":[{"quem":"<slug>","texto":"...","texto_en":"..."}]}'`);
 }
 
-/** Cofre de acessos: gravar (só completa, nunca apaga), ler e listar, com a senha. */
+/** Percorre a resposta do cofre ({itens:[...]}, uma lista ou um item) e aplica `f` a cada acesso. */
+const porAcesso = (r, f) => (Array.isArray(r?.itens) ? { ...r, itens: r.itens.map(f) } : Array.isArray(r) ? r.map(f) : r && typeof r === 'object' ? f(r) : r);
+/** listar nunca mostra a senha: só avisa se existe (03/11/2026, pedido do Gabriel: a senha não pode sair em texto puro numa listagem). */
+const semSenha = (a) => { if (!a || typeof a !== 'object' || !('senha' in a)) return a; const { senha, ...resto } = a; return { ...resto, tem_senha: !!senha }; };
+/** ler mascara a senha por padrão; `--revelar` mostra. */
+const mascarada = (a) => (a && typeof a === 'object' && a.senha ? { ...a, senha: '***  (use --revelar para ver)' } : a);
+
+/** Cofre de acessos: gravar (só completa, nunca apaga), ler (senha mascarada; --revelar mostra) e listar (sem senha). */
 async function acesso(ctx, positional, flags) {
   const [, acao] = positional;
   if (acao === 'gravar') {
@@ -195,10 +229,11 @@ async function acesso(ctx, positional, flags) {
   if (acao === 'ler') {
     const p = mapear({}, flags, { rotulo: 'rotulo', servico: 'servico', busca: 'busca' });
     if (!p.rotulo && !p.servico && !p.busca) throw new ErroDeUso('Informe --rotulo, --servico ou --busca.');
-    return { saida: await ctx.client.acessoLer(p) };
+    const r = await ctx.client.acessoLer(p);
+    return { saida: flags.revelar ? r : porAcesso(r, mascarada) };
   }
-  if (acao === 'listar') return { saida: await ctx.client.acessoListar({}) };
-  throw new ErroDeUso('Uso: a2a acesso gravar --rotulo <x> --servico <S> [--senha ...] [--tutorial "..."] | a2a acesso ler --rotulo <x> | a2a acesso listar');
+  if (acao === 'listar') return { saida: porAcesso(await ctx.client.acessoListar({}), semSenha) };
+  throw new ErroDeUso('Uso: a2a acesso gravar --rotulo <x> --servico <S> [--senha ...] [--tutorial "..."] | a2a acesso ler --rotulo <x> [--revelar] | a2a acesso listar');
 }
 
 async function metricas(ctx, flags) {
@@ -220,8 +255,14 @@ async function tempo(ctx, positional, flags) {
 
 export async function executarFrota(comando, positional, flags, ctx) {
   switch (comando) {
+    case 'repo':
+      return await executarRepo(ctx, positional, flags);
+    case 'cursor':
+      return await executarCursor(ctx, positional, flags);
     case 'metricas':
       return await metricas(ctx, flags);
+    case 'andamento':
+      return await andamento(ctx, positional, flags, escrever);
     case 'worker':
       return await worker(ctx, positional, flags);
     case 'radio':

@@ -59,3 +59,4 @@ export {
   desenharMonogramaFavicon,
 } from './aba';
 export * from './distilla';
+export * from './atlas';

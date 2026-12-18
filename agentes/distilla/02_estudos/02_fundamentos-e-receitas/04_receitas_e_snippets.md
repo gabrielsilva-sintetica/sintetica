@@ -176,7 +176,7 @@ Cada linha cita a memória em `docs/memorias/`. O que é método de fila, banco,
 | Distilla: entrega de peça | download pelo link compartilhado do ChatGPT por script (`scripts/pecas/baixar_link_compartilhado.py`: original em `public_content/enc/<base64>`) | `cargo fmt -p painel-api` reformata arquivo de ninguém: desfazer | `2026-10-30--claude-code--distilla.md` |
 | Transição entre ambientes | `viajar({de,para,foco})` em `lib/viagem/`, dobra em canvas com `tunel.webp` e `moldura.webp`, `ViagemDoShell` com View Transition e prefetch; novo portal chama `viajar` e marca `pronto:true` em `lib/viagem/ambientes.ts` | o navegador de pré-visualização roda a rAF devagar: não é medida de fps | `2026-10-31--claude-code--transicoes-jogo.md` |
 
-**Corpo novo da galáxia sem deploy (máquina viva, 31/10).** Um corpo que nasce de dado novo (seção de projeto, estação de projeto novo) não entra pelo catálogo estático: a máquina da VPS publica a pirâmide no bucket `galaxia-lod` (contrato `docs/integracoes/niveis-de-detalhe.md`) e grava `indice.json`; a tela só precisa desenhar `CorpoEmNiveis corpo="secoes/<projeto>--<secao>"`, que cai no desenho próprio enquanto o manifesto não existe. O brief da peça sai do dado real (metáfora pelo que a seção faz, `services/maquina-viva/src/brief.mjs`) e os outros 7 blocos PromptLens são fixos na família da fábrica. Memória `2026-10-31--claude-code--maquina-viva-galaxia.md`. O que a seção faz de verdade vem de uma leitura do repositório pelo Cloud Cursor (resumo de até 700 caracteres, em inglês, que entra no SUBJECT), não de arquivos puxados para o prompt. Processo completo: `docs/integracoes/maquina-viva.md`.
+**Corpo novo da galáxia sem deploy (máquina viva, 31/10).** Um corpo que nasce de dado novo (seção de projeto, estação de projeto novo) não entra pelo catálogo estático: a máquina da VPS publica a pirâmide no bucket `galaxia-lod` (contrato `docs/integracoes/niveis-de-detalhe.md`) e grava `indice.json`; a tela só precisa desenhar `CorpoEmNiveis corpo="secoes/<projeto>--<secao>"`, que cai no desenho próprio enquanto o manifesto não existe. O brief da peça sai do dado real (metáfora pelo que a seção faz, `services/maquina-viva/src/brief.mjs`) e os outros 7 blocos PromptLens são fixos na família da fábrica. Memória `2026-10-31--claude-code--maquina-viva-galaxia.md`. O que a seção faz de verdade vem de uma leitura do repositório pelo Cursor, só pela CLI via fila `cursor-leitura` (resumo de até 700 caracteres, em inglês, que entra no SUBJECT), não de arquivos puxados para o prompt. Processo completo: `docs/integracoes/maquina-viva.md`.
 
 ## 15. SVG grande com câmera no celular: o que não pôr no toque
 Lição da galáxia (`GalaxiaDaFrota.tsx`, `PecaVisual.tsx`, `galaxia.module.css`): com `pointer: coarse`, (1) nada de `will-change: transform`
@@ -225,6 +225,16 @@ Visualização com corpos dentro de corpos (seção no planeta, agente na seçã
 - **Clique na parte** abre o painel dela no mesmo lugar do painel do projeto, com voltar (`ChevronLeft`) e fechar; a câmera não anda. A lista de partes no painel também abre cada uma (botão, não `<details>`).
 - **Rolagem dentro do painel lateral**: filhos com `flex-shrink: 0`, senão as faixas com `-webkit-line-clamp` encolhem até sumir o texto.
 - Ícone por tipo de parte (lucide): admin `LayoutDashboard`, app `Smartphone`, site `Globe`, API `Server`, portal `DoorOpen`, agente `Bot`, pacote `Package`, infra `Cpu`, obra `Construction`.
+
+## 22. Arte de seção de projeto: estrutura no terreno com o dado real (fábrica de peças, GVI, 1/11)
+O Gabriel reprovou "bolinha de projeto": a construção de cada seção tem de ter ligação com o projeto, a empresa e o que a Sintetica faz. Receita:
+```bash
+python3 scripts/pecas/fabrica.py novo --id secao-<p>--<s> --corpo secoes/<p>--<s> --familia terreno --projeto <p>   --caixa x0,y0,x1,y1 --escala regiao|cidade|complexo|obra --elemento secao --sujeito "<estrutura com o dado real>" --porque "..."
+sh scripts/pecas/fabrica_lote.sh secao-<p>--<s>      # vista por img2img do recorte da superfície → detalhe → mescla → alfa borda → bucket
+```
+- O sujeito sai de `painel.project_sections` (resumo, porquê, pastas) e de `contexto/projetos/<projeto>.md` (números reais: 350 visitantes, ~4.700 associados, quatro tipos de parceiro), e termina com o farol da Sintetica (pilar triangular violeta, sem letras). Sem dado, a metáfora por tipo só entra como último recurso. Exemplos prontos: `scripts/pecas/secoes_com_dado_real.py`.
+- Escala pelo tamanho da seção: região, cidade (150+ arquivos), complexo, obra (planejada, sem código: terreno nivelado, fundações, guindastes apagados).
+- Conferência: folha de contato sobre magenta (`conferir-magenta.jpg` de cada peça) e a tela com a busca da galáxia (voa até a seção).
 
 ## Conceitos do índice
 

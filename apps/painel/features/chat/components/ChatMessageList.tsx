@@ -4,7 +4,7 @@
 // Rola só a própria caixa (scrollTop), nunca com scrollIntoView: ele rolava também a página e as caixas de fora, o
 // layout inteiro subia durante a resposta e as rolagens suaves empilhadas a cada pedaço de texto travavam a tela
 // (Gabriel, 2026-10-30). Acompanha o fim só quando quem lê já está no fim: dá para subir e ler enquanto o Vega escreve.
-import React, { useRef, useLayoutEffect } from 'react';
+import React, { useCallback, useRef, useLayoutEffect } from 'react';
 import { ChatMessage } from '../types';
 import { ChatMessageItem } from './ChatMessageItem';
 import { EmptyChatState } from './EmptyChatState';
@@ -36,6 +36,12 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   projeto,
   projetoSlug,
 }) => {
+  // Botões com identidade fixa (a mensagem memorizada não é redesenhada à toa) que sempre chamam a versão mais recente.
+  const ultimos = useRef({ onApproveConfirmation, onRejectConfirmation, onOpenPacket });
+  ultimos.current = { onApproveConfirmation, onRejectConfirmation, onOpenPacket };
+  const aprovar = useCallback((id: string) => ultimos.current.onApproveConfirmation(id), []);
+  const recusar = useCallback((id: string) => ultimos.current.onRejectConfirmation(id), []);
+  const abrirPacket = useCallback((codigo: string) => ultimos.current.onOpenPacket(codigo), []);
   const caixaRef = useRef<HTMLDivElement>(null);
   /** quem lê está no fim (ou perto): a caixa acompanha o texto novo */
   const noFim = useRef(true);
@@ -78,9 +84,9 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
           <ChatMessageItem
             key={message.id}
             message={message}
-            onApproveConfirmation={onApproveConfirmation}
-            onRejectConfirmation={onRejectConfirmation}
-            onOpenPacket={onOpenPacket}
+            onApproveConfirmation={aprovar}
+            onRejectConfirmation={recusar}
+            onOpenPacket={abrirPacket}
           />
         ))}
 

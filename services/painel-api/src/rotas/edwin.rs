@@ -98,6 +98,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/edwin/{id}/enviar", post(enviar))
         .route("/edwin/{id}/planejar", post(planejar_agora))
         .route("/edwin/{id}/executar", post(executar))
+        .route("/edwin/{id}/cancelar", post(cancelar))
         .route("/edwin/blocos/{id}", patch(atualizar_bloco))
 }
 
@@ -174,6 +175,61 @@ async fn atualizar(
     Ok(Json(
         chamar(&state, "edwin_upsert", Value::Object(p)).await?,
     ))
+}
+
+// ---------------------------------------------------------------- cancelar
+/// Cancela o pedido (pedido do Gabriel, 2026-11-02): a função `edwin_cancel` encerra e limpa o banco e devolve os
+/// arquivos do Storage, que são apagados aqui. Vale em qualquer estado; cancelar de novo não faz mal.
+async fn cancelar(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+    u: Option<Extension<UsuarioDaSessao>>,
+) -> Result<Json<Value>, AppError> {
+    uuid_de(&id)?;
+    let por = u
+        .map(|Extension(u)| u.username.to_lowercase())
+        .unwrap_or_else(|| "human".into());
+    let mut r = chamar(&state, "edwin_cancel", json!({ "id": id, "by": por })).await?;
+    let caminhos: Vec<String> = r["paths"]
+        .as_array()
+        .map(|l| l.iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
+        .unwrap_or_default();
+    let apagados = apagar_do_storage(&state, &caminhos).await?;
+    r["arquivos_apagados"] = json!(apagados);
+    Ok(Json(r))
+}
+
+/// Apaga arquivos do bucket dos anexos (API do Storage; apagar a linha em `storage.objects` deixaria o arquivo órfão).
+async fn apagar_do_storage(state: &AppState, caminhos: &[String]) -> Result<usize, AppError> {
+    if caminhos.is_empty() {
+        return Ok(0);
+    }
+    let (Some(base), Some(chave)) = (
+        state.config.radio.storage_url.as_deref(),
+        state.config.radio.storage_key.as_deref(),
+    ) else {
+        return Err(AppError::Unavailable(
+            "O Storage não está configurado (SUPABASE_URL e SUPABASE_SERVICE_KEY): o pedido foi cancelado, os arquivos ficaram".to_string(),
+        ));
+    };
+    let r = state
+        .http
+        .delete(format!("{base}/storage/v1/object/{BUCKET_DE_ANEXOS}"))
+        .bearer_auth(chave)
+        .header("apikey", chave)
+        .json(&json!({ "prefixes": caminhos }))
+        .timeout(std::time::Duration::from_secs(30))
+        .send()
+        .await
+        .map_err(|e| AppError::UpstreamFailed(format!("Storage: {e}")))?;
+    if !r.status().is_success() {
+        return Err(AppError::UpstreamFailed(format!(
+            "Storage não apagou os arquivos (HTTP {}): o pedido foi cancelado, os arquivos ficaram",
+            r.status().as_u16()
+        )));
+    }
+    let v: Value = r.json().await.unwrap_or(Value::Null);
+    Ok(v.as_array().map(Vec::len).unwrap_or(caminhos.len()))
 }
 
 // ---------------------------------------------------------------- gravação em partes
@@ -394,6 +450,9 @@ async fn enviar(
 ) -> Result<Json<Value>, AppError> {
     uuid_de(&id)?;
     let pedido = chamar(&state, "edwin_get", json!({ "id": id })).await?;
+    if texto(&pedido, "status") == "cancelado" {
+        return Err(AppError::Conflict("Este pedido foi cancelado".into()));
+    }
     let titulo = texto(&pedido, "title").to_string();
     let sem_audio = pedido["audio_parts"]
         .as_array()

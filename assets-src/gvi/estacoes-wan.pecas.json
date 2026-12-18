@@ -1,0 +1,24 @@
+[
+ {
+  "dtype": "fp16",
+  "lado": 704,
+  "frames": 73,
+  "passos": 25,
+  "ultimo": true,
+  "seed": 7,
+  "nome": "estacao-k2con-parcerias",
+  "imagem": "/content/in/gvi/estacao-k2con-parcerias.png",
+  "prompt": "Looping animated plate of the attached sci-fi space station, a calm living heartbeat of light. SUBJECT: the same station exactly as in the image, a vertical tower station with a glowing violet crystal heart inside the central sphere, docked ships on the left and right arms and a wide hangar base. COMPOSITION: station centered at the exact same position, size and angle as the image, fixed locked camera, pure black background #000000 filling the frame, 1:1. LIGHT: only light moves, the violet crystal heart pulses softly, teal light conduits along the arms and the tower flow in slow pulses toward the core, the hangar base windows breathe gently, small navigation beacons on the antenna tips blink slowly. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #5eead4. REGISTER: premium photoreal sci-fi space concept art, same family as the fleet's stations and planets, 3 seconds, seamless loop, last frame identical to the first. AVOID: camera movement, zoom, rotation of the station, morphing, new objects, ships flying away, colored noise or blocks in the black background, stars, text, logo, watermark, cartoon look."
+ },
+ {
+  "dtype": "fp16",
+  "lado": 704,
+  "frames": 73,
+  "passos": 25,
+  "ultimo": true,
+  "seed": 7,
+  "nome": "estacao-iocus-webapp",
+  "imagem": "/content/in/gvi/estacao-iocus-webapp.png",
+  "prompt": "Looping animated plate of the attached sci-fi space station, a calm living heartbeat of light. SUBJECT: the same station exactly as in the image, a wide ring station with a violet glowing portal at its center, four glass domes and small ships parked inside the ring. COMPOSITION: station centered at the exact same position, size and angle as the image, fixed locked camera, pure black background #000000 filling the frame, 1:1. LIGHT: only light moves, the violet portal ring glows and swirls softly, the four glass domes shimmer with inner violet light, teal window strips along the ring pulse in slow sequence, small navigation beacons on the antenna tips blink slowly. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #5eead4. REGISTER: premium photoreal sci-fi space concept art, same family as the fleet's stations and planets, 3 seconds, seamless loop, last frame identical to the first. AVOID: camera movement, zoom, rotation of the station, morphing, new objects, ships flying away, colored noise or blocks in the black background, stars, text, logo, watermark, cartoon look."
+ }
+]

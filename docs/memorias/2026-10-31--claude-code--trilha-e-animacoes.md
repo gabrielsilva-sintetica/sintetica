@@ -22,7 +22,7 @@
 - Worktree sem `node_modules`: junctions para o da main, **exceto `@painel`**, que aponta para `packages/` do próprio worktree.
 
 ## 4. Como continuar
-1. Vozes que faltam: `python -I -u scripts/pecas/vozes_de_bordo.py` (pula as boas, refaz as longas e as que faltam); depois commit de `lib/vozes-geradas.json` e push na main. Em 31/10 às 2h estavam no ar só Galáxia, Universo e Comando; o script seguia rodando no PC (log no scratchpad da sessão).
+1. Vozes que faltam: `python -I -u scripts/pecas/vozes_de_bordo.py` (pula as boas, refaz as longas e as que faltam); depois commit de `lib/vozes-geradas.json` e push na main. Completo em 02/11 (78279364): 23 vozes (12 áreas, 2 portais, eventos da VPS, 5 anúncios); 10 vieram do executor da VPS (pedido 3cabf78a). A cota gratuita do TTS zera por dia: o que bater 429 fica para o dia seguinte.
 2. Mais faixas: variações em `AREAS` e `python -I scripts/pecas/musica_em_lote.py --juntas 6`.
 3. Pedidos para a VPS (vozes de eventos, filtro que segue a aproximação do portal, pílula do Antigravity, `--batida`): seção "Para a VPS" do MD de execução.
 

@@ -9,6 +9,7 @@
 4. **Escolha o mais barato que resolve:** CPU primeiro; GPU só quando o script usa GPU; `high_mem` só se faltar memória. Veja `a2a-colab.sh unidades` antes de jobs longos.
 5. **Scripts têm de ser retomáveis:** use `Checkpoint` (pule o que já foi feito) e `progresso()`. Reexecutar o mesmo job (mesmo `log.path`) retoma do último checkpoint empurrado.
 6. **Segredos:** nenhum no job, no repositório, no log ou na linha de comando. `GITHUB_TOKEN` (e, se o Gabriel autorizar, `A2A_SUPABASE_URL`/`A2A_SUPABASE_KEY`) ficam no ambiente de quem dispara; vão para a VM em arquivo temporário apagado pelo runner e **não chegam ao seu script**.
+6a. **VM ligada à tarefa:** reporte com `a2a colab job upsert <sessao> --estado running --registro <registro_id>`; a VM fica ligada até o fim da tarefa (o Atlas e a próxima máquina contam com ela na troca de conta do Grok).
 7. **Não deixe sessão ociosa** (gasta CU e o plano grátis a derruba). Ao terminar: `trazer` o que precisa, confirme que o log chegou ao GitHub e `parar`.
 8. Falha de ferramenta (login do Colab expirou, sem CU, sem GPU disponível): avise o Gabriel na hora, em mensagem própria, com o comando que falhou.
 

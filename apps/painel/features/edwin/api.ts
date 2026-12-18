@@ -3,7 +3,7 @@
 import { apiRequest } from '../../lib/http';
 import { ehLinha, linhas, listaDeTexto, numeroOu, texto, textoOu, type Linha } from '../../lib/valores';
 
-export type EstadoDoPedido = 'gravando' | 'enviado' | 'no_diretor' | 'transcrevendo' | 'transcrito' | 'planejando' | 'pronto' | 'erro';
+export type EstadoDoPedido = 'gravando' | 'enviado' | 'no_diretor' | 'transcrevendo' | 'transcrito' | 'planejando' | 'pronto' | 'erro' | 'cancelado';
 export type TipoDeBloco = 'tarefa' | 'demanda' | 'crm' | 'cliente' | 'proposta' | 'drive' | 'chat' | 'diretor' | 'nota';
 export type EstadoDoBloco = 'proposto' | 'executando' | 'feito' | 'descartado' | 'erro';
 export type OrigemDoEdwin = 'pagina' | 'flutuante' | 'cliente' | 'crm' | 'chat' | 'projeto' | 'demanda';
@@ -62,7 +62,7 @@ export interface PedidoDoEdwin {
   block_counts: { total: number; proposto: number; feito: number; executando: number };
 }
 
-const ESTADOS: EstadoDoPedido[] = ['gravando', 'enviado', 'no_diretor', 'transcrevendo', 'transcrito', 'planejando', 'pronto', 'erro'];
+const ESTADOS: EstadoDoPedido[] = ['gravando', 'enviado', 'no_diretor', 'transcrevendo', 'transcrito', 'planejando', 'pronto', 'erro', 'cancelado'];
 const TIPOS: TipoDeBloco[] = ['tarefa', 'demanda', 'crm', 'cliente', 'proposta', 'drive', 'chat', 'diretor', 'nota'];
 const ESTADOS_DO_BLOCO: EstadoDoBloco[] = ['proposto', 'executando', 'feito', 'descartado', 'erro'];
 
@@ -178,6 +178,7 @@ export const NOME_DO_ESTADO: Record<EstadoDoPedido, string> = {
   planejando: 'Edwin planejando',
   pronto: 'Blocos prontos',
   erro: 'Erro',
+  cancelado: 'Cancelado',
 };
 
 export const TIPOS_DE_BLOCO: { id: TipoDeBloco; nome: string; quem: 'painel' | 'vega' }[] = [
@@ -201,7 +202,7 @@ export function agruparBlocos(blocos: BlocoDoEdwin[]) {
 export function boletimDoEdwin(pedidos: Pick<PedidoDoEdwin, 'status' | 'block_counts' | 'audio_ms'>[]) {
   return {
     viagens: pedidos.length,
-    andamento: pedidos.filter((p) => p.status !== 'pronto' && p.status !== 'erro').length,
+    andamento: pedidos.filter((p) => p.status !== 'pronto' && p.status !== 'erro' && p.status !== 'cancelado').length,
     esperando: pedidos.reduce((n, p) => n + p.block_counts.proposto, 0),
     feitos: pedidos.reduce((n, p) => n + p.block_counts.feito, 0),
     audioMs: pedidos.reduce((n, p) => n + p.audio_ms, 0),
@@ -287,4 +288,12 @@ export function linkDoEdwin(o: { origem?: OrigemDoEdwin; cliente?: string | null
   if (o.negocio) q.set('negocio', o.negocio);
   const s = q.toString();
   return s ? `/edwin?${s}` : '/edwin';
+}
+
+/** Cancela o pedido em qualquer estado: encerra, limpa o que ele guardou (banco e Storage) e tira a cápsula da fila. */
+export function cancelarPedido(id: string) {
+  return apiRequest<{ id: string; status: EstadoDoPedido; arquivos_apagados: number; blocos_apagados: number }>(
+    `edwin/${encodeURIComponent(id)}/cancelar`,
+    { method: 'POST' },
+  );
 }

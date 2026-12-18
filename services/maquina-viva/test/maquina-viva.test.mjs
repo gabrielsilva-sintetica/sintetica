@@ -99,37 +99,44 @@ test('seções no formato do cartão do banco (list_project_sections): projeto a
   assert.match(metaforaDe({ tipoSecao: 'portal', nome: 'Portal' }), /gate complex/);
 });
 
-import { contasDoCursor, lerRepositorio, pedidoDeLeitura, resumoDaLeitura } from '../src/cursor.mjs';
+import { lerRepositorio, nomeDoClone, pastaDoClone, pedidoDeLeitura, resumoDaLeitura } from '../src/cursor.mjs';
 import { decidirOnde, medirMaquina } from '../src/capacidade.mjs';
 import { arquivarFinalizados, produzir } from '../src/ciclo.mjs';
 
-const resposta = (status, corpo) => ({ status, ok: status < 300, text: async () => (typeof corpo === 'string' ? corpo : JSON.stringify(corpo)) });
-
-test('cursor: contas na ordem (cursor-2 primeiro); cria o Cloud Agent em leitura, espera o run e devolve o resultado', async () => {
-  assert.deepEqual(contasDoCursor({ CURSOR_API_KEY: 'a', CURSOR_API_KEY_SINTETICA: 'b' }).map((c) => c.rotulo), ['cursor-2', 'cursor-1']);
+test('cursor: pede cursor-leitura na fila (nunca a API do Cursor), espera e devolve só o último bloco do resultado', async () => {
   const chamadas = [];
-  const f = async (url, o) => {
-    chamadas.push(`${o.method} ${url.replace('https://api.cursor.com', '')}`);
-    if (o.method === 'POST') return resposta(200, { agent: { id: 'bc-123456' }, run: { id: 'run1', status: 'RUNNING' } });
-    return resposta(200, { id: 'run1', status: 'FINISHED', result: 'A trade hub with many roads.', durationMs: 21000 });
-  };
-  const r = await lerRepositorio({ repo: 'gabrielsilva-sintetica/k2con', pedido: 'leia', nome: 'Leitura: x', esperarS: 5, passoMs: 1, env: { CURSOR_API_KEY: 'k' }, fetchImpl: f });
-  assert.deepEqual(r, { ok: true, texto: 'A trade hub with many roads.', conta: 'cursor-1', agente: 'bc-123456', segundos: 21 });
-  assert.deepEqual(chamadas, ['POST /v1/agents', 'GET /v1/agents/bc-123456/runs/run1']);
+  let olhadas = 0;
+  const sb = { rpc: async (fn, p) => {
+    chamadas.push([fn, p]);
+    if (fn === 'vps_pedido_criar') return { id: 'ped-1', estado: 'fila' };
+    olhadas += 1;
+    return olhadas < 2 ? { estado: 'rodando' } : { estado: 'feito', modelo: 'composer-2.5-fast (cursor-2)', saida: ['Exploring the folder.', '', 'A partner portal with many screens, v0.2.'].join(String.fromCharCode(10)) };
+  } };
+  const r = await lerRepositorio({ sb, pedido: 'leia', nome: 'Leitura: x', corpo: 'secoes/k2con--x', esperarS: 5, passoMs: 1, dormirImpl: async () => {} });
+  assert.deepEqual(r, { ok: true, texto: 'A partner portal with many screens, v0.2.', conta: 'cursor-2', agente: 'ped-1', segundos: r.segundos });
+  const criar = chamadas[0][1];
+  assert.deepEqual([chamadas[0][0], criar.agente, criar.repo, criar.ref.tipo, criar.pedido_por], ['vps_pedido_criar', 'edwin', 'sintetica', 'cursor-leitura', 'maquina-viva']);
 });
 
-test('cursor: 402 da primeira conta passa para a próxima; sem chave não chama nada', async () => {
-  const usadas = [];
-  const f = async (url, o) => {
-    usadas.push(o.headers.authorization);
-    return o.method === 'POST' && o.headers.authorization === 'Bearer b' ? resposta(402, 'usage_limit_exceeded') : resposta(200, { agent: { id: 'bc-abcdef' }, run: { id: 'r', status: 'FINISHED', result: 'ok texto' } });
-  };
-  const r = await lerRepositorio({ repo: 'o/r', pedido: 'p', nome: 'n', esperarS: 1, passoMs: 1, env: { CURSOR_API_KEY_SINTETICA: 'b', CURSOR_API_KEY: 'a' }, fetchImpl: f });
-  assert.equal(r.conta, 'cursor-1');
-  assert.deepEqual(usadas, ['Bearer b', 'Bearer a']);
-  assert.equal((await lerRepositorio({ repo: 'o/r', pedido: 'p', nome: 'n', env: {}, fetchImpl: () => assert.fail('não devia chamar') })).ok, false);
-  assert.match(pedidoDeLeitura({ tipo: 'secao', nome: 'Admin', projetoNome: 'IOCUS', caminhos: ['apps/admin'] }), /apps\/admin.*Admin.*IOCUS/);
-  assert.equal(resumoDaLeitura('a\n\n  b'.repeat(400)).length, 700);
+test('cursor: pedido que falha, erro, ou que não volta no prazo, devolve erro (o brief segue com o dado do banco)', async () => {
+  assert.match((await lerRepositorio({ sb: { rpc: async () => { throw new Error('fila fora'); } }, pedido: 'p', nome: 'n', corpo: 'c' })).erro, /não consegui pedir.*fila fora/);
+  const erro = { rpc: async (fn) => (fn === 'vps_pedido_criar' ? { id: 'x' } : { estado: 'erro', erro: 'limite' }) };
+  assert.match((await lerRepositorio({ sb: erro, pedido: 'p', nome: 'n', corpo: 'c', passoMs: 1, dormirImpl: async () => {} })).erro, /terminou em erro: limite/);
+  const preso = { rpc: async (fn) => (fn === 'vps_pedido_criar' ? { id: 'y' } : { estado: 'fila' }) };
+  const r = await lerRepositorio({ sb: preso, pedido: 'p', nome: 'n', corpo: 'c', esperarS: 0.01, passoMs: 1, dormirImpl: async () => { await new Promise((ok) => setTimeout(ok, 20)); } });
+  assert.match(r.erro, /não voltou em/);
+});
+
+test('cursor: clone da VPS pelo nome do repositório (como a varredura) e pedido com o caminho absoluto', () => {
+  assert.equal(nomeDoClone('https://github.com/gabrielsilva-aureacustodia/AureaCustodiaMVP'), 'AureaCustodiaMVP');
+  assert.equal(nomeDoClone('https://github.com/iocusapp/iocus.git/'), 'iocus');
+  const reposDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mv-repos-'));
+  fs.mkdirSync(path.join(reposDir, 'k2con', '.git'), { recursive: true });
+  assert.equal(pastaDoClone({ reposDir, raiz: '/x' }, 'https://github.com/gabrielsilva-sintetica/k2con'), path.join(reposDir, 'k2con'));
+  assert.equal(pastaDoClone({ reposDir, raiz: '/x' }, 'https://github.com/o/nao-clonado'), null);
+  assert.equal(pastaDoClone({ reposDir, raiz: '/x' }, null), null);
+  assert.match(pedidoDeLeitura({ tipo: 'secao', nome: 'Admin', projetoNome: 'IOCUS', caminhos: ['apps/admin'] }, '/r/iocus'), /\/r\/iocus\/apps\/admin.*Admin.*IOCUS/);
+  assert.equal(resumoDaLeitura(['intro', '', 'x'.repeat(900)].join(String.fromCharCode(10))).length, 700);
 });
 
 test('capacidade: VPS com folga gera aqui; sem folga e com Colab livre aponta o Colab; sem nada adia', () => {
@@ -161,15 +168,78 @@ test('produzir: lê o repositório pelo Cursor, escreve o brief com a leitura, f
     fabricar: async (d, sujeito) => { sujeitos.push(sujeito); return { ok: true, arquivo: '/x/final-alfa.png', gerador: 'gpt', ampliador: 'real-esrgan-x4plus', pedidoVista: null }; },
     publicar: async () => ({ ok: true, manifesto: { versao: '2026-10-31a', zMax: 3, niveis: { 0: 'inteiro' } } }),
   };
-  const cfg = { leituraCursor: true, leituraEsperaS: 10, cursorEnv: {}, brief: 'codigo', supabaseUrl: 'https://s', bucket: 'galaxia-lod' };
+  const reposDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mv-repos-'));
+  fs.mkdirSync(path.join(reposDir, 'k2con', '.git'), { recursive: true });
+  const cfg = { leituraCursor: true, leituraEsperaS: 10, reposDir, raiz: reposDir, slug: 'maquina-viva', brief: 'codigo', supabaseUrl: 'https://s', bucket: 'galaxia-lod' };
   const [d] = desejados(PROJETOS, SECOES, CATALOGO).filter((x) => x.tipo === 'secao');
   d.repoUrl = 'https://github.com/gabrielsilva-sintetica/k2con';
-  const ler = async () => ({ ok: true, texto: 'A partner portal with many small partner offices around one big plaza.', conta: 'cursor-1', agente: 'bc-1' });
+  const ler = async () => ({ ok: true, texto: 'A partner portal with many small partner offices around one big plaza.', conta: 'cursor-2', agente: 'ped-1' });
   const r = await produzir(cfg, { sb, linha, frota, log: () => {} }, d, { ler, indice: { corpos: {} } });
   assert.equal(r.ok, true);
   assert.match(sujeitos[0], /partner portal with many small partner offices/);
   const final = gravados.filter(([fn]) => fn === 'galaxia_peca_gravar').at(-1)[1];
   assert.equal(final.estado, 'pronta');
-  assert.match(final.descritor.leituraPor, /cloud-cursor:cursor-1:bc-1/);
-  assert.ok(eventos.some((e) => /Repositório lido pelo Cloud Cursor/.test(e)));
+  assert.match(final.descritor.leituraPor, /cursor-cli:cursor-2:ped-1/);
+  assert.ok(eventos.some((e) => /Repositório lido pelo Cursor \(CLI, cursor-2\)/.test(e)));
+});
+
+import { hash as hashDaMaquina, texturaDoProjeto, lerTexturas, arquivoDaTextura } from '../src/textura.mjs';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+test('textura: o hash é o mesmo do galaxia.ts (extraído do código real) e a escolha segue a da galáxia', () => {
+  const raiz = fileURLToPath(new URL('../../..', import.meta.url));
+  const fonte = fs.readFileSync(`${raiz}/apps/painel/features/agentes/frota/galaxia.ts`, 'utf8');
+  const corpo = fonte.match(/export function hash\(t: string\): number \{([\s\S]*?)\n\}/)[1];
+  const dagalaxia = new Function('t', corpo);
+  for (const s of ['superficie:teste', 'superficie:novo-cliente', 'superficie:k2con', 'superficie:x']) assert.equal(hashDaMaquina(s), dagalaxia(s));
+  const tex = lerTexturas(raiz);
+  assert.ok(tex.proprias.includes('k2con') && tex.proprias.includes('iocus'));
+  assert.equal(texturaDoProjeto('k2con', tex), 'k2con');
+  const n = texturaDoProjeto('cliente-que-nao-existe', tex);
+  assert.match(n, /^[1-9]$/);
+  assert.ok(fs.existsSync(`${raiz}/${arquivoDaTextura(n)}`), 'a textura genérica escolhida existe no painel');
+});
+
+import { ampliarNoColab, PEDIDO_AO_COLAB } from '../src/colab.mjs';
+import os from 'node:os';
+import path from 'node:path';
+
+test('colab: sobe a vista ao Drive, pede ao colab-vm e devolve a ampliada quando ela aparece na saída', async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'mv-colab-'));
+  const vista = path.join(pasta, 'vista.png');
+  fs.writeFileSync(vista, 'png-da-vista');
+  const cfg = { pasta, raiz: pasta, python: 'py', driveEnv: {}, colabAgente: 'colab-vm', colabEsperaMin: 1, colabPassoS: 1, slug: 'maquina-viva' };
+  const pedidos = [];
+  const sb = { rpc: async (fn, p) => { pedidos.push([fn, p]); return {}; } };
+  const comandos = [];
+  let rodadas = 0;
+  const executar = async (cmd, args) => {
+    comandos.push(path.basename(args[2]));
+    if (path.basename(args[2]) === 'drive_baixar.py') {
+      rodadas += 1;
+      if (rodadas >= 2) fs.writeFileSync(path.join(args[4], 'secoes__x.png'), 'png-ampliada'); // a saída só aparece na segunda olhada
+    }
+    return { ok: true, out: '', err: '' };
+  };
+  const destino = path.join(pasta, 'ampliada.png');
+  const r = await ampliarNoColab({ cfg, sb, id: 'secoes__x', vista, destino, executar, dormirImpl: async () => {} });
+  assert.equal(r.ok, true);
+  assert.equal(fs.readFileSync(destino, 'utf8'), 'png-ampliada');
+  assert.deepEqual(comandos, ['drive_subir.py', 'drive_baixar.py', 'drive_baixar.py']);
+  assert.equal(pedidos[0][0], 'talk_to_agent');
+  assert.deepEqual([pedidos[0][1].agent, pedidos[0][1].intent, pedidos[0][1].text], ['colab-vm', 'machine_job', PEDIDO_AO_COLAB]);
+});
+
+test('colab: falha do Drive, do pedido ou falta de resposta no prazo devolve erro (a fábrica amplia na CPU)', async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'mv-colab-'));
+  const vista = path.join(pasta, 'v.png');
+  fs.writeFileSync(vista, 'x');
+  const base = { pasta, raiz: pasta, python: 'py', driveEnv: {}, colabAgente: 'colab-vm', colabEsperaMin: 0.0001, colabPassoS: 1, slug: 'mv' };
+  const ok = async () => ({ ok: true, out: '', err: '' });
+  assert.match((await ampliarNoColab({ cfg: base, sb: { rpc: async () => ({}) }, id: 'a', vista, destino: path.join(pasta, 'o.png'), executar: async () => ({ ok: false, out: '', err: 'sem credencial' }) })).erro, /Drive \(subir\).*sem credencial/);
+  assert.match((await ampliarNoColab({ cfg: base, sb: { rpc: async () => { throw new Error('agente_nao_encontrado'); } }, id: 'a', vista, destino: path.join(pasta, 'o.png'), executar: ok })).erro, /pedido ao colab-vm.*agente_nao_encontrado/);
+  const r = await ampliarNoColab({ cfg: base, sb: { rpc: async () => ({}) }, id: 'a', vista, destino: path.join(pasta, 'o.png'), executar: ok, dormirImpl: async () => { await new Promise((r2) => setTimeout(r2, 20)); } });
+  assert.equal(r.ok, false);
+  assert.match(r.erro, /não devolveu a\.png/);
 });

@@ -2,8 +2,8 @@
 
 // Estrutura visual do chat (3 colunas). Serve ao chat real (useChatReal) e à demonstração (ChatDemo): quem
 // monta decide de onde vêm os dados; aqui só se desenha. Cabeçalho com o Vega vivo (rosto e fala do estado).
-import React, { useState } from 'react';
-import { Activity, Menu } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Activity, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { VegaAoVivo, VegaCarregando, VegaFala } from '@painel/vega';
 import type {
   Atividade,
@@ -23,6 +23,7 @@ import { PacketPreviewDrawer } from './components/PacketPreviewDrawer';
 import { UsageChip } from './components/UsageChip';
 import { ChatErrorState } from './components/ChatErrorState';
 import { ChatAviso } from './components/ChatAviso';
+import { CHAVES_DO_CHAT, useLembrado } from './lib/lembrar';
 import c from './chat.module.css';
 import { rotuloDaTela } from '@painel/ui';
 import type { ExtrasDaMensagem } from './lib/anexos';
@@ -66,7 +67,24 @@ export interface ChatLayoutProps {
 export function ChatLayout(props: ChatLayoutProps) {
   const [atividadeAbertaNoCelular, setAtividadeAbertaNoCelular] = useState(false);
   const [listaAbertaNoCelular, setListaAbertaNoCelular] = useState(false);
+  // Lateral esquerda e painel de trabalho se recolhem para dar espaço ao texto; o estado fica lembrado. No celular e
+  // na tela média eles são gavetas por cima do chat (fecham no X, na cortina ou no Esc).
+  const [listaRecolhida, setListaRecolhida] = useLembrado<boolean>(CHAVES_DO_CHAT.lista, false);
+  const [atividadeRecolhida, setAtividadeRecolhida] = useLembrado<boolean>(CHAVES_DO_CHAT.atividade, false);
   const { atividade } = props;
+  const emTelaMedia = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1024px)').matches;
+  const alternarAtividade = () => (emTelaMedia() ? setAtividadeAbertaNoCelular((v) => !v) : setAtividadeRecolhida((v) => !v));
+  const fecharAtividade = () => (emTelaMedia() ? setAtividadeAbertaNoCelular(false) : setAtividadeRecolhida(true));
+  useEffect(() => {
+    if (!listaAbertaNoCelular && !atividadeAbertaNoCelular) return;
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setListaAbertaNoCelular(false);
+      setAtividadeAbertaNoCelular(false);
+    };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [listaAbertaNoCelular, atividadeAbertaNoCelular]);
   const projetoAtivo = props.threads.find((t) => t.id === props.ativaId)?.project;
   const nomeDoProjetoAtivo = projetoAtivo ? (props.projetos?.find((p) => p.slug === projetoAtivo)?.nome ?? projetoAtivo) : undefined;
 
@@ -83,6 +101,16 @@ export function ChatLayout(props: ChatLayoutProps) {
           >
             <Menu size={16} />
           </button>
+          <button
+            type="button"
+            className={`${c.botaoFino} ${c.soDesktop}`}
+            data-testid="toggle-conversas-btn"
+            onClick={() => setListaRecolhida((v) => !v)}
+            aria-label={listaRecolhida ? 'Mostrar a lista de conversas' : 'Recolher a lista de conversas'}
+            aria-expanded={!listaRecolhida}
+          >
+            {listaRecolhida ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+          </button>
           <VegaAoVivo tamanho={40} />
           <div className={c.topoTexto}>
             <span className={c.topoRotulo}>[{rotuloDaTela('chat')}]</span>
@@ -98,20 +126,20 @@ export function ChatLayout(props: ChatLayoutProps) {
           <UsageChip usage={props.uso} />
           <button
             type="button"
-            className={`${c.botaoFino} ${c.soTelaMedia}`}
+            className={c.botaoFino}
             data-testid="toggle-activity-panel-btn"
-            onClick={() => setAtividadeAbertaNoCelular((v) => !v)}
-            aria-label="Ver atividade e roteamento dos agentes"
+            onClick={alternarAtividade}
+            aria-label="Mostrar ou recolher o painel Trabalho do Vega"
           >
             <Activity size={14} color="var(--accent-hi)" />
-            <span>Atividade</span>
+            <span className={c.rotuloDoBotao}>Atividade</span>
           </button>
         </div>
       </header>
 
       {/* Área principal (3 colunas no desktop) */}
       <div className={c.corpo}>
-        <div className={`${c.conversas} ${listaAbertaNoCelular ? c.conversasAbertas : ''}`}>
+        <div className={`${c.conversas} ${listaAbertaNoCelular ? c.conversasAbertas : ''} ${listaRecolhida ? c.conversasRecolhidas : ''}`} data-recolhida={listaRecolhida ? 'sim' : 'nao'}>
           <ChatThreadList
             threads={props.threads}
             activeThreadId={props.ativaId}
@@ -125,8 +153,11 @@ export function ChatLayout(props: ChatLayoutProps) {
               props.onNova(projeto);
             }}
             projetos={props.projetos}
+            onRecolher={() => (window.matchMedia('(max-width: 768px)').matches ? setListaAbertaNoCelular(false) : setListaRecolhida(true))}
           />
         </div>
+        {listaAbertaNoCelular ? <button type="button" className={`${c.cortina} ${c.cortinaLista}`} aria-label="Fechar a lista de conversas" onClick={() => setListaAbertaNoCelular(false)} /> : null}
+        {atividadeAbertaNoCelular ? <button type="button" className={`${c.cortina} ${c.cortinaAtividade}`} aria-label="Fechar o painel Trabalho do Vega" onClick={() => setAtividadeAbertaNoCelular(false)} /> : null}
 
         <main role="main" className={c.centro}>
           {props.erroGeral ? (
@@ -179,10 +210,10 @@ export function ChatLayout(props: ChatLayoutProps) {
           </div>
         </main>
 
-        <div className={`${c.atividade} ${atividadeAbertaNoCelular ? c.atividadeAberta : ''}`}>
+        <div className={`${c.atividade} ${atividadeAbertaNoCelular ? c.atividadeAberta : ''} ${atividadeRecolhida ? c.atividadeRecolhida : ''}`} data-recolhida={atividadeRecolhida ? 'sim' : 'nao'}>
           <AgentActivityPanel
             currentLayer={atividade.layer}
-            currentModel={atividade.model}
+            currentModel={atividade.model || props.uso?.model || ''}
             currentEffort={atividade.effort}
             isThinking={atividade.pensando}
             delegated={atividade.delegated}
@@ -191,7 +222,7 @@ export function ChatLayout(props: ChatLayoutProps) {
             isDispatching={atividade.roteamento.despachando}
             tools={atividade.tools}
             onOpenPacket={props.onAbrirPacket}
-            onCloseMobile={() => setAtividadeAbertaNoCelular(false)}
+            onFechar={fecharAtividade}
           />
         </div>
       </div>

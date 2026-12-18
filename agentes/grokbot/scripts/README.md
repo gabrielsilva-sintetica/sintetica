@@ -19,3 +19,5 @@ node simular-sessao.mjs --real
 # O passo 2 reivindica um packet em estado dispatched. Por padrão o código é A7; use --packet <CODIGO> para outro.
 node simular-sessao.mjs --real --packet PKT-20261028-001
 ```
+- `gerar-pacote-principais.mjs`: gera, FORA do Git, o pacote dos 5 bots principais do método novo em `~/.sintetica/grok-bots-principais/` (`envs/`, `prompts/`, `contexto/`, `LEIA_PRIMEIRO.md`) a partir de `frota/principal/MENSAGEM_DE_INSTALACAO.md` e dos prompts `frota/01` a `04`; `--conta grok-3` (padrão).
+- `gerar-prompts-secundaria.mjs`: gera `frota/secundaria/<slug>-b.md` (prompts do grupo secundário, sufixo -b) a partir dos prompts do grupo principal; `--conta grok-1|grok-2`.

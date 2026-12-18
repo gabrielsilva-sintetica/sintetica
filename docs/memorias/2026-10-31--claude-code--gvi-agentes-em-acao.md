@@ -7,3 +7,6 @@
 - **Antes era pendente de permissão:** atualizar o clone da VPS, pôr as duas variáveis no `executor-vps.env` e reiniciar o executor (barrado pelo classificador como deploy de produção). Comandos no MD de execução `docs/diario/execucoes/GVI-agentes-em-acao--MD_EXECUCAO.md`. Depois: pedido real do Distilla com `ref.projeto=iocus`, `ref.secao=admin`.
 - **Arte:** 6 peças pedidas à `fabrica-de-pecas` (ids `acao-*`); até chegarem, tudo é vetor.
 - **Armadilhas:** `node_modules` do checkout principal está incompleto (use junção para o do `central-de-comando-c16b94`, raiz, `apps/painel` e `packages/ui`); `sync_with_base_branch` recusa (URL do origin com credencial).
+
+## 1/11 — bot de tarefa estacionado na cidade
+Bot de tarefa com `metadata.section` estaciona na doca da cidade da seção (âncoras pouso 45°/30%, portão 180°/40%, convenção front ↔ máquina viva em `acoes.ts` e `docs/integracoes/maquina-viva.md` §9). Workers dele vão e vêm do portão; aranhas entram em escala da cidade. Cidade refeita pela fábrica com `scripts/pecas/refazer_cidade.py` (nunca zerar `corpo`). K2CON: bot ligado a `landing-pages`. Outras 18 cidades ainda sem a clareira na arte.

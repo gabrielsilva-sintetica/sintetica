@@ -1,6 +1,7 @@
 // A estação do Spider na galáxia (cinturão dos Especialistas) e os fios da teia que saem dela até todos os corpos.
 // Com a peça `estacao-spider` no catálogo (GPT, upscaling no Gemini Pro, loop do Grok) usa a peça; sem ela, o desenho
-// vetorial do Spider (o mesmo do logo). Clique abre a teia completa; passar o mouse toca o servo do Spider.
+// vetorial do Spider (o mesmo do logo). Clique abre o Spider no mapa (/spider); passar o mouse toca o servo do Spider e, na galáxia, abre o cartão do painel
+// (cartaoDaEstacaoDoSpider, em AranhasDaGalaxia.tsx); sem cartão, fica o <title> nativo.
 import React, { useId } from 'react';
 import { PECAS, type IdDaPeca } from '../pecas/catalogo';
 import { PecaNoSvg } from '../pecas/PecaVisual';
@@ -21,6 +22,7 @@ export function EstacaoDoSpider({
   aoAbrir,
   aoSobrevoar,
   aoSair,
+  cartao,
 }: {
   x: number;
   y: number;
@@ -32,6 +34,13 @@ export function EstacaoDoSpider({
   aoAbrir: () => void;
   aoSobrevoar: () => void;
   aoSair: () => void;
+  /** os eventos do cartão do painel (CartaoDoCorpo); com eles, sai o <title> nativo */
+  cartao?: {
+    onMouseMove: (e: React.MouseEvent) => void;
+    onMouseLeave: () => void;
+    onFocus: (e: React.FocusEvent<Element>) => void;
+    onBlur: () => void;
+  };
 }) {
   const prefixo = useId().replace(/[:]/g, '');
   const r = tamanho / 2;
@@ -51,11 +60,21 @@ export function EstacaoDoSpider({
         }
       }}
       onMouseEnter={aoSobrevoar}
-      onMouseLeave={aoSair}
-      onFocus={aoSobrevoar}
-      onBlur={aoSair}
+      onMouseMove={cartao?.onMouseMove}
+      onMouseLeave={() => {
+        aoSair();
+        cartao?.onMouseLeave();
+      }}
+      onFocus={(e) => {
+        aoSobrevoar();
+        cartao?.onFocus(e);
+      }}
+      onBlur={() => {
+        aoSair();
+        cartao?.onBlur();
+      }}
     >
-      <title>{`${nome}${narrativa ? ` · ${narrativa}` : ''}`}</title>
+      {cartao ? null : <title>{`${nome}${narrativa ? ` · ${narrativa}` : ''}`}</title>}
       <circle r={r + 7} className={estilos.halo} />
       <circle r={r + 15} className={estilos.haloFino} />
       <circle r={r + 12} fill="transparent" className={estilos.areaDeToque} />

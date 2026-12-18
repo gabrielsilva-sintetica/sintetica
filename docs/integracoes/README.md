@@ -1,5 +1,14 @@
 # docs/integracoes/
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 6a. NUNCA, NUNCA, JAMAIS, diga que algo funciona ou não funciona sem testar de fato (palavras do Gabriel, 01/11: "Para de pressupor"). Rode o teste real, cite o que observou; sem teste, diga "não testei".
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
+<!-- /aviso-do-metodo -->
+
 **Toda conexão externa tem um MD aqui.** Um arquivo por conexão (API, MCP ou CLI), escrito pela branch que cria a conexão. Os valores dos segredos ficam no cofre do painel (`painel.acessos`, `a2a acesso`) e nos `.env`; aqui vão os nomes das variáveis (ver `docs/ambiente/ENV_E_CHAVES.md`).
 
 ## O que cada MD traz
@@ -43,6 +52,7 @@
 | Oficina GPT: ChatGPT web num Chrome persistente da VPS (documento, edição, código simples, imagem na resolução original), agente `gpt` da fila da VPS | `oficina-gpt.md` | GPT |
 | O Distilla, subagente de front-end do Vega (repositório fundido em `agentes/distilla`, agente, evento `subagent`, cartão no chat, kits) | `distilla.md` | D3 |
 | Guia da ligação real entre interface, BFF, agente e API (SSE no BFF, formato do chat, fim dos dados falsos) | `GUIA_INTEGRACAO_FRONT_BACK_REAL.md` | Antigravity, para a B9 |
+| Agentes por conta de API: a tabela de hoje (quem roda em qual conta, modelo, custo) e a PROPOSTA de agentes novos para a conta da HermesAI; seção Contas (`/contas`) e o Atlas que adiciona conta | `agentes-por-conta-de-api.md` | Contas |
 
 Ainda por escrever: Fly e Vercel (C1).
 

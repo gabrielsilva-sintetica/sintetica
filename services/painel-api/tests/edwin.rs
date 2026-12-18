@@ -389,3 +389,77 @@ async fn varios_blocos_o_primeiro_vai_a_vps_agora_e_os_outros_ficam_na_fila() {
         .count();
     assert_eq!(na_fila, 2, "os outros dois esperam 15 s");
 }
+
+#[tokio::test]
+async fn cancelar_limpa_o_pedido_cancela_a_fila_e_fecha_o_envio() {
+    let apagados: std::sync::Arc<std::sync::Mutex<Vec<Value>>> = Default::default();
+    let url = storage_falso(apagados.clone()).await;
+    let api = comum::iniciar_com(comum::Opcoes {
+        agente_url: Some(agente_falso().await),
+        radio: Some(painel_api::config::RadioEnv {
+            gemini_api_key: None,
+            gemini_api_url: url.clone(),
+            modelos_texto: vec![],
+            modelo_voz: String::new(),
+            storage_url: Some(url),
+            storage_key: Some("chave-storage".into()),
+        }),
+        ..Default::default()
+    })
+    .await;
+    let (st, c) = tela(&api, Method::POST, "edwin", Some(json!({
+        "title": "Gravação de teste", "origin": "crm", "text_md": "texto guardado",
+    }))).await;
+    assert_eq!(st, Status::OK, "{c}");
+    let id = c["id"].as_str().unwrap().to_string();
+    // a parte da gravação pausada (a URL só precisa apontar para a pasta do pedido)
+    let (st, _) = tela(&api, Method::POST, &format!("edwin/{id}/partes/ok"), Some(json!({
+        "n": 0, "url": format!("http://s/storage/v1/object/public/anexos-vega/edwin/{id}/0000-ab.webm"), "bytes": 10, "ms": 20000, "mime": "audio/webm",
+    }))).await;
+    assert_eq!(st, Status::OK);
+    // um planejamento esperando na fila da VPS
+    sqlx::query("INSERT INTO painel.vps_pedidos (agente, titulo, prompt, ref) VALUES ('edwin', 't', 'p', jsonb_build_object('edwin_request', $1::text))")
+        .bind(&id).execute(&api.pool).await.unwrap();
+
+    let (st, r) = tela(&api, Method::POST, &format!("edwin/{id}/cancelar"), None).await;
+    assert_eq!(st, Status::OK, "{r}");
+    assert_eq!(r["status"], "cancelado");
+    assert_eq!(r["fila_cancelada"], 1, "{r}");
+    assert_eq!(r["paths"][0], format!("edwin/{id}/0000-ab.webm"), "{r}");
+    assert_eq!(r["arquivos_apagados"], 1, "{r}");
+    let corpos = apagados.lock().unwrap().clone();
+    assert_eq!(corpos.len(), 1, "{corpos:?}");
+    assert_eq!(corpos[0]["prefixes"][0], format!("edwin/{id}/0000-ab.webm"));
+
+    let (_, p) = tela(&api, Method::GET, &format!("edwin/{id}"), None).await;
+    assert_eq!(p["status"], "cancelado");
+    assert!(p["text_md"].is_null() && p["audio_count"] == 0, "{p}");
+    let estado: String = sqlx::query_scalar("SELECT estado FROM painel.vps_pedidos WHERE ref->>'edwin_request' = $1")
+        .bind(&id).fetch_one(&api.pool).await.unwrap();
+    assert_eq!(estado, "erro");
+
+    // cancelado não envia nem reabre
+    let (st, _) = tela(&api, Method::POST, &format!("edwin/{id}/enviar"), None).await;
+    assert_eq!(st, Status::CONFLICT);
+    let (st, _) = tela(&api, Method::POST, "edwin/00000000-0000-0000-0000-000000000000/cancelar", None).await;
+    assert_eq!(st, Status::NOT_FOUND);
+}
+
+/// Storage falso: guarda o corpo de cada pedido de apagar e responde com os nomes, como o do Supabase.
+async fn storage_falso(apagados: std::sync::Arc<std::sync::Mutex<Vec<Value>>>) -> String {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let app = Router::new().route(
+        "/storage/v1/object/anexos-vega",
+        axum::routing::delete(move |Json(c): Json<Value>| {
+            let apagados = apagados.clone();
+            async move {
+                let nomes: Vec<Value> = c["prefixes"].as_array().cloned().unwrap_or_default().into_iter().map(|n| json!({ "name": n })).collect();
+                apagados.lock().unwrap().push(c);
+                Json(Value::Array(nomes))
+            }
+        }),
+    );
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    url
+}

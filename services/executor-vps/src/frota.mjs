@@ -79,6 +79,8 @@ export function criarRelato(cfg, fetchImpl = fetch, { log = () => {}, esperaMs =
           name: `${nome} na VPS · ${secaoNome || secao || projeto}`,
           description: `Pedido da fila da VPS (${pedido.agente}) agindo em ${projeto}${secao ? `, seção ${secao}` : ''}.`,
           external_ref: `vps:${pedido.id}`,
+          // o agente volta a cada pedido: se uma limpeza o aposentou, a execução nova o traz de volta (1/11: sumia da galáxia)
+          retired: false,
           metadata: { registrado_por: 'services/executor-vps', especialista: pedido.agente, pedido: pedido.id, ...(secao ? { section: secao } : {}) },
         });
       }

@@ -1,5 +1,6 @@
 // D1: ferramentas da frota do Grok: no fim do catálogo, classes, esquema estrito, rota certa e a conversa que vai junto.
 import assert from "node:assert/strict";
+import { comAviso } from "../src/metodo.ts";
 import { describe, it } from "node:test";
 import { ferramentasParaApi, obterFerramenta } from "../src/tools/catalog.ts";
 import type { ToolCtx } from "../src/tools/tipos.ts";
@@ -30,7 +31,7 @@ const aceita = (n: string, v: unknown) => ferr(n).schema.safeParse(v).success;
 
 describe("D1: ferramentas da frota do Grok", () => {
   it("entram no fim do catálogo, na ordem, e nenhuma pede confirmação", () => {
-    const todas = ferramentasParaApi().map((t) => t.name).filter((n) => !["pedir_a_vps", "repo_pelo_cursor", "ver_agente_cursor", "achar_no_repo"].includes(n));
+    const todas = ferramentasParaApi().map((t) => t.name).filter((n) => !["pedir_a_vps", "repo_pelo_cursor", "ver_agente_cursor", "achar_no_repo", "ver_pedido_na_vps"].includes(n));
     assert.deepEqual(todas.slice(-26, -21), NOVAS);
     assert.deepEqual(todas.slice(-21, -19), ["ver_metricas_de_velocidade", "ver_maquinas_e_workers"]);
     assert.deepEqual(todas.slice(-19, -17), ["invocar_distilla", "atribuir_distilla"]);
@@ -67,8 +68,8 @@ describe("D1: ferramentas da frota do Grok", () => {
     );
     assert.equal((chamadas[1]!.dados as Record<string, unknown>).thread_id, "thr-1");
     assert.equal((chamadas[2]!.dados as Record<string, unknown>).thread_id, undefined);
-    assert.deepEqual(chamadas[3]!.dados, { agent: "k2con-api--claude-code--x", text: "Rode os testes", thread_id: "thr-1" });
-    assert.deepEqual(chamadas[4]!.dados, { role: "machine", text: "Atualize o gh", intent: "machine_job", context: { project: "painel-a2a" }, thread_id: "thr-1" });
+    assert.deepEqual(chamadas[3]!.dados, { agent: "k2con-api--claude-code--x", text: comAviso("Rode os testes"), thread_id: "thr-1" });
+    assert.deepEqual(chamadas[4]!.dados, { role: "machine", text: comAviso("Atualize o gh"), intent: "machine_job", context: { project: "painel-a2a" }, thread_id: "thr-1" });
     assert.equal(chamadas[3]!.chave, "thr-1:tu-1");
   });
   it("métricas e máquinas: leitura, rota certa e janela de 1 a 90 dias", async () => {

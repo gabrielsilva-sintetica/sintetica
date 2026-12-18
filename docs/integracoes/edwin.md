@@ -41,12 +41,23 @@ O Vega é o roxo; o **Edwin é o cobre**. O mundo dele é o **gravador de bordo*
    - **tarefa, demanda, CRM, cadastro e nota**: o painel executa na hora (`upsert_task`, `upsert_demand`, `upsert_crm_deal` e `upsert_client_activity`, `upsert_client`);
    - **proposta, Drive (Docs e Sheets), Diretor e conversa**: viram uma conversa do Vega ("Edwin → <bloco>"), que planeja e delega aos Diretores. O andamento volta com `edwin_etapa`.
 
+## Cancelar (pedido do Gabriel, 02/11)
+Uma gravação de teste pausada no Doiz não tinha como ser cancelada e ficava guardada à toa. Agora:
+- **Pedido aberto** (página `/edwin`, painel da direita): link "cancelar este pedido", em qualquer estado menos o já cancelado. **Captura em andamento** (gravando, pausada ou já com partes subidas): botão "Descartar" ao lado de Gravar/Pausar; para o microfone sem subir a parte que faltava, espera as que estavam subindo e cancela o pedido.
+- **API:** `POST /v1/painel/edwin/{id}/cancelar` chama `edwin_cancel` e apaga do Storage (`anexos-vega/edwin/<pedido>/…`) o que a função devolveu em `paths`. Cancelar de novo não faz mal; pedido cancelado não envia (409).
+- **O que sai:** partes do áudio, anexos, texto, transcrição, resumo, blocos propostos, descartados e com erro, e o planejamento que esperava na fila da VPS (vira `erro: cancelado pelo Gabriel`). **O que fica:** o pedido (título, contexto, linha do tempo, conversas) com o estado "Cancelado", e blocos `feito` ou `executando` (já viraram tarefa, demanda ou conversa).
+- Um cancelado fica cancelado: o gatilho `trg_edwin_cancelado_fica` impede que uma entrega ou um plano atrasado reabram o pedido.
+- Migration `20261102010000_painel_edwin_cancelar.sql`; testes em `supabase/tests/edwin.sql`, `services/painel-api/tests/edwin.rs` e `apps/painel/tests/unit/edwin.test.ts`.
+
+## Modelo (pedido do Gabriel, 01/11)
+O Edwin roda no Haiku em esforço mínimo: ele redireciona tarefas para outras IAs e Workers, e isso é trabalho simples. No chat ele é o Vega vestido (Haiku desde 01/11); na fila da VPS, `EXECUTOR_MODELO_EDWIN` (padrão `haiku`, `--effort low`).
+
 ## Contexto de repositório (regra do Gabriel, 31/10)
 O Edwin absorve contexto de vários repositórios pelo Cloud Cursor: `repo_pelo_cursor` (modo ler), um Cloud Agent por repositório, em paralelo, cada um devolvendo só o que o plano precisa. Pelo navegador, o Origin.
 
 ## Banco (migration `20261030291000_painel_edwin.sql`)
 - `painel.edwin_requests`: o pedido.
-  - Estados: gravando, enviado, no_diretor, transcrevendo, transcrito, planejando, pronto, erro.
+  - Estados: gravando, enviado, no_diretor, transcrevendo, transcrito, planejando, pronto, erro, cancelado.
   - Guarda o contexto, o texto, os anexos, as partes do áudio, o Diretor, as duas conversas, a transcrição, o resumo e a linha do tempo.
 - `painel.edwin_blocks`: os blocos.
   - Tipos: tarefa, demanda, crm, cliente, proposta, drive, chat, diretor, nota.

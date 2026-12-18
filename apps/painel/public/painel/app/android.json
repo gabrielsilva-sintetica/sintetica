@@ -1,9 +1,9 @@
 {
   "versao": "1.1.0",
-  "build": 7,
+  "build": 8,
   "url": "/painel/app/sintetica-painel.apk",
-  "tamanho": 342492,
-  "sha256": "ba793bcf7e63ac605ffefc8ed05a1724e475956de2817757d3aab0b7692807c9",
-  "commit": "6115e42",
-  "publicado": "2026-10-31T07:16:46Z"
+  "tamanho": 343394,
+  "sha256": "c00e0aeb4f8215551f7f20527e332b00ad61f1fc658d7056170c8725bad46d72",
+  "commit": "8ddbaa3b",
+  "publicado": "2026-11-01T20:24:43Z"
 }

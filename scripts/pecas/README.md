@@ -1,5 +1,14 @@
 # `scripts/pecas/` — tratamento das peças visuais geradas por IA
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 6a. NUNCA, NUNCA, JAMAIS, diga que algo funciona ou não funciona sem testar de fato (palavras do Gabriel, 01/11: "Para de pressupor"). Rode o teste real, cite o que observou; sem teste, diga "não testei".
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
+<!-- /aviso-do-metodo -->
+
 Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 
 | Arquivo | Para quê |
@@ -16,6 +25,8 @@ Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 | `superficies.py` | originais da superfície de planeta (Gemini Pro, 2048 px) → `superficie-N.webp` (1536) + mini 256; `--previa` mostra cada peça num círculo (a tela recorta em círculo, sem alfa) |
 | `musica_lyria.py` | trilhas da plataforma geradas no Gemini (Lyria RealTime, plano gratuito): `python scripts/pecas/musica_lyria.py <trilha> <saida.wav> [segundos]`, trilhas em `TRILHAS` |
 | `trilha.sh` | WAV gerado → faixa AAC nivelada em −20 LUFS; `--loop` faz o fim se fundir no começo (tema da galáxia) |
+| `corpo_mascara.py` | máscara do corpo (5º argumento do `alfa.sh`) no mesmo enquadramento da original, sem recortar: para loops do Wan, que animam a imagem inteira |
+| `drive_baixar.py` | par do `drive_subir.py`: baixa os arquivos de uma pasta do Drive do painel, com `--mover-para` e `--nomes` (troca de peças com a VM do Colab) |
 | `drive_subir.py` | sobe vídeos e imagens das peças a uma pasta do Drive do painel (cria a pasta, substitui o mesmo nome), só biblioteca padrão: é onde fica o peso que não vai ao Git |
 | `wan_colab.sh` + `wan_colab_vm.py` | imagem parada (fundo preto) → loop MP4 pelo **Wan 2.2 TI2V-5B numa T4 do Colab**, tudo por comando pelo CLI `colab` no WSL (cria a sessão, instala, envia, roda, baixa, desliga); depois `alfa.sh`. Teste, tempos e defeitos em `docs/integracoes/videos-gratis-e-wan.md`. Para lote com log e retomada, prefira a receita do runner `agentes/colab/receitas/WAN.md` (fp16, 4x mais rápida) |
 | `brandbook.py` | desenha a folha da marca do Vega (`docs/marca/brandbook-referencia.png`) que vai anexada nos pedidos ao GPT |

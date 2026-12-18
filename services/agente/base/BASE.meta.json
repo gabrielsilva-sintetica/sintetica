@@ -1,18 +1,18 @@
 {
-  "sha256": "ed041c876aadf3590463fadad524e410cc71b7d066351910ac32d70fcc1666ad",
-  "caracteres": 282061,
+  "sha256": "d1aa8167599739f831be15fa944c1af6702e32c74966dbf8f2daadd01e7362a5",
+  "caracteres": 256976,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
-      "sha256": "224f41059fc10abd9355075279235be7d9ee35b2b57bf96d12ccc9bd252e64ff"
+      "sha256": "866f65ed561e5e2c3c9a6c8ec6204729454622099a04ebef13241bc09fccf4bb"
     },
     {
       "caminho": "processo/03_BRANCHES_E_COMMITS.md",
-      "sha256": "c0c7fe53a5537bd7843a46c5334cc02dd2dd08696f74253258333feca020bac3"
+      "sha256": "30fcb6fcd36e48bcd68f9fcc0741cb07a8eae23cc4042311db08983cf1c18c8f"
     },
     {
       "caminho": "processo/04_RITUAL_DE_SESSAO.md",
-      "sha256": "ea1b249543d717fae98e7fa191f25e5ead4d34e9fbd0ff8fb9caf505816cb22e"
+      "sha256": "90fea52035214d1962e32cfd619be53483c0372faecf508a0241aea16129fba7"
     },
     {
       "caminho": "contexto/MESTRE_CONTEXTO_SINTETICA.md",
@@ -20,63 +20,63 @@
     },
     {
       "caminho": "a2a/00_LEIA_PRIMEIRO.md",
-      "sha256": "9b8aa69d035c771b712b7ecf68fe44768e758725d703e225f673d176df46381a"
+      "sha256": "3d652070fc3036895977afe0ebf326cf326cd910b5b698b1b48d06a287586600"
     },
     {
       "caminho": "docs/integracoes/drive.md",
-      "sha256": "d09c1dcb9dcc43fd5e658927918624ab6d66dfb37ea8affb81c87e53736db4f9"
+      "sha256": "bd7616249067b8880d82a955ba999d960229cf1220a5be3bdfb1737bb69df0eb"
     },
     {
       "caminho": "docs/integracoes/colab.md",
-      "sha256": "aa0d32359ba0ccf7a837d3968ab57233bf560417cbea712c0be8ef073e56c75f"
+      "sha256": "fd41b2ce3c00db9e822778e9e0697addd345f1d251ecbf3da9e498ca265f428c"
     },
     {
       "caminho": "docs/integracoes/painel-web.md",
-      "sha256": "4456daaf14a5c7ff47454756048689020b2b804fd594a8b88346d938fea9d45a"
+      "sha256": "571ded83c5deaf73db905e3e30a248ac5b21160f86ee42ec94a4003ff95e6fe0"
     },
     {
       "caminho": "docs/integracoes/painel-chat.md",
-      "sha256": "ea201d271e2c2892821685089a0cf8cd9f4bc13e0afd91ebdd5d826a4e48fdac"
+      "sha256": "2f65dfbcdd43e098a5e63cd6263f6b1ebf06fe86c435c11eb746973dfe136c61"
     },
     {
       "caminho": "docs/integracoes/painel-tarefas.md",
-      "sha256": "2cc2ca0258cf300535f100a09c09b3409f4acf9d083cc72ebbf88f5425618353"
+      "sha256": "4a43ec46efd8688c6f1b9198ad41ba93ca90d16f3ef270cb6f38e4a39f92bbaa"
     },
     {
       "caminho": "docs/integracoes/painel-operacao.md",
-      "sha256": "7ae9b9219f96b7ad62a09600b44ce574282a2d1cf259359b92adf3789f317c24"
+      "sha256": "0da5a333d6d7909b4b734dcb41a79dfb7819a4171c3c6427ecbd7e4d3400a053"
     },
     {
       "caminho": "docs/integracoes/painel-vega.md",
-      "sha256": "04d10f6e6a21a93e02af309916ea52cf65bf29ec4358b68385efe1ec08ad7d43"
+      "sha256": "8930726fbf7ad96ab94ec3e1f40b7c0aa111622e87ec490fd49356b329bd483b"
     },
     {
       "caminho": "docs/integracoes/geracao-de-midia.md",
-      "sha256": "7b795b2c4219132ef9ca6fbb9311700e14b06ca59d2fa02add4385d644e86a03"
+      "sha256": "def53547a09f2880b0cb24a4ae205d064aa55ea0ac0a131805c6eb4e2241d092"
     },
     {
       "caminho": "docs/integracoes/frontend.md",
-      "sha256": "88e9449258154388e8f3de86e6e722c62ec0f747b97f2677a5a191ace3ed148b"
+      "sha256": "b0e50fdb8e13f14c6709e67a2b356a5456a4b4a88485184c04fb281d9c48b479"
     },
     {
       "caminho": "docs/integracoes/distilla.md",
-      "sha256": "59a055033dfa3263bbba4a55620dacd330828a68b855b46cc269fe3b6ab97fdf"
+      "sha256": "602bd3da046f88686a5b620a7a74e8f076e1e8af2f9df45c111612e42bef6eea"
     },
     {
       "caminho": "docs/ambiente/INFRAESTRUTURA.md",
-      "sha256": "e039d8af234d88ad2443218f77f906438eee7b1ae91ffc48a9e9b25471aad917"
+      "sha256": "feec32be21d2c64100c416f3ca859471b3915cfc62f307a173425aa056ccdf22"
     },
     {
       "caminho": "docs/ambiente/CHAVES_DE_API_POR_SERVICO.md",
-      "sha256": "e77b0d6447142e0000a362780f6616b2ad9e7bbf86f606660119ebaea52c002a"
+      "sha256": "7a081c509e61292646128ed0e842d6638ad5db5c9dab7fd1b66e857544da95e9"
     },
     {
       "caminho": "CLAUDE.md",
-      "sha256": "477e3a45ea5e99facf5576fdb189c672fa39a39f59738e25dc194de606f1a01c"
+      "sha256": "d733c7e19cbce1ad253697e2f99d38778b586dc2184585e86c4a30355065e7c2"
     },
     {
       "caminho": "processo/00_INDICE.md",
-      "sha256": "0a4a1ff4d283ee222e11943928de28561c88f090f3d856d4e74b500cd79c8346"
+      "sha256": "b1d7d9e1e8cd09e2accc2a5f62bea7b25db2ab3d31d5d9dbd4a989fc3581ccf7"
     },
     {
       "caminho": "processo/01_REGRAS_DE_EXECUCAO.md",
@@ -84,15 +84,27 @@
     },
     {
       "caminho": "processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md",
-      "sha256": "1451696f0f2bf123d85522f07835d4a2111dbfa006b9b6b93ce3f7a78e774aa7"
+      "sha256": "7728099fe31556ca12e3761043218e7bf9d32c0d746fe65a33d8c645b4e74ce1"
     },
     {
       "caminho": "processo/07_ORIENTACOES_DO_GABRIEL.md",
-      "sha256": "23e6b47baffc9f1024b34e3c6211f7df86cbeead88917bd3b81da324fac42011"
+      "sha256": "4a13989709f3dd24e456303e2837aeff4ffdfd00de672cdf6ba03c49db8a5508"
+    },
+    {
+      "caminho": "processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md",
+      "sha256": "6960f5898fc43fdc88dbe411663b4099f0a0f9b038cab5ec41dcd105ddca14f0"
+    },
+    {
+      "caminho": "processo/09_METODO_COMPLETO_DE_EFICIENCIA.md",
+      "sha256": "0bf4b5d55f5a31621fea6566cbf6985fd2f93a2c18113796aa38782a6c6f587a"
+    },
+    {
+      "caminho": "processo/10_HIERARQUIA_E_TERCEIRIZACAO.md",
+      "sha256": "1d2f60a6ca9313c0775483b15d00d90725e59d04ddb65e8cdd73c21c53066167"
     },
     {
       "caminho": "painel/contratos/09_identidade_visual_e_front.md",
-      "sha256": "da1010a3b20daba84b3293ed79f022de6a9adb19ebda7af445161ffd569ae424"
+      "sha256": "949396c0f85ea4a2cf186f443b4f701c98d28a891a637c7ecf38393b196a1f7b"
     },
     {
       "caminho": "painel/contratos/10_vega_personagem_e_voz.md",
@@ -112,7 +124,7 @@
     },
     {
       "caminho": "docs/integracoes/cursor.md",
-      "sha256": "88dd04ce48ee91c57b03d184cc16899e7c1d78ba8d7fd4e3bfe72adbe6e5db1e"
+      "sha256": "99c4e7cf54980f0f932725a75298d4832d01d6b96aefbcba99e934be6128c1e9"
     },
     {
       "caminho": "docs/integracoes/grokbot.md",
@@ -132,7 +144,7 @@
     },
     {
       "caminho": "docs/integracoes/README.md",
-      "sha256": "014f6a5daa0beac820a89d742ed156f4c0372b216a93e889280da0faed376aca"
+      "sha256": "345792cf58ede4e8efcc3728e836f3145d462ce7680e9b78299c6a1f2dd6421f"
     },
     {
       "caminho": "docs/integracoes/painel-api.md",
@@ -143,8 +155,12 @@
       "sha256": "9af625f2deef7ed4d1873b67b2e036db5b547104cbd50e81b235caee348fed44"
     },
     {
+      "caminho": "docs/ambiente/MAPA_DAS_CONEXOES.md",
+      "sha256": "802f1aaf42800f0cffd4763f424b47048ab50e9a9220bf266f1abaed5f82328b"
+    },
+    {
       "caminho": "docs/integracoes/manual-de-bordo.md",
-      "sha256": "7d63fc953f8276fcc6c514a4e581bd584cea8d38cd24d53f6244232595736957"
+      "sha256": "90d8bec036bd5f0dc551f1d4b591278166eb65a437808c1ed9c7042e0d93be43"
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_BANCO.md",
@@ -152,7 +168,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
-      "sha256": "9566801b9f6d2f99794dd64d5183fb7e03249cf0e663924a036d9cbcf84a3d9a"
+      "sha256": "28979cbe395b5aad0530433f13288a86faaef9230ef0d9291f7eae494e1dfb84"
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
@@ -160,15 +176,15 @@
     },
     {
       "caminho": "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
-      "sha256": "c3f4a177682659c5cebcdb895fcd31b30eba98eb982fa40989e6f629046abe9b"
+      "sha256": "92e5aa51c2ae0316acc9ff786f8e3ffffcf54e26b62fae3b6b0dd5989d79cf67"
     },
     {
       "caminho": "services/agente/instrucoes/METODO_DE_EFICIENCIA.md",
-      "sha256": "1776e99f235b58221deccc405f6909a8e2e14eac0f98c1fc9a971606d7094eea"
+      "sha256": "9e7262cd505381ce0ba9428e32fa6cf2e8371f6f4695cedbdf3602895555e69a"
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "37cc5451c4130e8c4aff6a4cb4fc8148171aadbcd4aae2940bd9f84a5a88a744"
+      "sha256": "82407d001ed158201b8900ec952984681b9ec16b1b3b7c97708e320d994b518e"
     }
   ]
 }

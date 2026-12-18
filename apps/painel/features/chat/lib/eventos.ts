@@ -30,7 +30,7 @@ export type EventoChat =
   | {
       tipo: 'subagente';
       toolUseId: string;
-      agent: 'distilla';
+      agent: SubagenteExecucao['agent'];
       name: string;
       phase: 'start' | 'round_start' | 'tool' | 'text' | 'round_done' | 'done' | 'error';
       mode?: SubagenteExecucao['mode'];
@@ -43,6 +43,9 @@ export type EventoChat =
 
 const FASES = ['start', 'round_start', 'tool', 'text', 'round_done', 'done', 'error'] as const;
 const MODOS = ['plano', 'polimento', 'consulta'] as const;
+/** Subagentes com cartão no chat e o nome padrão de cada um. */
+export const SUBAGENTES = { distilla: 'Distilla', atlas: 'Atlas' } as const;
+const ehSubagente = (v: unknown): v is SubagenteExecucao['agent'] => typeof v === 'string' && v in SUBAGENTES;
 /** Quanto do texto corrido do subagente fica na tela (o fim; o resto já virou resumo da rodada). */
 export const TEXTO_DO_SUBAGENTE_MAX = 900;
 
@@ -133,13 +136,13 @@ export function interpretarEvento(ev: EventoSse): EventoChat | null {
     case 'subagent': {
       const phase = str(d.phase) as (typeof FASES)[number];
       const toolUseId = str(d.tool_use_id);
-      if (!toolUseId || !FASES.includes(phase) || d.agent !== 'distilla') return null;
+      if (!toolUseId || !FASES.includes(phase) || !ehSubagente(d.agent)) return null;
       const mode = str(d.mode) as (typeof MODOS)[number];
       return {
         tipo: 'subagente',
         toolUseId,
-        agent: 'distilla',
-        name: str(d.name, 'Distilla'),
+        agent: d.agent,
+        name: str(d.name, SUBAGENTES[d.agent]),
         phase,
         ...(MODOS.includes(mode) ? { mode } : {}),
         ...(typeof d.round === 'number' ? { round: d.round } : {}),
@@ -176,7 +179,7 @@ export interface Turno {
   /** Camada que escreveu o texto (a do último `layer` não delegado). */
   layerDoTexto: AgentLayer;
   tools: ToolCallItem[];
-  /** Subagentes chamados neste turno (o Distilla), na ordem em que começaram. */
+  /** Subagentes chamados neste turno (o Distilla, o Atlas), na ordem em que começaram. */
   subagentes: SubagenteExecucao[];
   confirmacao?: ConfirmationRequest;
   uso?: UsageMetrics;

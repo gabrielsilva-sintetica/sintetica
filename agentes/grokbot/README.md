@@ -12,6 +12,7 @@ Módulo contendo o kit de ferramentas, rotinas, manual de operação e CLI para 
 - `rotinas/`: Especificação passo a passo das 5 rotinas centrais (`observar.md`, `comandos.md`, `auditar.md`, `continuidade.md`, `rodizio_contas.md`).
 - `exemplos/`: Exemplos JSON validados de eventos, comandos e suas chamadas equivalentes em `curl`.
 - `scripts/`: Scripts operacionais e de simulação de sessão de ponta a ponta (`simular-sessao.mjs`, com servidor falso ou `--real`).
+- `continuidade/grok/`: memórias diárias de cada bot (rotina `frota/07`), lidas pelo Atlas; `frota/secundaria/`: prompts do grupo secundário (`-b`).
 
 ## Conexões Externas
 
@@ -20,3 +21,4 @@ Módulo contendo o kit de ferramentas, rotinas, manual de operação e CLI para 
 - **Terminais Observados:** Claude Code, Antigravity, Cursor Cloud Agents, Google Colab CLI.
 - `ATUALIZACAO_2026-10-28.md` — atualização para o Grok já ativado: seção Clientes e CRM, CLI 1.2.0 (`a2a cliente`, `a2a crm`), arquivos para reler e o prompt a colar.
 - `ATUALIZACAO_2026-10-31.md` — atualização estrutural dos 4 centrais: regras na íntegra e L6, método de eficiência, Edwin, propostas, Receita, Spider, Central de Comando, VPS, cache, CLI 1.14.0, o que muda em cada papel e o prompt a colar (enviado também pelo VEGA com `a2a falar`).
+- Método do leitor e aviso (desde 2026-11-01, CLI 1.15.0): `cli/src/aviso-do-metodo.txt` (cópia do canônico `docs/integracoes/aviso-do-metodo.txt`, conferida por `cli/test/aviso.test.mjs`) vai no campo `aviso_do_metodo` de todo comando de `a2a comandos`, em `A2A_CMD_AVISO` no despertar do ouvinte e no topo de cada prompt de `frota/01` a `05` e `PROMPT_DE_ATIVACAO_DO_GROK.md`. Fonte: `processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md`.

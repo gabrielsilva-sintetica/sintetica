@@ -15,10 +15,16 @@
   - Quando o caso fecha, recolhe o fio e volta.
   - Rádio no fio quando `ultima_vez` anda. A Ronda dá a volta no ritmo de `teia.ronda.em`.
 - **Galáxia:** clique na estação do Spider ou numa aranha abre `/spider?foco=` (a janela da teia não abre mais por esse clique). No mapa, a aranha de caso tem "Ver na galáxia".
-- **Peças:** usa `aranha-corpo` (catálogo). Pedidos à fábrica (frente 4): `aranha-<programa>` (7 troncos 0,42 × 1) e `estacao-spider-perto`, com brief PromptLens na mensagem ao chat da fábrica. Quando chegarem, trocar o `id` em `Aranha` (AranhasDaGalaxia.tsx) pelo do programa.
+- **Peças (no ar desde 01/11):** o tronco de cada aranha vem da pirâmide `aranhas/aranha-<programa>` (`PecaNoSvg` com `corpoProprio`; reserva: `aranha-corpo`) e a estação de perto de `pecas/estacao-spider-perto` (reserva: `estacao-spider`). As 8 peças são da fábrica (frente 4), versão 2026-10-31f, z0 a z3, com alfa; conferidas em x54 e x100, sem borrar.
 - **Testes:** `tests/unit/spider-aranhas.test.ts` (18) e os do mapa, que continuam passando. Typecheck e testes na VPS em `~/build/gvi-spiders`.
 - **Conferência:** dev server `gvi-spiders-web` (porta 3197, `.claude/launch.json` do worktree, não comitado; `node_modules` por junção para o worktree `gvi-motor-lod-8ec4a4`, porque o da pasta principal está incompleto: falta `@next/env`).
 - **Armadilhas:**
   - com o painel do navegador escondido não há `requestAnimationFrame`, e o screenshot falha ("did not finish rendering");
   - screenshot em 1440 sai reduzido a 800 px: para ver detalhe, use viewport de 800 px;
   - escrever TS por script Python no Windows: `̀` vira o caractere de verdade; use `\p{M}` ou o Edit.
+- **Cartões (sessão 2, 31/10):**
+  - aranhas e estação do Spider usam o `CartaoDoCorpo`, sem `<title>` nativo;
+  - o cartão da estação vem de `cartaoDaEstacaoDoSpider` (`AranhasDaGalaxia.tsx`), com teia e casos ao vivo;
+  - `EstacaoDoSpider` tem a prop opcional `cartao`.
+- **Testes no Linux:** `npm ci --prefer-offline --ignore-scripts -w apps/painel` na raiz; o vitest roda com `PATH=/usr/local/bin:$PATH` (Node 24; o padrão é o 20, que falha).
+- **Remoto:** "Repository not found" no fetch e no push = o `GH_TOKEN` do ambiente é da conta `gabrielsilva-aureacustodia`. Para usar a conta dona (`gabrielsilva-sintetica`, logada no `gh`), rode `env -u GH_TOKEN git push origin HEAD`.

@@ -4,7 +4,9 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import http from "node:http";
 import { z } from "zod";
 import { formatarSse, type Emit, type SseEvent } from "./events.ts";
+import { acordarAtlas } from "./acordar-atlas.ts";
 import { ConversaOcupadaError, executarTurno, type Dependencias } from "./loop.ts";
+import { AGENTES_DO_CHAT } from "./gerenciado/agentes.ts";
 import { redigir } from "./log.ts";
 import { ConteudoInvalido, montarDocx } from "./tools/propostas.ts";
 
@@ -37,6 +39,7 @@ export const esquemaDoTurno = z.strictObject({
       web: z.boolean().optional(),
       codigo: z.boolean().optional(),
       esforco: z.enum(["low", "medium", "high", "xhigh", "max"]).optional(),
+      agente: z.enum(AGENTES_DO_CHAT).optional(),
     })
     .optional(),
 });
@@ -178,6 +181,7 @@ export function criarServidor(dep: Dependencias): http.Server {
 
     try {
       const c = corpo.data;
+      acordarAtlas();
       await executarTurno(
         dep,
         { threadId: c.thread_id, sessionId, message: c.message, mode: c.mode, history: c.history, threadSpentUsd: c.thread_spent_usd, options: c.options },

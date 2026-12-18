@@ -6,8 +6,9 @@
 import React, { useMemo, useState } from 'react';
 import { ChatThread } from '../types';
 import type { ProjetoDoChat } from '../lib/chat-api';
-import { ArrowUpRight, ChevronDown, ChevronRight, Folder, FolderOpen, MessageSquare, Plus } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronRight, Folder, FolderOpen, MessageSquare, PanelLeftClose, Plus } from 'lucide-react';
 import { Seletor } from '@painel/ui';
+import { CHAVES_DO_CHAT, useLembrado } from '../lib/lembrar';
 import c from '../chat.module.css';
 
 interface ChatThreadListProps {
@@ -20,6 +21,8 @@ interface ChatThreadListProps {
   projetos?: ProjetoDoChat[];
   /** Carga da lista na API. O erro com "Tentar de novo" aparece na área central do chat. */
   estado?: 'carregando' | 'pronto' | 'erro';
+  /** Recolhe a lista inteira para dar espaço ao texto (o botão só aparece quando o pai informa). */
+  onRecolher?: () => void;
 }
 
 interface Pasta {
@@ -55,25 +58,37 @@ export const ChatThreadList: React.FC<ChatThreadListProps> = ({
   onNewThread,
   projetos = [],
   estado = 'pronto',
+  onRecolher,
 }) => {
   const pastas = useMemo(() => pastasDasConversas(threads, projetos), [threads, projetos]);
-  const [fechadas, setFechadas] = useState<Set<string>>(() => new Set());
+  // Pastas fechadas ficam lembradas entre visitas.
+  const [fechadasLista, setFechadasLista] = useLembrado<string[]>(CHAVES_DO_CHAT.pastas, []);
+  const fechadas = useMemo(() => new Set(fechadasLista), [fechadasLista]);
   const [escolhendo, setEscolhendo] = useState(false);
   const ativa = threads.find((t) => t.id === activeThreadId);
 
   function alternar(chave: string) {
-    setFechadas((f) => {
-      const n = new Set(f);
-      if (n.has(chave)) n.delete(chave);
-      else n.add(chave);
-      return n;
-    });
+    setFechadasLista((f) => (f.includes(chave) ? f.filter((k) => k !== chave) : [...f, chave]));
   }
 
   return (
     <aside data-testid="chat-thread-list" aria-label="Lista de conversas do painel" className={c.lista}>
       <div className={c.listaTopo}>
-        <span className={c.listaRotulo}>Conversas · {threads.length}</span>
+        <div className={c.listaTitulo}>
+          <span className={c.listaRotulo}>Conversas · {threads.length}</span>
+          {onRecolher ? (
+            <button
+              type="button"
+              className={c.pastaNova}
+              data-testid="chat-recolher-lista"
+              onClick={onRecolher}
+              aria-label="Recolher a lista de conversas"
+              title="Recolher a lista de conversas"
+            >
+              <PanelLeftClose size={15} />
+            </button>
+          ) : null}
+        </div>
         <button type="button" data-testid="chat-new-thread-btn" className={c.botaoSite} onClick={() => onNewThread()}>
           <span>Nova conversa</span>
           <span className={c.botaoSeta} aria-hidden="true">

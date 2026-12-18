@@ -49,3 +49,15 @@ Início 31/10/2026. Chat de controle desta frente: o chat da galáxia (polimento
 - [ ] 4 fabrica-de-pecas
 - [ ] 5 maquina-viva
 - [x] 6 spiders-na-galaxia: módulo comum `features/spider/aranhas/` (mapa e galáxia com as mesmas aranhas), uma aranha por caso aberto com desenho por programa e interação no corpo (inspecionar, soldar, tecer, capturar), fio de teia da estação até o alvo e recolhido quando o caso fecha, ronda e rádio; peças 4K pedidas à fábrica; conferido em 1440 e 375 (`GVI-spiders-na-galaxia--MD_EXECUCAO.md`)
+
+## Conferência do controle (31/10, noite): o que falta para dizer "tudo"
+O Gabriel pediu: só parar quando realmente tiver tudo. Conferido na tela local (1440) e na VPS contra o pedido dele. Os itens abaixo estão com as frentes, que respondem só quando conferirem na tela.
+- **Zoom até o corpo em foco** (`motor-lod`): com `/?foco=iocus`, o botão + aproximou no centro do quadro e o planeta saiu da vista (×13, só estrelas). Fazer o zoom ir ao corpo em foco e pôr "Ir até aqui" nas seções.
+- **Busca de seções** (`projetos-dos-planetas`): "admin" na busca da galáxia só achou o bot da Áurea.
+- **Peças 4K** (`fabrica-de-pecas`): 93 peças na VPS, 26 publicadas, 19 substituídas, 29 na fila de vista e 19 na de detalhe. Enquanto elas não chegam, o motor corta as peças antigas e as ações e camadas ficam em vetor.
+- **Troca do vetor pelas peças e confirmação das camadas** (`agentes-em-acao`), **peças e estação das aranhas** (`spiders-na-galaxia`).
+- **Máquina viva com IA num corpo novo e conferência na galáxia** (`maquina-viva`): ainda não feito; envio ao Colab só desenhado.
+- **Wan 2.2 no Colab**: loops pedidos ao Estúdio Wan (`local_6487ac7f`), a cobrar pela fábrica.
+
+## Fechamento do controle (1/11, manhã)
+Conferido pelo controle: main em `83d0089c`; todo o código das frentes está dentro do deploy de produção `b7748027` (Vercel READY; os dois commits depois dele só mudaram documentos, e a Vercel os cancelou). Bucket `galaxia-lod`: 108 corpos no índice (66 peças, 19 seções, 7 aranhas, 9 asteroides, 7 superfícies), todos os manifestos respondendo. Frentes: motor (zoom até o corpo em foco, "Ir até aqui"), seções (19 publicadas, busca acha seção), agentes em ação (peças trocadas, ciclo real do Distilla no Admin do IOCUS, a 412x nada borra), spiders (aranhas e estação de perto ligadas), fábrica (lote fechado, 74 peças publicadas), máquina viva (teste com IA fechado, timer de 20 min rodando). A tela do controle não foi refeita: o `node_modules` compartilhado do checkout principal não sobe o painel; vale a conferência de cada frente em 1440 e 375.

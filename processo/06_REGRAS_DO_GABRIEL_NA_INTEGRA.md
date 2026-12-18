@@ -73,4 +73,5 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 | Segmentação, pedido exato, sem releitura, testes no chunk, MD de execução, branch de melhoria por último, commits em chunks, documento executivo, winget, sem reescrever para ler, ordem de leitura, sem subagentes | `02_EFFICIENCY_RULES.md` (E1 a E12) |
 | Commits só no fim, plano de branch não se commita, sem aprovação de plano, git status, Git primeiro no fechamento, branch não edita a raiz, logs para a main | `03_BRANCHES_E_COMMITS.md` (B1 a B6) |
 | Nunca criar regra que ele não falou | `01_REGRAS_DE_EXECUCAO.md` (R13) |
+| Nunca afirmar que algo funciona ou não funciona sem testar de fato; sem teste, dizer "não testei" (01/11) | `07_ORIENTACOES_DO_GABRIEL.md` (orientação `nunca-afirmar-sem-testar`) |
 | Repositório pelo Cloud Cursor e pelo Origin (31/10) | `05_METODO_DE_EFICIENCIA.md` (L8), `docs/integracoes/cursor.md` §7, orientação `repositorio-pelo-cloud-cursor` (`07`) |

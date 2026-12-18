@@ -46,6 +46,30 @@ begin
   assert jsonb_array_length(painel.edwin_list('{}')->'items') >= 1 and painel.edwin_list('{}')->'items'->0->'transcript_md' is null,
     'lista sem a transcrição';
 
+  -- cancelar (20261102010000): limpa o que guardou, mantém bloco feito, cancela a fila e fica cancelado
+  r := painel.edwin_upsert('{"title":"Gravação de teste","text_md":"nota"}');
+  v_id := (r->>'id')::uuid;
+  r := painel.edwin_upsert(jsonb_build_object('id', v_id, 'audio_part', jsonb_build_object('n', 0,
+         'url', 'https://x/storage/v1/object/public/anexos-vega/edwin/' || v_id || '/0000-ab.webm', 'ms', 20000)));
+  r := painel.edwin_blocks_put(jsonb_build_object('request', v_id, 'blocks', jsonb_build_array(
+         jsonb_build_object('kind', 'tarefa', 'title', 'A'), jsonb_build_object('kind', 'nota', 'title', 'B'))));
+  v_b := (select id from painel.edwin_blocks where request_id = v_id and title = 'A');
+  r := painel.edwin_block_update(jsonb_build_object('id', v_b, 'status', 'feito'));
+  insert into painel.vps_pedidos (agente, titulo, prompt, ref) values ('edwin', 't', 'p', jsonb_build_object('edwin_request', v_id));
+  r := painel.edwin_cancel(jsonb_build_object('id', v_id, 'by', 'gabriel'));
+  assert r->>'status' = 'cancelado' and r->'paths'->>0 = 'edwin/' || v_id || '/0000-ab.webm'
+     and (r->>'blocos_apagados')::int = 1 and (r->>'fila_cancelada')::int = 1, 'cancelar: ' || r::text;
+  r := painel.edwin_get(jsonb_build_object('id', v_id));
+  assert r->>'status' = 'cancelado' and r->>'text_md' is null and (r->>'audio_count')::int = 0 and (r->>'audio_ms')::int = 0
+     and jsonb_array_length(r->'blocks') = 1 and r->'steps'-> -1 ->>'step' = 'cancelado', 'limpo: ' || r::text;
+  assert (select estado from painel.vps_pedidos where ref->>'edwin_request' = v_id::text) = 'erro', 'fila cancelada';
+  r := painel.edwin_deliver(jsonb_build_object('id', v_id, 'transcript_md', 'atrasada'));
+  assert r->>'status' = 'cancelado', 'entrega atrasada não reabre: ' || r::text;
+  r := painel.edwin_cancel(jsonb_build_object('id', v_id));
+  assert r->>'status' = 'cancelado' and jsonb_array_length(r->'paths') = 0, 'cancelar de novo é inofensivo';
+  delete from painel.vps_pedidos where ref->>'edwin_request' = v_id::text;
+  delete from painel.edwin_requests where id = v_id;
+
   delete from painel.edwin_requests where id = v_id;
   delete from painel.projects where slug = 'edwin-proj';
   raise notice 'edwin.sql: tudo certo';

@@ -1,10 +1,23 @@
 # docs/memorias — o que os agentes aprenderam sobre este projeto
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 6a. NUNCA, NUNCA, JAMAIS, diga que algo funciona ou não funciona sem testar de fato (palavras do Gabriel, 01/11: "Para de pressupor"). Rode o teste real, cite o que observou; sem teste, diga "não testei".
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
+<!-- /aviso-do-metodo -->
+
 > Regra R11 (`processo/01_REGRAS_DE_EXECUCAO.md`): ao fim de **toda** execução o agente salva aqui as memórias do projeto, para o próximo agente e o Vega continuarem sem perguntar. Nome: `AAAA-MM-DD--<agente>--<assunto>.md`. Modelo: `_MODELO.md`. Só nomes de variáveis, nunca valores.
 
 ## Índice (mais recente primeiro; uma linha por memória)
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
+| 2026-11-01 | claude-code | Aviso do método do leitor nos agentes do painel (agents, manual de bordo, memória), com prova pelo Vega | `2026-11-01--claude-code--aviso-nos-agentes-do-painel.md` |
+| 2026-11-01 | claude-code | Aviso do método (processo/08) dentro do executor, do Spider e da Oficina GPT | `2026-11-01--claude-code--aviso-do-metodo-nos-programas.md` |
+| 2026-11-01 | claude-code | Mapa das conexões: fonte única e viva em docs/ambiente, na BASE do Vega e do Distilla, no Spider, `a2a conexoes mapa` e teste que exige entrada por conexão | `2026-11-01--claude-code--mapa-das-conexoes.md` |
+| 2026-11-01 | claude-code | Guia do painel (`/guia`): tour de cada tela, visualizações, plataforma e "Em construção" em dados versionados, teste que exige explicação por tela do menu | `2026-11-01--claude-code--guia-do-painel.md` |
 | 2026-10-31 | antigravity | Peças das partes do interior do Comercial (L2): 7 módulos orbitais com alfa (512 e 1024 px), descritores PromptLens em linha única e troca de `ICONE_DA_PARTE` por `PecaNoSvg` | `2026-10-31--antigravity--cgv-pecas-partes.md` |
 | 2026-10-31 | claude-code | Vídeos grátis: Wan 2.2 na T4 do Colab pelo runner (fp16 4x mais rápido, codificador de texto fora do pipeline, loop por ping-pong), fundição animada, Drive por script, comparação com Omni e Grok | `2026-10-31--claude-code--videos-gratis-wan.md` |
 | 2026-10-31 | claude-code | Controle da nova conta: 12 chats com nome novo, fila da VPS como segunda linha (≈60 pedidos integrados e testados lá), liberações do executor, Windows 0.1.6 | `2026-10-31--claude-code--controle-nova-conta-e-fila-vps.md` |
@@ -55,3 +68,8 @@ Fechamento de sessão: `processo/04_RITUAL_DE_SESSAO.md` (passo 8). Continuidade
 - `2026-10-31--claude-code--galaxia-zoom-maximo.md`: galáxia com zoom até 400x, cinco superfícies próprias por projeto (Gemini Pro e ChatGPT), versão hd e close-up em ladrilho no zoom máximo; armadilhas de SVG em escala grande (pattern, will-change, drop-shadow, foreignObject).
 - `2026-10-31--antigravity--android-cartao-arte.md`: peça do ícone do cartão "Baixar APK" (128 e 256 px em WebP e PNG com alfa real, máscara do Vega no squircle de vidro obsidiana) gerada pelo subagente de imagem e aplicada só no ramo Android do `PwaDoPainel.tsx`, conferida em 375 e 768 px.
 - `2026-10-31--claude-code--repositorio-pelo-cloud-cursor.md`: regra do Gabriel (31/10) de repositório pelo Cloud Cursor e pelo Origin gravada em métodos, prompts, Vega, Distilla, Edwin e Spider; `repo_pelo_cursor` com contas cursor-2 e cursor-1; chave da cursor-2 pendente com o Gabriel.
+- `2026-11-03--claude-code--dois-mds-base-e-pacote-do-worker.md`: 2 MDs base por projeto (`contexto/projetos/<slug>/`), pacote de pedido ao Worker (2 MDs + 2 a 4 parágrafos + retorno arquivo/texto/índice) montado por código no executor da VPS; 18 MDs de 9 projetos; teste real com o Worker GPT medido em tokens
+- `2026-11-02--claude-code--vega-edwin-gerenciados-no-painel.md`: seletor "Quem responde" no chat e no flutuante (Vega ou VEGA gerenciado da Claude Platform), sessão por conversa com orçamento, Atlas na camada 1, uso em `llm_usage` (conta vega), frota com VEGA e Edwin gerenciados; testes reais e custos; painel-api da VPS recompilada (estava em 01/11 15:42).
+- `atlas-mcp-e-edwin-gerenciado.md`: Atlas (camada 1) = o agente do painel (services/agente, todas as ferramentas, Haiku 5.5 alto) servido por MCP no Fly `sintetica-atlas`; VEGA gerenciado v4 com o MCP e o Edwin no time; Edwin gerenciado; testes reais e custos (02/11).
+- `distilla-gerenciada.md`: Distilla como agente gerenciado (Sonnet 5.5 alto) com o repositório montado na sessão, publicação e conferência pela fila da VPS (`scripts/distilla/`), no time do VEGA v7 e no seletor do chat; custo por fio do time em `llm_usage`; testes reais e custos (03/11).
+- `2026-11-02--claude-code--tudo-rastreado-vps-atlas-grok.md`: Atlas ligado às ferramentas da VPS pela fila (agente atlas, tipo comando), uso com o motor de verdade e `atlas:*`, VPS/serviços/timers/Atlas na frota com batimento de 2 min, família VPS em /vms; máquina do Grok parada desde 01/11 (ouvinte sem rede ao Supabase), precisa do Gabriel.

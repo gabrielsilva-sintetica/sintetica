@@ -308,7 +308,8 @@ pub fn resumo_da_acao(metodo: &str, caminho: &str, corpo: &Value, status: u16) -
 
 // ---------------------------------------------------------------- teto do Vega
 
-/// Gasto do Vega de um usuário hoje e no mês (fuso de Brasília): turnos que começaram por um pedido dele.
+/// Gasto do Vega de um usuário hoje e no mês (fuso de Brasília): turnos que começaram por um pedido dele, e as conversas
+/// sem mensagem da pessoa que são dele (a do Atlas, que ganha o dono pela rota interna `threads/{id}/dono`).
 pub async fn gasto_do_vega(pool: &PgPool, user_id: Uuid) -> Result<(f64, f64), AppError> {
     let r = sqlx::query(
         r#"
@@ -319,12 +320,14 @@ pub async fn gasto_do_vega(pool: &PgPool, user_id: Uuid) -> Result<(f64, f64), A
         SELECT coalesce(sum(u.cost_usd) FILTER (WHERE u.created_at >= (SELECT dia FROM inicio)), 0)::float8 AS dia,
                coalesce(sum(u.cost_usd), 0)::float8 AS mes
           FROM painel.llm_usage u
-          JOIN LATERAL (
+          JOIN painel.chat_threads th ON th.id = u.thread_id
+          LEFT JOIN LATERAL (
             SELECT m.user_id FROM painel.chat_messages m
              WHERE m.thread_id = u.thread_id AND m.role = 'user' AND m.created_at <= u.created_at
              ORDER BY m.created_at DESC LIMIT 1
           ) quem ON true
-         WHERE quem.user_id = $1 AND u.created_at >= (SELECT mes FROM inicio)
+         -- conversa sem mensagem da pessoa (a do Atlas, aberta por um agente gerenciado) conta para o dono da conversa
+         WHERE coalesce(quem.user_id, th.user_id) = $1 AND u.created_at >= (SELECT mes FROM inicio)
         "#,
     )
     .bind(user_id)

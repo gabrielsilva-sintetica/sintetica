@@ -1,5 +1,6 @@
 pub mod acoes;
 pub mod audit;
+pub mod aviso;
 pub mod auth;
 pub mod conexoes;
 pub mod config;

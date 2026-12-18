@@ -4,6 +4,7 @@ import { executarEdwin } from '../src/comandos-edwin.js';
 import { executarCentral } from '../src/comandos-central.js';
 import { executarProposta } from '../src/comandos-proposta.js';
 import { executarFrota } from '../src/comandos-frota.js';
+import { executarConexoes } from '../src/comandos-conexoes.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -14,18 +15,39 @@ import { parseContinuityMd } from '../src/continuity-parser.js';
 import { executarDados } from '../src/comandos-dados.js';
 import { ErroDeUso } from '../src/dados.js';
 import { spawn } from 'node:child_process';
+import { comAviso } from '../src/aviso.js';
+import { acordarAtlas } from '../src/atlas.js';
+import { registrarAtividade } from '../src/coleta.js';
 import { caminhos, gravarConfig, lerConfig, lerPid, pidVivo, rodarDespertar, rodarOuvinte, despertarDo } from '../src/ouvinte.js';
 
 // O validador (Ajv) leva cerca de 1 s para carregar: só é importado pelos comandos que validam contrato.
 const carregarValidador = () => import('../src/validator.js');
 
 const config = getConfig();
-const client = new A2AClient(config);
+// --so-local (1.17.2): o bot só solta o dado na pasta de saída e segue; o ouvinte entrega ao Supabase. Sem rede e sem espera:
+// toda chamada ao banco vira "fora do ar", então os caminhos de fila local que já existem guardam o envelope.
+const SO_LOCAL = process.argv.includes('--so-local');
+class ClienteSoLocal extends A2AClient {
+  _soLocal(nome) {
+    const e = new Error(`--so-local: ${nome} não vai ao Supabase agora; o ouvinte entrega`);
+    e.isOffline = true;
+    e.soLocal = true;
+    return e;
+  }
+  async _rpc(nome) { throw this._soLocal(nome); }
+  async _api(_m, caminho) { throw this._soLocal(caminho); }
+}
+const client = SO_LOCAL ? new ClienteSoLocal(config) : new A2AClient(config);
+if (SO_LOCAL) {
+  const sairOriginal = process.exit.bind(process);
+  process.exit = (c) => sairOriginal(c === 3 ? 0 : c); // guardar local é sucesso, não "Supabase fora do ar"
+}
+const avisoDaFila = (err, padrao) => (err.soLocal ? 'Guardado só local (--so-local); o ouvinte envia ao Supabase em poucos segundos (a2a ouvinte ligar).' : padrao);
 const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.14.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.17.2)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -42,17 +64,21 @@ Uso:
   a2a conta estado <label> <active|limit_reached|disabled> [--resets-at <iso>]
   a2a contas | a2a conta listar
   a2a fila ver
+  a2a <evento|progresso|ack|responder|registro|andamento|...> ... --so-local   (só guarda na pasta de saída, sem rede; o ouvinte envia ao Supabase)
   a2a fila reenviar
   a2a versao
   a2a ajuda
 
 Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/grokbot/frota/00_METODO_DA_FROTA.md):
-  a2a bot registrar [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--nome <n>] [--pai <slug>] [--projeto <slug>] [--secao "<seção no Grok>"] [--conversa <thread_id>] [--ref <link do bot>]
+  a2a bot registrar [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--nome <n>] [--pai <slug>] [--projeto <slug>] [--secao "<seção no Grok>"] [--secao-do-projeto <slug>] [--conversa <thread_id>] [--ref <link do bot>]
   a2a bot agente upsert --tipo claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|cloud_vm|terminal|other --nome "<nome exato do chat ou da tarefa>" [--projeto <slug>] [--ref <link ou id>] [--conta <rótulo>] [--status busy] [--aposentar]
   a2a frota [--projeto <slug>] [--bot <slug>] [--aposentados]
   a2a worker upsert --tipo chatgpt_web --nome "<título do chat>" --url <guia> --navegador "<navegador>" [--host <máquina>]
   a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{...}'   (rádio da galáxia: falas curtas em pt-BR e inglês)
   a2a acesso gravar|ler|listar   (cofre do painel: logins, senhas no Vault, 2FA e tutorial; leia antes de pedir login)
+  a2a repo achar --q <nome> [--repo dono/nome]   (índice dos repositórios: onde está uma função, rota, tabela ou arquivo; sem IA)
+  a2a conexoes mapa [slug] [--lista]   (Mapa das conexões: como falar com cada serviço, env, cofre, checagem, o que fazer se cair; local, sem rede)
+  a2a cursor ler|alterar --pedido "..." [--repo dono/nome] [--branch cursor/x] | a2a cursor resumo   (repositório pelo Cloud Cursor: agentes da VPS e da Grok VM)
   a2a manual [--camada worker] [--status homologado]   (Manual de Bordo: camadas e quem faz o quê)
   a2a despachar [--tipo <tipo>] [--tarefa "texto"] [--tamanho pequeno|medio|grande]   (quem usar, por quê e como multiplicar: chat novo, branch e worktree por frente)
   a2a orientacao gravar --slug <x> --titulo "..." --palavras "<frase do Gabriel>" --origem "<onde e quando>" --lembrete "..." [--prevencao --pergunta --escopo a,b --deteccao <json>] | listar | candidatas | md [--saida <arquivo>]   (orientações do Gabriel: só com a frase dele e a origem)
@@ -97,7 +123,13 @@ Organização e dados (Supabase por RPC; saída em JSON; entrada por flags, --js
   a2a registro consultar <colecao> [--chave <k>] [--tag a,b] [--contem <json>] [--ordem asc|desc] [--apagados] [--todos]
   a2a registro apagar <colecao> --chave <k> | --id <uuid>
   a2a colab job upsert <sessao> --estado queued|running|succeeded|failed|canceled [--runtime <cpu|gpu-t4>] [--inicio <ISO>] [--fim <ISO>] [--cu <n>]
-                       [--artefatos a,b] [--log <caminho.md>] [--projeto <slug>] [--packet PKT-...] [--pedido-por <agente>] [--metadata <json>]   (o Grok reporta o que leu do Colab)
+                       [--artefatos a,b] [--log <caminho.md>] [--projeto <slug>] [--packet PKT-...] [--pedido-por <agente>] [--metadata <json>]
+                       [--registro <id da tarefa em registro_tarefas>]   (o Grok reporta o que leu do Colab; --registro liga a VM à tarefa: não desligar até o fim dela)
+  a2a andamento gravar <registro_id> --titulo "..." [--projeto <slug>] [--camada ...] [--maquina <host>] [--conta <rótulo>] [--grupo ...] [--repo r] [--branch b] [--md <caminho>] [--ultimo-ponto "..."] [--estado ...]
+  a2a andamento estado <registro_id> --estado em_andamento|parada|finalizada [--ultimo-ponto "..."]   |   a2a andamento listar   (registro permanente de tarefas)
+  a2a worker link <registro_id> --tipo chatgpt_web|grok_web|gemini_web|claude_web|deepseek_web|other --nome "<título do chat>" --url <link do chat> [--host <máquina>] [--conta <rótulo>] [--substitui <url antiga>]
+  a2a worker abrir <registro_id> [--tipo <tipo>]      (links salvos: a próxima máquina reabre os mesmos chats)
+  a2a worker listar [--projeto <slug>] [--estado em_andamento,parada]   (tarefas com worker_links e VMs vivas, como o Atlas lê)
   a2a colab job listar [--estado running,queued] [--sessao <s>] [--projeto <slug>] [--desde <ISO>] [--todos]
   a2a bucket criar <nome> [--publico] [--limite-mb <n>] [--tipos <mime,mime>]
   a2a bucket listar [<bucket>] [--prefixo <p>]
@@ -220,7 +252,7 @@ async function handleEvento(positional, flags) {
       const saved = outbox.saveEvent(event);
       console.warn(JSON.stringify({
         status: 'queued',
-        warning: 'Supabase indisponível no momento; evento gravado na outbox local para reenvio idempotente.',
+        warning: avisoDaFila(err, 'Supabase indisponível no momento; evento gravado na outbox local para reenvio idempotente.'),
         file: saved.fileName
       }, null, 2));
       process.exit(3);
@@ -294,7 +326,7 @@ async function handleProgresso(flags) {
       const saved = outbox.saveEvent(event);
       console.warn(JSON.stringify({
         status: 'queued',
-        warning: 'Supabase indisponível no momento; progresso gravado na outbox local.',
+        warning: avisoDaFila(err, 'Supabase indisponível no momento; progresso gravado na outbox local.'),
         file: saved.fileName
       }, null, 2));
       process.exit(3);
@@ -320,7 +352,7 @@ async function handleComandos(flags) {
       try {
         const commands = await client.pullCommands({ agent: targetAgent, afterSeq, limit });
         if (Array.isArray(commands) && commands.length > 0) {
-          for (const cmd of commands) {
+          for (const cmd of comAviso(commands)) {
             console.log(JSON.stringify(cmd, null, 2));
             if (cmd.seq && cmd.seq > afterSeq) {
               afterSeq = cmd.seq;
@@ -341,7 +373,7 @@ async function handleComandos(flags) {
         saveCursor(statePath, maxSeq);
       }
     }
-    console.log(JSON.stringify(commands, null, 2));
+    console.log(JSON.stringify(comAviso(commands), null, 2));
   }
 }
 
@@ -403,8 +435,16 @@ async function handleAck(positional, flags) {
   const result = parseJsonArg(flags.result, null);
   const error = flags.error || null;
 
-  const res = await client.ackCommand({ id, status, result, error });
-  console.log(JSON.stringify(res, null, 2));
+  try {
+    const res = await client.ackCommand({ id, status, result, error });
+    console.log(JSON.stringify(res, null, 2));
+  } catch (err) {
+    if (!err.isOffline) throw err;
+    // o ack é idempotente por comando e status: guardado, o ouvinte reenvia
+    const saved = outbox.saveRpcNomeado('ack_command', { p_id: id, p_status: status, p_result: result, p_error: error });
+    console.warn(JSON.stringify({ status: 'queued', warning: avisoDaFila(err, 'Supabase indisponível; ack guardado na fila local.'), file: saved.fileName }, null, 2));
+    process.exit(3);
+  }
 }
 
 async function handlePacket(positional, flags) {
@@ -477,7 +517,7 @@ async function handleContinuidade(positional, flags) {
       const saved = outbox.saveContinuity(doc);
       console.warn(JSON.stringify({
         status: 'queued',
-        warning: 'Supabase indisponível no momento; documento de continuidade salvo na outbox local.',
+        warning: avisoDaFila(err, 'Supabase indisponível no momento; documento de continuidade salvo na outbox local.'),
         file: saved.fileName
       }, null, 2));
       process.exit(3);
@@ -589,15 +629,23 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.14.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.17.2 (Sintetica A2A)');
     process.exit(0);
   }
 
   const { flags, positional } = parseArgs(args);
   const command = positional[0];
+  if (command !== 'ouvinte') registrarAtividade(config.configDir, config.agentSlug, command, '1.17.2');
+  acordarAtlas(); // toda execução acorda o Atlas (Fly dorme sem uso); sem esperar
 
   try {
     switch (command) {
+      case 'conexoes': {
+        const r = executarConexoes(positional, flags);
+        if (r.texto !== undefined) console.log(r.texto); else console.log(JSON.stringify(r.saida, null, 2));
+        if (r.exit) process.exit(r.exit);
+        break;
+      }
       case 'registrar':
         await handleRegistrar(flags);
         break;
@@ -664,6 +712,7 @@ async function main() {
       case 'metricas':
       case 'tempo':
       case 'worker':
+      case 'andamento':
       case 'radio':
       case 'manual':
       case 'acesso':
@@ -671,6 +720,8 @@ async function main() {
       case 'lotacao':
       case 'spider':
       case 'orientacao':
+      case 'repo':
+      case 'cursor':
         await handleFrota(command, positional, flags);
         break;
       default:

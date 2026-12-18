@@ -18,6 +18,32 @@ use crate::{erro::AppError, rotas::interno_colecoes::chamar, AppState};
 
 /// Intervalo do ciclo.
 const CICLO: Duration = Duration::from_secs(15 * 60);
+/// Entre dois ciclos acordados por mudança (erro ou execução nova) passa pelo menos isto.
+const MINIMO_ENTRE_CICLOS: Duration = Duration::from_secs(5 * 60);
+
+/// Acorda o agendador fora do relógio: erro registrado ou execução nova (decisão do Gabriel, 03/11: o Spider roda em todo
+/// processo, só enquanto há tarefa rodando, e volta quando há tarefa nova ou erro).
+static ACORDAR: tokio::sync::Notify = tokio::sync::Notify::const_new();
+
+pub fn acordar_spider() {
+    ACORDAR.notify_one();
+}
+
+/// Há tarefa rodando? Registro permanente em andamento, execução aberta ou pedido da fila da VPS rodando ou na fila.
+pub async fn ha_tarefa_rodando(pool: &sqlx::PgPool) -> bool {
+    sqlx::query_scalar::<_, bool>(
+        r#"
+        SELECT EXISTS (SELECT 1 FROM painel.registro_tarefas WHERE estado = 'em_andamento')
+            OR EXISTS (SELECT 1 FROM painel.runs WHERE ended_at IS NULL AND state <> 'finished'
+                         AND last_event_at > now() - interval '6 hours')
+            OR EXISTS (SELECT 1 FROM painel.vps_pedidos WHERE estado IN ('fila', 'rodando'))
+        "#,
+    )
+    .fetch_one(pool)
+    .await
+    // sem resposta do banco, é mais seguro rodar o ciclo do que ficar parado
+    .unwrap_or(true)
+}
 
 pub fn iniciar_agendador(state: AppState) {
     let desligado = std::env::var("PAINEL_SPIDER")
@@ -28,17 +54,29 @@ pub fn iniciar_agendador(state: AppState) {
         return;
     }
     tokio::spawn(async move {
-        // dá tempo de a API e o agente subirem; depois, um ciclo a cada 15 min
+        // dá tempo de a API e o agente subirem; depois, um ciclo a cada 15 min enquanto há tarefa rodando
         tokio::time::sleep(Duration::from_secs(120)).await;
         let mut relogio = tokio::time::interval(CICLO);
+        let mut ultimo = tokio::time::Instant::now() - MINIMO_ENTRE_CICLOS;
         loop {
-            relogio.tick().await;
+            let por_mudanca = tokio::select! {
+                _ = relogio.tick() => false,
+                _ = ACORDAR.notified() => true,
+            };
+            if por_mudanca && ultimo.elapsed() < MINIMO_ENTRE_CICLOS {
+                continue;
+            }
+            if !por_mudanca && !ha_tarefa_rodando(&state.pool).await {
+                tracing::debug!("Spider em repouso: nenhuma tarefa rodando");
+                continue;
+            }
+            ultimo = tokio::time::Instant::now();
             if let Err(e) = rodar_ciclo(&state).await {
                 tracing::warn!("ciclo do Spider: {e}");
             }
         }
     });
-    tracing::info!("agendador do Spider ligado (um ciclo a cada 15 min)");
+    tracing::info!("agendador do Spider ligado (15 min enquanto há tarefa rodando; acorda com erro ou execução nova)");
 }
 
 /// Um ciclo: SQL faz o trabalho; se houver caso para IA e o agente estiver configurado, abre a conversa. Devolve o resumo.
@@ -130,6 +168,8 @@ pub fn rotas() -> Router<AppState> {
     Router::new()
         .route("/spider/saude", get(saude))
         .route("/spider/casos", get(casos))
+        .route("/spider/execucoes", get(execucoes))
+        .route("/spider/reorganizado", get(reorganizado))
         .route("/spider/relatorio", get(relatorio))
         .route("/spider/consertar", post(consertar))
         .route("/spider/ciclo", post(ciclo))
@@ -160,6 +200,32 @@ async fn casos(State(state): State<AppState>, Query(q): Query<HashMap<String, St
         p.insert("estado".into(), json!(e));
     }
     Ok(Json(chamar(&state, "spider_casos", Value::Object(p)).await?))
+}
+
+/// As últimas execuções do Spider (`painel.spider_execucoes`: caça, conserto, revisão, gerenciado): o log que a aranha mostra.
+/// `?limite=40` (1 a 200); o detalhe sai cortado em 400 caracteres.
+async fn execucoes(State(state): State<AppState>, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, AppError> {
+    let limite = inteiro(&q, "limite", 40, 1, 200)?;
+    let v: Value = sqlx::query_scalar(
+        "SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.inicio DESC), '[]'::jsonb) FROM (           SELECT id, tipo, achado, alvo, branch, inicio, duracao_ms, modelo, resultado, left(detalhe, 400) AS detalhe, sessao            FROM painel.spider_execucoes ORDER BY inicio DESC LIMIT $1) x",
+    )
+    .bind(limite as i64)
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+/// O que foi reorganizado (troca de contas, registro de tarefas, custo por conta), só leitura, para as visualizações (galáxia,
+/// Universo, mapa do Spider): `contas` = `painel.contas_ativas` (quem está ativo em cada camada/provider e por quê),
+/// `tarefas` = as tarefas abertas do `painel.registro_tarefas` (até 100) e `custos` = `painel.llm_usage` por conta nos
+/// últimos 7 dias (chamadas, US$ e a última chamada). Tudo vem direto das tabelas; nada é calculado aqui.
+async fn reorganizado(State(state): State<AppState>) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar(
+        "SELECT jsonb_build_object(           'contas', coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.camada, c.provider) FROM painel.contas_ativas c), '[]'::jsonb),           'tarefas', coalesce((SELECT jsonb_agg(to_jsonb(t)) FROM (SELECT id, projeto, titulo, estado, camada, agente_slug, maquina, conta_label, grupo, left(ultimo_ponto, 240) AS ultimo_ponto, atualizado_em FROM painel.registro_tarefas WHERE finalizada_em IS NULL ORDER BY atualizado_em DESC LIMIT 100) t), '[]'::jsonb),           'custos', coalesce((SELECT jsonb_agg(to_jsonb(u)) FROM (SELECT coalesce(conta, 'sem conta') AS conta, count(*)::int AS chamadas, round(sum(cost_usd)::numeric, 4) AS custo_usd, max(created_at) AS ultima FROM painel.llm_usage WHERE created_at > now() - interval '7 days' GROUP BY 1 ORDER BY 3 DESC) u), '[]'::jsonb))",
+    )
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
 }
 
 async fn relatorio(State(state): State<AppState>, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, AppError> {

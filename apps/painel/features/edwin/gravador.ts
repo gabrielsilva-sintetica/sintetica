@@ -58,6 +58,7 @@ export function useGravadorLongo() {
   const trava = useRef<{ release(): Promise<void> } | null>(null);
   const fila = useRef<Promise<void>>(Promise.resolve());
   const pedido = useRef<string | null>(null);
+  const descartando = useRef(false);
   const contador = useRef(0);
   const inicio = useRef(0);
   const acumulado = useRef(0);
@@ -107,6 +108,7 @@ export function useGravadorLongo() {
     async (obterPedido: () => Promise<string>) => {
       setErro(null);
       setEstado('pedindo');
+      descartando.current = false;
       contador.current = 0;
       acumulado.current = 0;
       ultimaParte.current = 0;
@@ -120,12 +122,13 @@ export function useGravadorLongo() {
         const r = new MediaRecorder(s, mime.current ? { mimeType: mime.current, audioBitsPerSecond: 48_000 } : undefined);
         mime.current = r.mimeType || mime.current;
         r.ondataavailable = (e) => {
-          if (!e.data || e.data.size === 0) return;
+          if (descartando.current || !e.data || e.data.size === 0) return;
           const agora = tempoAgora();
           enfileirar({ n: contador.current++, blob: e.data, ms: Math.max(0, agora - ultimaParte.current) });
           ultimaParte.current = agora;
         };
         r.onstop = () => {
+          if (descartando.current) return;
           limparRecursos();
           setEstado('fechando');
           void fila.current.then(() => setEstado('pronto'));
@@ -200,5 +203,24 @@ export function useGravadorLongo() {
     await fila.current;
   }, [tempoAgora]);
 
-  return { estado, ms, nivel, subidas, pendentes, erro, comecar, pausar, retomar, parar, mime: mime.current };
+  /** Joga a gravação fora: para o microfone sem subir a parte que faltava e espera o que já estava subindo terminar. */
+  const descartar = useCallback(async () => {
+    descartando.current = true;
+    const r = gravador.current;
+    try {
+      if (r && r.state !== 'inactive') r.stop();
+    } catch {
+      /* já parou */
+    }
+    limparRecursos();
+    await fila.current;
+    pedido.current = null;
+    acumulado.current = 0;
+    setMs(0);
+    setSubidas(0);
+    setErro(null);
+    setEstado('parado');
+  }, [limparRecursos]);
+
+  return { estado, ms, nivel, subidas, pendentes, erro, comecar, pausar, retomar, parar, descartar, mime: mime.current };
 }

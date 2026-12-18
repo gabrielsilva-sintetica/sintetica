@@ -1,0 +1,254 @@
+/* Texto das mensagens: largura de leitura (~72 caracteres) para parágrafos e listas, e tabelas e código usando a
+   coluna toda. O tamanho acompanha a coluna do chat (container query da .transcricao): lateral e painel abertos
+   deixam a coluna estreita, recolhidos deixam larga. Mensagem curta ganha corpo um pouco maior. */
+.texto {
+  --leitura: 72ch;
+  font-size: var(--step-0, 15px);
+  line-height: 1.68;
+  color: var(--text-soft, #c9c9d1);
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
+  text-wrap: pretty;
+}
+
+.curta {
+  font-size: calc(var(--step-0, 15px) * 1.07);
+  line-height: 1.55;
+  color: var(--text-primary, #fff);
+}
+
+.texto > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.texto > * + * {
+  margin-top: 0.85em;
+}
+
+.texto p,
+.texto ul,
+.texto ol,
+.texto blockquote {
+  max-width: var(--leitura);
+}
+
+.paragrafo {
+  color: inherit;
+}
+
+.titulo {
+  max-width: var(--leitura);
+  font-family: var(--font-display, inherit);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text-primary, #fff);
+}
+
+.texto > .titulo {
+  margin-top: 1.4em;
+}
+
+.texto > .titulo:first-child {
+  margin-top: 0;
+}
+
+.h1 {
+  font-size: 1.35em;
+}
+.h2 {
+  font-size: 1.2em;
+}
+.h3 {
+  font-size: 1.07em;
+}
+.h4 {
+  font-size: 0.95em;
+  font-family: var(--font-mono, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-hi, #c084fc);
+}
+
+.lista {
+  margin-left: 0;
+  padding-left: 1.4em;
+}
+
+.lista li {
+  margin: 0.3em 0;
+  padding-left: 0.2em;
+}
+
+.lista li::marker {
+  color: var(--accent-hi, #c084fc);
+}
+
+.listaFilha {
+  margin: 0.25em 0 0.1em;
+  padding-left: 1.3em;
+}
+
+.citacao {
+  padding: 0.4em 1em;
+  border-left: 3px solid var(--accent-glow, #a855f7);
+  border-radius: 0 6px 6px 0;
+  background: rgba(168, 85, 247, 0.06);
+  color: var(--text-soft, #c9c9d1);
+}
+
+.divisor {
+  height: 1px;
+  border: 0;
+  background: var(--border-color, rgba(255, 255, 255, 0.08));
+  margin: 1.2em 0;
+}
+
+.codigoInline {
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.87em;
+  color: var(--accent-hi, #c084fc);
+  overflow-wrap: anywhere;
+}
+
+.negrito {
+  font-weight: 650;
+  color: var(--text-primary, #fff);
+}
+
+.link {
+  color: var(--accent-hi, #c084fc);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- tabelas: rolam por dentro, nunca alargam a página ---------- */
+.tabelaCaixa {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 10px);
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  line-height: 1.45;
+}
+
+.tabela th,
+.tabela td {
+  padding: 0.55em 0.85em;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+  hyphens: manual;
+  min-width: 6ch;
+}
+
+.tabela th {
+  position: sticky;
+  top: 0;
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.82em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted, #8e8e93);
+  white-space: nowrap;
+}
+
+.tabela tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------- bloco de código ---------- */
+.bloco {
+  max-width: 100%;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 10px);
+  background: var(--bg-main, #000);
+  overflow: hidden;
+}
+
+.blocoTopo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px 4px 12px;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--text-muted, #8e8e93);
+}
+
+.blocoCopiar {
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--text-muted, #8e8e93);
+}
+
+.blocoCopiar:hover,
+.blocoCopiar:focus-visible {
+  color: var(--text-primary, #fff);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.blocoCopiado {
+  color: var(--ok, #34d399);
+}
+
+.blocoCodigo {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: var(--font-mono, monospace);
+  font-size: 12.5px;
+  line-height: 1.55;
+  tab-size: 2;
+  color: var(--text-primary, #fff);
+  white-space: pre;
+  hyphens: none;
+}
+
+/* coluna estreita (celular, ou lateral e painel abertos): texto mais justo e código menor */
+@container (max-width: 560px) {
+  .texto {
+    line-height: 1.62;
+  }
+  .lista {
+    padding-left: 1.2em;
+  }
+  .listaFilha {
+    padding-left: 1em;
+  }
+  .blocoCodigo {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+  .tabela th,
+  .tabela td {
+    padding: 0.5em 0.65em;
+  }
+}
+
+/* coluna larga (lateral e painel recolhidos): um tom mais de corpo, sem passar da largura de leitura */
+@container (min-width: 980px) {
+  .texto {
+    font-size: calc(var(--step-0, 15px) * 1.04);
+    --leitura: 76ch;
+  }
+}

@@ -49,7 +49,7 @@ const esquemaDelegar = z.strictObject({
     .optional()
     .describe("arquivos de repositório (repo padrão: o da Sintetica)"),
   conhecimento: z.array(z.string().min(3).max(200)).max(12).optional().describe("só no Distilla: arquivos do repositório de front-end (agentes/distilla)"),
-  camada: z.enum(["scout", "worker"]).optional().describe("scout = Haiku (padrão, ~40x mais barato que o Opus); worker = Sonnet, para código difícil"),
+  camada: z.enum(["scout", "worker"]).optional().describe("scout = Haiku em esforço baixo (padrão, ~40x mais barato que o Opus); worker = Haiku com mais espaço de resposta, para leitura longa ou código difícil"),
 });
 
 export const MEMORIA: ToolDef[] = [

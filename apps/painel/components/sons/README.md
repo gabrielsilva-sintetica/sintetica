@@ -1,10 +1,19 @@
 # `components/sons/` — som da plataforma
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 6a. NUNCA, NUNCA, JAMAIS, diga que algo funciona ou não funciona sem testar de fato (palavras do Gabriel, 01/11: "Para de pressupor"). Rode o teste real, cite o que observou; sem teste, diga "não testei".
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
+<!-- /aviso-do-metodo -->
+
 | Arquivo | Para quê |
 |---|---|
 | `SonsDaPlataforma.tsx` | efeitos (`lib/sons.ts`) ligados à plataforma inteira: clique, troca de tela, diálogo, aviso, pedidos das telas. Montado no layout raiz. Dentro do desenho da galáxia (`data-sem-som`) o clique genérico fica quieto: a galáxia tem os efeitos dela |
-| `Trilha.tsx` | `TrilhaDaPlataforma` (no layout do painel): a área pela rota (`areaDaRota`, mapa abaixo) e a liberação do áudio no primeiro gesto; `ControleDaTrilha` (no cabeçalho): faixa tocando, liga e desliga, próxima e volume; a pílula se tinge com a cor da área (`data-area`) e o nome acende a cada faixa nova |
-| `trilha.module.css` | a pílula do controle no cabeçalho |
+| `Trilha.tsx` | `TrilhaDaPlataforma` (no layout do painel): a área pela rota (`areaDaRota`, mapa abaixo) e a liberação do áudio no primeiro gesto; `ControleDaTrilha` (no cabeçalho): faixa tocando, liga e desliga, próxima, volume e equalizador de 5 barras; a pílula se tinge com a cor da área (`data-area` → `--cor-da-area`) e o nome acende a cada faixa nova |
+| `trilha.module.css` | a pílula do controle no cabeçalho em SVG + CSS (sem imagem), equalizador de 5 barras por `--batida` e tingimento por `--cor-da-area` |
 
 ## Trilha por área (31/10/2026)
 `lib/trilha-areas.ts` liga rota → área → famílias de estilo (a família da faixa é o começo do id: `spider-a` → `spider`). A primeira família é a própria da área, as seguintes são parentes. Ao mudar de área, se a faixa tocando não é de uma família da nova área, entra outra em transição de 3,5 s; dentro da mesma área a faixa segue. A escolha pesa a família própria mais, cai para qualquer faixa livre se as da área tocaram há menos de 4 horas (janela `JANELA_SEM_REPETIR_MS`, o pedido era 2 h) e só repete a mais antiga se acabar tudo.
