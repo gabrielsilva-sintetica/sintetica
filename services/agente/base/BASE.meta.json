@@ -1,6 +1,6 @@
 {
-  "sha256": "1ca5986c347fcd42b50e76b13180f7c34b45faafe0355af1bb9abb757db5c36f",
-  "caracteres": 281935,
+  "sha256": "ed041c876aadf3590463fadad524e410cc71b7d066351910ac32d70fcc1666ad",
+  "caracteres": 282061,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -76,7 +76,7 @@
     },
     {
       "caminho": "processo/00_INDICE.md",
-      "sha256": "fbca6409c7121ba480bd9c3bdc8a98ad5d21abe4620d38569f38a322b149d517"
+      "sha256": "0a4a1ff4d283ee222e11943928de28561c88f090f3d856d4e74b500cd79c8346"
     },
     {
       "caminho": "processo/01_REGRAS_DE_EXECUCAO.md",
