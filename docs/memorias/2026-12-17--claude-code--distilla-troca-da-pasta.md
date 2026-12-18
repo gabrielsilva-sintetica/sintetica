@@ -1,6 +1,6 @@
 # 2026-12-17 — Distilla: troca da pasta pela versão reorganizada
 
-> **Atualização (18/12/2026):** o backup `agentes/distilla-antes-da-troca/` foi apagado. Antes, foi conferido byte a byte: 111.028 arquivos idênticos à nova pasta (inclusive os 142 clones); 324 com a versão igual à do Git (`main`); 3 diferem só no caminho dos links relativos, e o conteúdo está na nova pasta. Não restou nenhum conteúdo sem cópia.
+> **Atualização (18/12/2026):** o backup `agentes/distilla-antes-da-troca/` foi apagado. Antes, foi conferido byte a byte: 111.028 arquivos idênticos à nova pasta (inclusive os 142 clones); 324 com a versão igual à do Git (`main`); 3 diferem só no caminho dos links relativos, e o conteúdo está na nova pasta. Não restou nenhum conteúdo sem cópia. **Correção (18/12/2026):** essa frase vale só para o backup apagado. A própria reorganização tinha deixado de fora as seções 19 a 21 de `02_estudos/02_fundamentos-e-receitas/04_receitas_e_snippets.md`; elas foram restauradas a partir do histórico no merge de 18/12 (ver `2026-12-18--claude-code--distilla-merge-e-perdas.md`).
 
 **Pasta:** `C:\dev\Sintetica\agentes\distilla\` é agora a versão reorganizada (111.470 arquivos, 82 índices, método em `01_metodo/`).
 **Backup:** `C:\dev\Sintetica\agentes\distilla-antes-da-troca\` guarda a versão anterior, intacta (111.355 arquivos). Só apagar com pedido do Gabriel.
