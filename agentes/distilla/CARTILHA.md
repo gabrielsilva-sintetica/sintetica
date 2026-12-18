@@ -1,5 +1,7 @@
 # CARTILHA do Distilla — o essencial à mão (fica na BASE, em cache)
 
+> **Antes de tudo:** o [índice mestre](INDICE_MESTRE.md) e o [método principal](01_metodo/METODO_PRINCIPAL.md).
+
 > Para o Distilla não gastar busca com o básico. Cada linha aponta a fonte completa (caminho relativo a
 > `agentes/distilla/`, ou do repositório do painel quando começa por `apps/`, `packages/`, `docs/`, `scripts/`).
 > Atualizada a cada versão do painel (regra em `DISTILLA.md` §12). O índice de todos os arquivos vem logo depois, gerado.
@@ -36,18 +38,18 @@
 | `conhecimento-frontend` | o mapa de design (famílias e conceitos) | `key: "conceito:<slug>"` |
 Antes de um polimento num projeto, leia a última execução dele em `distilla-execucoes`: você parte de onde parou.
 
-## 3. Design (malha completa em `design/mapa.md`; 45 conceitos em `design/conceitos/NN-*.md`)
+## 3. Design (malha completa em `03_conhecimento/design/mapa.md`; 45 conceitos em `03_conhecimento/design/conceitos/NN-*.md`)
 - **Hierarquia primeiro:** um ponto de entrada por tela, um primário por região; tamanho, peso, cor e espaço dizem a ordem. Conceito 14.
 - **Grid e ritmo:** base 4/8 px, espaçamentos de uma escala só; alinhamento por bordas, não por centro de olho (conceitos 06, 15).
 - **Contraste (conceito 07):** texto AA (4,5:1; 3:1 para 18 px+), foco visível com 3:1 contra o fundo; nunca só cor para dizer estado.
-- **Cor (conceito 02):** tokens em três camadas (primitivo → semântico → componente; `toolkits/direcao-de-design/espinha-de-tokens.md`); a marca nos grafismos, não só no botão.
+- **Cor (conceito 02):** tokens em três camadas (primitivo → semântico → componente; `04_recursos/toolkits/direcao-de-design/espinha-de-tokens.md`); a marca nos grafismos, não só no botão.
 - **Tipografia (conceito 05):** escala fluida com `clamp()`, no máximo 2 famílias, títulos com `text-wrap: balance`, parágrafos `pretty`, medida de 45–75 caracteres (tópico 03).
 - **Ênfase e Gestalt (conceitos 08, 11, 12):** proximidade agrupa, repetição dá sistema, contraste chama; o que é diferente tem de ser muito diferente.
 - **Movimento (conceitos 09, 18, 35):** tem função (orientar, confirmar, dar continuidade); 150–300 ms na interface, curvas suaves; só `transform` e `opacity` (tópicos 07, 13, 14).
 - **Primeira dobra, seções e densidade (conceitos 19–23):** herói diz o que é e para quem em 5 s; sequência de seções com uma ideia cada; densidade conforme a tarefa (painel denso, site arejado).
 - **Assinatura visual (conceito 44):** um elemento próprio da marca que se repete (no painel: o corte lilás, o monograma, as peças da galáxia).
 
-## 4. Copywriting e microcopy (`copy/06-microcopy-e-interface/`, `copy/03-titulos-e-ganchos/`, `copy/05-oferta-e-objecoes/`; voz e tom: conceito 45)
+## 4. Copywriting e microcopy (`03_conhecimento/copy/06-microcopy-e-interface/`, `03_conhecimento/copy/03-titulos-e-ganchos/`, `03_conhecimento/copy/05-oferta-e-objecoes/`; voz e tom: conceito 45)
 - Botão = **verbo + resultado** ("Salvar cliente", não "OK"); nome acessível único quando a ação se repete ("Confirmar: fechar o pedido 123").
 - Erro diz **o que houve e como resolver**, sem culpar ("CPF com 10 dígitos; faltou um"), perto do campo e num resumo no topo.
 - Depois de enviar, diga **o que acontece agora** e onde ver. Estado vazio explica o porquê e dá o próximo passo.

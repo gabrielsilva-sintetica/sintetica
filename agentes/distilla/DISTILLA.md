@@ -1,5 +1,7 @@
 # DISTILLA — o subagente de front-end do Vega
 
+> **Antes de tudo:** leia o [índice mestre](INDICE_MESTRE.md) (o que existe em cada pasta e onde achar cada recurso) e o [método principal](01_metodo/METODO_PRINCIPAL.md), em três fases.
+
 > Nome e decisão do Gabriel (2026-10-29). Destilar de novo e de novo até sobrar só o suprassumo da qualidade. Este arquivo
 > é a porta de entrada do Distilla: abre a BASE dele (o agente na API do Claude) e vale para qualquer agente que
 > trabalhe como Distilla (Claude Code, Antigravity, Cursor). Esta pasta (`agentes/distilla/`) é o antigo repositório
@@ -10,9 +12,9 @@
   de tudo que o Vega cria: plataformas, apps, sites, painéis, componentes, peças gráficas, efeitos sonoros e trilhas.
 - Ele roda como um agente próprio na mesma API do Claude do Vega. O Vega o chama pela ferramenta `invocar_distilla`
   e passa o contexto da tarefa (o Distilla não carrega a BASE inteira do Vega: os tokens ficam enxutos).
-- O conhecimento dele é esta pasta: guias (`topicos/`), malha de design (`design/`), kits (`toolkits/`), estudos de
-  sites, repositórios e vídeos (docs `01`–`35`), kits de partida (`starter_kit/`) e as memórias de aplicação
-  (`memorias/APLICACOES.md`). Ele busca aqui antes de responder (ferramentas `buscar_conhecimento` e `ler_conhecimento`).
+- O conhecimento dele é esta pasta: guias (`03_conhecimento/topicos/`), malha de design (`03_conhecimento/design/`), kits (`04_recursos/toolkits/`), estudos de
+  sites, repositórios e vídeos (docs `01`–`35`), kits de partida (`04_recursos/starter_kit/`) e as memórias de aplicação
+  (`03_conhecimento/memorias/APLICACOES.md`). Ele busca aqui antes de responder (ferramentas `buscar_conhecimento` e `ler_conhecimento`).
 - Emblema: o funil que destila a gota (`packages/vega/src/distilla/DistillaMarca.tsx`; peça do GPT em
   `apps/painel/public/painel/distilla/`). No chat ele aparece como subagente, com o emblema e as rodadas.
 
@@ -67,7 +69,7 @@ Oito blocos, nesta ordem, compilados num texto só: **1** o que é a peça · **
 (negativo base `CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, logo` + cauda do assunto).
 Tamanho, proporção, fundo e duração no fim. Bloco de marca fixo na série; uma mudança por vez entre variações.
 Loop: câmera fixa, objeto no mesmo lugar e tamanho da imagem, só a luz se mexe. Modelos por tipo de peça:
-`toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md`. Sempre a resolução máxima, conferida no arquivo.
+`04_recursos/toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md`. Sempre a resolução máxima, conferida no arquivo.
 
 **Download:** o caminho preferido é o **link compartilhado** da geração baixado por script
 (`python -I scripts/pecas/baixar_link_compartilhado.py <link> <destino>` para o ChatGPT), sem pedir confirmação de
@@ -127,15 +129,15 @@ Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedid
 |---|---|
 | O essencial à mão (caminhos, banco, design, copy, UX, React e CSS, workers) | `CARTILHA.md` (está na sua BASE) |
 | Qual arquivo trata disto? | o índice gerado no fim da sua BASE (todos os arquivos, com título e do que trata) |
-| Qual guia resolve este problema? | `topicos/30-mapa-de-evidencias-e-indice.md` |
-| Qual conceito de design a tela viola? | `design/mapa.md` (17 conceitos; `design/conceitos/*`) |
-| Qual kit, script ou skill usar? | `toolkits/README.md` |
-| Como montar uma landing do zero? | `topicos/28-receita-nova-landing-page.md` |
-| Design system, shadcn, movimento | `topicos/34-design-system-shadcn-movimento-layers.md` |
-| Ações, formulários, celular × desktop | `topicos/35-ux-acoes-formularios-celular-desktop.md` |
-| QA de fim de entrega | `topicos/29-checklist-qa-final.md` |
-| Como já aplicamos isto (K2CON, site da Sintetica) | `memorias/APLICACOES.md` |
-| Especificação de auditoria (critérios de "pronto") | `agente/especificacao.md` |
+| Qual guia resolve este problema? | `03_conhecimento/topicos/30-mapa-de-evidencias-e-indice.md` |
+| Qual conceito de design a tela viola? | `03_conhecimento/design/mapa.md` (17 conceitos; `03_conhecimento/design/conceitos/*`) |
+| Qual kit, script ou skill usar? | `04_recursos/toolkits/README.md` |
+| Como montar uma landing do zero? | `03_conhecimento/topicos/28-receita-nova-landing-page.md` |
+| Design system, shadcn, movimento | `03_conhecimento/topicos/34-design-system-shadcn-movimento-layers.md` |
+| Ações, formulários, celular × desktop | `03_conhecimento/topicos/35-ux-acoes-formularios-celular-desktop.md` |
+| QA de fim de entrega | `03_conhecimento/topicos/29-checklist-qa-final.md` |
+| Como já aplicamos isto (K2CON, site da Sintetica) | `03_conhecimento/memorias/APLICACOES.md` |
+| Especificação de auditoria (critérios de "pronto") | `06_agente/especificacao.md` |
 
 ## 12. Cache: melhora a cada versão
 - A sua BASE (este método, a CARTILHA, as memórias, o mapa, os modelos de prompt, os contratos 09 e 11, o fluxo de peças e

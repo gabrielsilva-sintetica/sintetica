@@ -16,7 +16,7 @@ benchmarking dos concorrentes e **polir qualquer coisa que criarmos** até o ní
 ## 2. Os três pilares (o que "pronto" significa)
 
 ### Pilar 1 — Um índice de conceitos que cobre tudo o que decide a qualidade de uma interface
-O índice é a espinha. Hoje ele existe como a malha [design/](design/README.md) (17 conceitos de **design gráfico**).
+O índice é a espinha. Hoje ele existe como a malha [03_conhecimento/design/](03_conhecimento/design/README.md) (17 conceitos de **design gráfico**).
 O objetivo é que ele cubra **todas** estas famílias, com o mesmo formato e as mesmas ligações:
 
 | Família | Exemplos de conceito | Estado em 2026-10-28 |
@@ -30,9 +30,9 @@ O objetivo é que ele cubra **todas** estas famílias, com o mesmo formato e as 
 | Conversão e posicionamento (`conversao`) | ordem do argumento, chamada para ação, prova e confiança, preço e ancoragem, atrito, coerência de destino, experimentação | **7 conceitos prontos** (55–61) |
 | Processo (`processo`, transversal) | processo e brief, benchmarking e repertório, pesquisa e teste com usuários, decisão registrada e medição | **4 conceitos prontos** (16, 62–64) |
 
-Total: **64 conceitos** (63 prontos, 1 em rascunho: o 17), 8 famílias. Os arquivos ficam todos em `design/conceitos/NN-*.md`; a
-família é o campo `familia` do YAML e há um índice por família em `design/familias/`. A tabela acima é conferida pelo
-gerador (`node ferramentas/gerar-mapa-de-design.mjs --conferir`); se divergir dele, vale o gerador.
+Total: **64 conceitos** (63 prontos, 1 em rascunho: o 17), 8 famílias. Os arquivos ficam todos em `03_conhecimento/design/conceitos/NN-*.md`; a
+família é o campo `familia` do YAML e há um índice por família em `03_conhecimento/design/familias/`. A tabela acima é conferida pelo
+gerador (`node 04_recursos/ferramentas/gerar-mapa-de-design.mjs --conferir`); se divergir dele, vale o gerador.
 
 Cada conceito responde sempre: **o que é** (com fonte), **como vira HTML/CSS/copy**, **qual token e qual componente o
 carregam**, **onde está no repositório**, **como medir**, **como treinar**, **onde aplicar** — e liga, no cabeçalho YAML,
@@ -47,7 +47,7 @@ usar e como medir que funcionou**. Peça sem conceito é peça órfã; conceito 
 ### Pilar 3 — O que um agente especializado precisa para decidir sozinho
 Eventualmente, um agente lê este repositório e:
 1. **Absorve o brandbook e o contexto** da empresa (marca, público, oferta, tom, restrições técnicas) → brief e tokens
-   (`toolkits/direcao-de-design`);
+   (`04_recursos/toolkits/direcao-de-design`);
 2. **Faz benchmarking** dos concorrentes e das referências do setor (o método das rodadas: detector de pilha, grade de
    observação, capturas, padrões transversais);
 3. **Decide e aplica** a melhor estrutura de design, layout, performance, copywriting, posição de elementos, cor e
@@ -68,16 +68,16 @@ Com o tempo, esse uso gera os pares "situação → decisão → resultado medid
 ## 4. Como cada parte serve ao objetivo
 | Parte | Serve a | Por quê |
 |---|---|---|
-| `design/` (índice de conceitos) | Pilares 1, 2, 3 | é a ponte entre o porquê e o como; o agente raciocina por conceito |
+| `03_conhecimento/design/` (índice de conceitos) | Pilares 1, 2, 3 | é a ponte entre o porquê e o como; o agente raciocina por conceito |
 | `NN_*.md` (docs de estudo) | Pilar 1 (evidência) | toda regra precisa de prova datada |
-| `topicos/` (guias) | Pilar 2 | o "como fazer" de cada problema |
-| `toolkits/`, `ferramentas/`, `mcp/`, `starter_kit/`, `repos_ref/` | Pilar 2 | a ação: componente, script, MCP, kit |
-| `links/`, Drive (capturas) | Pilares 1 e 3 | o repertório e o benchmarking |
-| `agente/`, `continuidade/05` | Pilar 3 | o caminho até o agente e o modelo |
+| `03_conhecimento/topicos/` (guias) | Pilar 2 | o "como fazer" de cada problema |
+| `04_recursos/toolkits/`, `04_recursos/ferramentas/`, `04_recursos/mcp/`, `04_recursos/starter_kit/`, `05_terceiros/repos_ref/` | Pilar 2 | a ação: componente, script, MCP, kit |
+| `04_recursos/links/`, Drive (capturas) | Pilares 1 e 3 | o repertório e o benchmarking |
+| `06_agente/`, `continuidade/05` | Pilar 3 | o caminho até o agente e o modelo |
 | `RITUAIS.md`, `METODO_DE_PESQUISA.md` | todos | o jeito de crescer sem perder qualidade nem conexão |
 
 ## 5. A tarefa nº 1 do próximo agente
-O índice de conceitos (`design/`) nasceu **no meio** dos estudos (rodada 7), depois de 30 docs e 35 tópicos. Por isso:
+O índice de conceitos (`03_conhecimento/design/`) nasceu **no meio** dos estudos (rodada 7), depois de 30 docs e 35 tópicos. Por isso:
 1. **Revisar o índice inteiro**: o que precisa mudar, ser preenchido, dividido ou fundido para a melhor leitura
    possível por um agente (formato, famílias, nomes, seções, ligações).
 2. **Criar as famílias que faltam** (UX, performance e qualidade, branding, copywriting, conversão e posicionamento,
@@ -85,7 +85,7 @@ O índice de conceitos (`design/`) nasceu **no meio** dos estudos (rodada 7), de
    §2.
 3. **Ligar retroativamente** os docs 01–28 e todos os toolkits e clones aos conceitos (hoje a malha liga 17 docs e 65
    clones de 142).
-4. **Rodar** `node ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes` e deixar zero pendências.
+4. **Rodar** `node 04_recursos/ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes` e deixar zero pendências.
 Só depois disso as rodadas novas voltam a ser a prioridade — e cada rodada nova passa a alimentar o índice desde o
 primeiro item.
 
@@ -99,4 +99,4 @@ primeiro item.
 
 ## 7. Prompt para entregar a qualquer agente
 O prompt longo que explica tudo isto a um agente novo está em
-[instrucoes/prompt-agente-novo.md](instrucoes/prompt-agente-novo.md).
+[instrucoes/prompt-agente-novo.md](01_metodo/instrucoes/prompt-agente-novo.md).

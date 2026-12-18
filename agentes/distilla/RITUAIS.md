@@ -1,11 +1,13 @@
 # RITUAIS — sessão, eficiência e estudo neste repositório
 
+> **Antes de tudo:** o [índice mestre](INDICE_MESTRE.md) e o [método principal](01_metodo/METODO_PRINCIPAL.md).
+
 > **Leitura obrigatória de todo agente**, antes de qualquer ação, em qualquer ferramenta (Claude Code, Antigravity,
 > Cursor, Codex, Grok). Vale para pesquisa, integração, código e revisão. Herda do *Standard Rituals v2*
 > (`C:\dev\Standard Process\Standard_Rituals_v2`: 02.5, 03, 05, 06, 07, 08), do modelo de VM do Prompt-Lens
 > (`C:\dev\VELUNA-wt-main\tools\colab\`) e do que deu certo e errado nas rodadas 1–8 deste repositório (2026-10-23/24).
-> Detalhe de branches no Antigravity e imagem gerada: [instrucoes/rituais-eficiencia-e-branches.md](instrucoes/rituais-eficiencia-e-branches.md).
-> Explicação do método inteiro: [continuidade/](continuidade/README.md).
+> Detalhe de branches no Antigravity e imagem gerada: [instrucoes/rituais-eficiencia-e-branches.md](01_metodo/instrucoes/rituais-eficiencia-e-branches.md).
+> Explicação do método inteiro: [continuidade/](01_metodo/continuidade/README.md).
 
 > **Objetivo que todo ritual serve:** [MANIFESTO.md](MANIFESTO.md). Antes de estudar ou escrever, pergunte: isto alimenta
 > o índice de conceitos, conecta uma peça ao índice ou aproxima o agente de polimento? Se não, não é trabalho daqui.
@@ -20,7 +22,7 @@ uma frente = uma branch = um agente = um conjunto de arquivos (touch) = um MD de
 
 - **Ambiente**: Claude Code (pesquisa, código, Git, integração, medição) · Antigravity (imagem, maquete, vetor-base com
   Nano Banana; branch `assets/*`) · navegador logado no ChatGPT e no Grok (GPT para peça elaborada, Grok para volume;
-  branch `assets/*`, rotina `toolkits/geracao-de-imagens/navegador.md`) · VM do Colab (computação pesada; recurso da frente, não frente) · Drive (peso).
+  branch `assets/*`, rotina `04_recursos/toolkits/geracao-de-imagens/navegador.md`) · VM do Colab (computação pesada; recurso da frente, não frente) · Drive (peso).
 - **Quem commita**: um agente só — o orquestrador (chat dono dos arquivos gerais). Sessões de pesquisa não rodam git
   que mude estado e não trocam de branch.
 - **O repositório é método geral.** Aplicações são para *qualquer* site ou app. Não leia projetos de produto para
@@ -51,7 +53,7 @@ wsl -e bash -lc 'colab whoami; colab sessions'   # nunca tocar sessão de outra 
 ```
 
 **Primeiros dois atos, sempre:** (1) MD de execução com Aceite, Ler, Touch, Do not touch e Tópicos; (2) conferir que o
-item ainda não está na base (`grep -ril "<item>" *.md topicos/ links/ design/` e `repos_ref/MANIFESTO.md`).
+item ainda não está na base (`grep -ril "<item>" *.md 03_conhecimento/topicos/ 04_recursos/links/ 03_conhecimento/design/` e `05_terceiros/repos_ref/MANIFESTO.md`).
 
 ---
 
@@ -82,8 +84,8 @@ item ainda não está na base (`grep -ril "<item>" *.md topicos/ links/ design/`
 | F7 | **Medir antes de afirmar**: nada vira fato sem marca; afirmação sem medida é [INFERÊNCIA]; corrigir na hora o que se escreveu sem medir | malha de design |
 | F8 | **Corrigir na raiz e formalizar**: falha que se repete vira correção no script + linha no "Se travar" deste arquivo | Prompt-Lens |
 | F9 | **Falta de recurso = parar e avisar** (RAM, disco, cota de VM, chave), com o número medido | Prompt-Lens |
-| F10 | **Ligar tudo à malha**: todo estudo novo cita o conceito de `design/` que realiza ou viola; ligação nova no YAML do conceito | rodada 7 |
-| F11 | **O que se aprende vira artefato reutilizável** (script em `ferramentas/`, kit em `toolkits/`, regra em tópico) — não fica só no doc | pedido do humano |
+| F10 | **Ligar tudo à malha**: todo estudo novo cita o conceito de `03_conhecimento/design/` que realiza ou viola; ligação nova no YAML do conceito | rodada 7 |
+| F11 | **O que se aprende vira artefato reutilizável** (script em `04_recursos/ferramentas/`, kit em `04_recursos/toolkits/`, regra em tópico) — não fica só no doc | pedido do humano |
 | F12 | **Gabriel não roda comandos**: o agente executa e relata; quando depende dele (login, chave, clique), um passo manual curto | memória do projeto |
 
 ---
@@ -95,15 +97,15 @@ design** e, se couber, **artefato** (script, kit, linha de catálogo). Detalhe: 
 
 | Tipo | Ritual curto | Onde roda | Onde salva |
 |---|---|---|---|
-| **Repositório** | API do GitHub (estrelas, licença, push) → clone raso/sparse (VM se grande) → `medir-repo.py` → `inventariar-biblioteca.py` se for biblioteca de componentes → ler README, LICENSE × package.json, AGENTS/skills/llms.txt → commit e data no doc | VM (ou local se pequeno) | doc da rodada; `repos_ref/` + manifesto |
-| **Link** | abrir, data, status, `llms.txt`, licença do conteúdo, resumo próprio, lição | local (WebFetch) ou VM | `links/<tema>.md` + doc |
-| **Site de grande marca** | navegador embutido 1440 e 375 px → `ferramentas/detectar-pilha.js` → grade do METODO §8 → captura (`capturar-telas.mjs` ou `toolkits/pesquisa-na-vm`) → Drive → **pilha → onde aprender** → conceito de design | navegador + VM | doc + `links/grandes-marcas.md` + `DRIVE.md` |
-| **App** | ficha da loja na VM (`ferramentas/fichas-google-play.py`; conferir o desenvolvedor — cópias!) + web pública + doc oficial; nada instalado, nenhuma conta | VM | doc + `links/grandes-marcas.md` |
-| **Vídeo** | metadados → legenda (VM se bloquear) → texto oficial → quadros só de um trecho → resumo próprio (≤ 1 citação < 15 palavras) → apagar transcrição | VM (`toolkits/estudo-de-videos`) | doc de vídeos + `links/videos-ux.md` (gerado) |
-| **Apostila / livro** | só fonte legal (aberta ou gratuita); baixar e extrair na VM → índice capítulo → conceito → ler os capítulos úteis → **conectar** (não reescrever) → tensões com o repositório → atribuição se CC | VM | `design/fontes.md` + conceitos |
-| **Biblioteca de componentes** | site + docs (CLI, registry, MCP) + repositório na VM + leitura dos pacotes de agente (skills, AGENTS, MCP) → o que absorver vira toolkit | VM + local | doc + `mcp/` + `toolkits/` |
-| **MCP / CLI** | versão ≥ 2 semanas (`npm view <p> time --json`) → flags de coleta lidas → aperto de mão (`mcp-aperto-de-mao.mjs`, na VM se precisar baixar) → licença | VM ou local | `mcp/catalogo.md` + `mcp.json.exemplo` |
-| **Geração de imagem** | faixa do gerador (`toolkits/geracao-de-imagens/README.md` §0: Gemini 4K e animação complexa, GPT elaborado, Grok volume simples; resolução máxima sempre, conferida no arquivo) → branch `assets/*` no Antigravity (sem chave) ou no navegador logado (ChatGPT, Grok) → `.json` "com o quê" → pós-processo (AVIF/WebP, vetorizar, SVGO, `auditar_svg.py`) | Antigravity / navegador / VM | `public/` do projeto ou Drive; nunca tentativas no Git |
+| **Repositório** | API do GitHub (estrelas, licença, push) → clone raso/sparse (VM se grande) → `medir-repo.py` → `inventariar-biblioteca.py` se for biblioteca de componentes → ler README, LICENSE × package.json, AGENTS/skills/llms.txt → commit e data no doc | VM (ou local se pequeno) | doc da rodada; `05_terceiros/repos_ref/` + manifesto |
+| **Link** | abrir, data, status, `llms.txt`, licença do conteúdo, resumo próprio, lição | local (WebFetch) ou VM | `04_recursos/links/<tema>.md` + doc |
+| **Site de grande marca** | navegador embutido 1440 e 375 px → `04_recursos/ferramentas/detectar-pilha.js` → grade do METODO §8 → captura (`capturar-telas.mjs` ou `04_recursos/toolkits/pesquisa-na-vm`) → Drive → **pilha → onde aprender** → conceito de design | navegador + VM | doc + `04_recursos/links/grandes-marcas.md` + `DRIVE.md` |
+| **App** | ficha da loja na VM (`04_recursos/ferramentas/fichas-google-play.py`; conferir o desenvolvedor — cópias!) + web pública + doc oficial; nada instalado, nenhuma conta | VM | doc + `04_recursos/links/grandes-marcas.md` |
+| **Vídeo** | metadados → legenda (VM se bloquear) → texto oficial → quadros só de um trecho → resumo próprio (≤ 1 citação < 15 palavras) → apagar transcrição | VM (`04_recursos/toolkits/estudo-de-videos`) | doc de vídeos + `04_recursos/links/videos-ux.md` (gerado) |
+| **Apostila / livro** | só fonte legal (aberta ou gratuita); baixar e extrair na VM → índice capítulo → conceito → ler os capítulos úteis → **conectar** (não reescrever) → tensões com o repositório → atribuição se CC | VM | `03_conhecimento/design/fontes.md` + conceitos |
+| **Biblioteca de componentes** | site + docs (CLI, registry, MCP) + repositório na VM + leitura dos pacotes de agente (skills, AGENTS, MCP) → o que absorver vira toolkit | VM + local | doc + `04_recursos/mcp/` + `04_recursos/toolkits/` |
+| **MCP / CLI** | versão ≥ 2 semanas (`npm view <p> time --json`) → flags de coleta lidas → aperto de mão (`mcp-aperto-de-mao.mjs`, na VM se precisar baixar) → licença | VM ou local | `04_recursos/mcp/catalogo.md` + `mcp.json.exemplo` |
+| **Geração de imagem** | faixa do gerador (`04_recursos/toolkits/geracao-de-imagens/README.md` §0: Gemini 4K e animação complexa, GPT elaborado, Grok volume simples; resolução máxima sempre, conferida no arquivo) → branch `assets/*` no Antigravity (sem chave) ou no navegador logado (ChatGPT, Grok) → `.json` "com o quê" → pós-processo (AVIF/WebP, vetorizar, SVGO, `auditar_svg.py`) | Antigravity / navegador / VM | `public/` do projeto ou Drive; nunca tentativas no Git |
 
 **Direitos e ética em todos:** resumo com palavras próprias; nada de transcrição, vídeo, código de site alheio ou texto
 de livro no Git ou no Drive; sites sem login, conta, compra, CAPTCHA ou contorno de antirrobô; cookies só essenciais.
@@ -121,7 +123,7 @@ wsl -e bash -l /mnt/c/dev/aprendizado_frontend/toolkits/estudo-de-videos/vm.sh <
 # fechar: trazer só texto/JSON → conferir no disco local → desligar SÓ a minha
 wsl -e bash -lc 'colab stop -s <minha-sessão>' && wsl -e bash -lc 'colab sessions'
 ```
-Explicação completa: [continuidade/03-computacao-terceirizada-vms.md](continuidade/03-computacao-terceirizada-vms.md).
+Explicação completa: [continuidade/03-computacao-terceirizada-vms.md](01_metodo/continuidade/03-computacao-terceirizada-vms.md).
 
 ---
 
@@ -139,12 +141,12 @@ Explicação completa: [continuidade/03-computacao-terceirizada-vms.md](continui
 
 ```bash
 # 1. MD de execução com o estado REAL: Feito / Não feito (motivo) / Teste rodado / Próximo ato (um)
-# 2. Integração (orquestrador): README, topicos/30, tópico-guia, links/, mcp/, toolkits/ e ferramentas/ README, DRIVE,
+# 2. Integração (orquestrador): README, 03_conhecimento/topicos/30, tópico-guia, 04_recursos/links/, 04_recursos/mcp/, 04_recursos/toolkits/ e 04_recursos/ferramentas/ README, DRIVE,
 #    PLANO, METODO se o método mudou; malha:
-node ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes     # 0 pendências
-node ferramentas/gerar-manifesto-repos-ref.mjs                      # se houve clone
-node ferramentas/gerar-lista-videos.mjs                             # se houve vídeo
-node ferramentas/conferir-links.mjs links/<arquivo>.md              # links novos
+node 04_recursos/ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes     # 0 pendências
+node 04_recursos/ferramentas/gerar-manifesto-repos-ref.mjs                      # se houve clone
+node 04_recursos/ferramentas/gerar-lista-videos.mjs                             # se houve vídeo
+node 04_recursos/ferramentas/conferir-links.mjs 04_recursos/links/<arquivo>.md              # links novos
 # 3. Segredos e peso
 git ls-files -o -m --exclude-standard | xargs grep -lE "gho_|ghp_|github_pat_|sk-[A-Za-z0-9]{20}|AKIA[0-9A-Z]{16}|PRIVATE KEY|AIza"
 #    nenhum arquivo > 5 MB no Git (vai para o Drive)
@@ -186,7 +188,7 @@ git checkout main && git merge --no-ff rodada-0R && git push origin main
 | `$'\r': command not found` | script com CRLF — `sed -i 's/\r$//'` |
 | Heredoc do Bash quebra com aspas | apóstrofo no texto — gravar o script com a ferramenta de escrita |
 | `UnicodeEncodeError` em Python no Windows | `-I` ignora `PYTHONIOENCODING` — `sys.stdout.reconfigure(encoding='utf-8')` |
-| `du` de `repos_ref/` demora minutos | 140+ clones no NTFS — rodar em segundo plano |
+| `du` de `05_terceiros/repos_ref/` demora minutos | 140+ clones no NTFS — rodar em segundo plano |
 | Busca na loja devolve app com o mesmo nome | cópia: a marca não tem app oficial ali — conferir o desenvolvedor |
 | Dois kits iguais no repositório | sessões paralelas sem consulta (F6) |
 | Exclusão de pasta recusada | o ambiente bloqueia ação irreversível — perguntar ao humano |

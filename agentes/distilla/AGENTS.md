@@ -1,33 +1,34 @@
-# AGENTS.md — como um agente trabalha neste repositório
+﻿# AGENTS.md — como um agente trabalha neste repositório
 
 **O que é.** Super-repositório de **design** de sites, apps e plataformas (não é o repositório de um produto nem de um
-cliente — MANIFESTO §3): um **índice de conceitos** em 8 famílias (`design/`), as peças que servem para construir
+cliente — MANIFESTO §3): um **índice de conceitos** em 8 famílias (`03_conhecimento/design/`), as peças que servem para construir
 (componentes, toolkits, scripts, MCPs, CLIs, links, clones de referência), os estudos verificáveis (docs numerados), os
-guias práticos (`topicos/`), o método de pesquisa e a especificação de um futuro **agente especializado em polir
+guias práticos (`03_conhecimento/topicos/`), o método de pesquisa e a especificação de um futuro **agente especializado em polir
 interfaces**. Tudo escrito para ser lido por
 máquina (tabelas, marcas de evidência, caminhos, comandos) e por pessoa (português do Brasil, frases curtas).
 
 - GitHub (privado): https://github.com/gabrielsilva-sintetica/aprendizado-frontend — conta `gabrielsilva-sintetica`
   (nunca use outra conta logada no `gh`).
-- Drive (peso: capturas, mídia, componentes grandes): [DRIVE.md](DRIVE.md).
-- Dono dos arquivos gerais: o **chat orquestrador** aberto nesta pasta ([PROMPT_ORQUESTRADOR.md](PROMPT_ORQUESTRADOR.md)).
+- Drive (peso: capturas, mídia, componentes grandes): [DRIVE.md](01_metodo/DRIVE.md).
+- Dono dos arquivos gerais: o **chat orquestrador** aberto nesta pasta ([PROMPT_ORQUESTRADOR.md](01_metodo/PROMPT_ORQUESTRADOR.md)).
 
 ## Ordem de leitura (e só isto antes de agir)
+Antes de tudo: [INDICE_MESTRE.md](INDICE_MESTRE.md), o índice mestre com o mapa de pastas, os métodos e os casos de uso.
 00. **[MANIFESTO.md](MANIFESTO.md) — para que este repositório REALMENTE serve** (os três pilares e a tarefa nº 1 do
-    próximo agente). Prompt pronto para dar a um agente novo: [instrucoes/prompt-agente-novo.md](instrucoes/prompt-agente-novo.md).
+    próximo agente). Prompt pronto para dar a um agente novo: [instrucoes/prompt-agente-novo.md](01_metodo/instrucoes/prompt-agente-novo.md).
 0. **[RITUAIS.md](RITUAIS.md) — obrigatório para todo agente**: abertura, regras de eficiência, rituais de estudo,
    VM, sessões paralelas, fechamento, "se travar". Para entender o método inteiro (ou continuar de outra máquina):
-   [continuidade/](continuidade/README.md).
-1. [METODO_DE_PESQUISA.md](METODO_DE_PESQUISA.md) — como pesquisar, medir, marcar e salvar cada tipo de item.
-2. [PLANO_DE_RODADAS.md](PLANO_DE_RODADAS.md) — rodadas programadas: tema, cotas, candidatos, numeração dos docs.
-3. [DRIVE.md](DRIVE.md) — pasta do Drive, IDs das subpastas, regras e inventário.
+   [continuidade/](01_metodo/continuidade/README.md).
+1. [METODO_DE_PESQUISA.md](01_metodo/METODO_DE_PESQUISA.md) — como pesquisar, medir, marcar e salvar cada tipo de item.
+2. [PLANO_DE_RODADAS.md](01_metodo/PLANO_DE_RODADAS.md) — rodadas programadas: tema, cotas, candidatos, numeração dos docs.
+3. [DRIVE.md](01_metodo/DRIVE.md) — pasta do Drive, IDs das subpastas, regras e inventário.
 4. [README.md](README.md) — mapa do repositório e tabela de docs.
-5. [topicos/30-mapa-de-evidencias-e-indice.md](topicos/30-mapa-de-evidencias-e-indice.md) — índice, erratas, mapa
+5. [03_conhecimento/topicos/30-mapa-de-evidencias-e-indice.md](03_conhecimento/topicos/30-mapa-de-evidencias-e-indice.md) — índice, erratas, mapa
    problema → guia, tabela de confiança.
-6. [docs/diario/execucoes/README.md](docs/diario/execucoes/README.md) — um MD de execução por frente (histórico).
-7. **Trabalho de interface ou design:** [design/README.md](design/README.md) — 17 conceitos de design gráfico ligados a
+6. [docs/diario/execucoes/README.md](01_metodo/docs/diario/execucoes/README.md) — um MD de execução por frente (histórico).
+7. **Trabalho de interface ou design:** [03_conhecimento/design/README.md](03_conhecimento/design/README.md) — 17 conceitos de design gráfico ligados a
    tópicos, componentes, repositórios e medidas; comece pelo conceito do problema ou pelo
-   [índice reverso](design/indice-reverso.md) do artefato que vai usar.
+   [índice reverso](03_conhecimento/design/indice-reverso.md) do artefato que vai usar.
 
 Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numerado só quando a tarefa pedir.
 
@@ -36,21 +37,21 @@ Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numera
 |---|---|---|
 | Estudo de uma rodada | `NN_<assunto>.md` na raiz (número do `PLANO_DE_RODADAS.md`) | sessão de pesquisa |
 | MD de execução | `docs/diario/execucoes/NN-<frente>--MD_EXECUCAO.md` (formato do Standard Rituals 07) | quem executa a frente |
-| Receita prática | `topicos/NN-*.md` | orquestrador |
-| Conceito de design e suas ligações | `design/conceitos/NN-*.md` (cabeçalho YAML) → `node ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes` | orquestrador |
-| Índice, README, método, plano, Drive, AGENTS | raiz e `topicos/30-…` | **só o orquestrador**, no fim |
-| Clone de referência | `repos_ref/<nome>` (fora do Git) + `node ferramentas/gerar-manifesto-repos-ref.mjs` | sessão clona; orquestrador gera o manifesto |
-| Script reutilizável | `ferramentas/` + linha no README de lá | quem escreveu |
-| MCP testado | `mcp/catalogo.md` + `mcp/mcp.json.exemplo` | orquestrador (a partir do doc da rodada) |
-| CLI, API, link, toolkit | `cli/`, `apis/`, `links/`, `toolkits/` | orquestrador |
+| Receita prática | `03_conhecimento/topicos/NN-*.md` | orquestrador |
+| Conceito de design e suas ligações | `03_conhecimento/design/conceitos/NN-*.md` (cabeçalho YAML) → `node 04_recursos/ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes` | orquestrador |
+| Índice, README, método, plano, Drive, AGENTS | raiz e `03_conhecimento/topicos/30-…` | **só o orquestrador**, no fim |
+| Clone de referência | `05_terceiros/repos_ref/<nome>` (fora do Git) + `node 04_recursos/ferramentas/gerar-manifesto-repos-ref.mjs` | sessão clona; orquestrador gera o manifesto |
+| Script reutilizável | `04_recursos/ferramentas/` + linha no README de lá | quem escreveu |
+| MCP testado | `04_recursos/mcp/catalogo.md` + `04_recursos/mcp/mcp.json.exemplo` | orquestrador (a partir do doc da rodada) |
+| CLI, API, link, toolkit | `04_recursos/cli/`, `04_recursos/apis/`, `04_recursos/links/`, `04_recursos/toolkits/` | orquestrador |
 | Prompt/briefing de agente | `instrucoes/` | orquestrador |
-| Especificação do agente de otimização | `agente/` | orquestrador |
+| Especificação do agente de otimização | `06_agente/` | orquestrador |
 | Captura de tela, mídia, componente grande, arquivo > 5 MB ou binário | **Drive** (subpasta certa) + link no MD + linha no inventário do `DRIVE.md` | quem gerou |
 | Transcrição de vídeo, vídeo baixado, código de site de terceiros, segredo, dado pessoal | **lugar nenhum** | — |
 
 ## Como abrir uma rodada
 0. Rituais de sessão, regras de eficiência e quando abrir uma branch `assets/*` no Antigravity (imagem gerada):
-   [instrucoes/rituais-eficiencia-e-branches.md](instrucoes/rituais-eficiencia-e-branches.md).
+   [instrucoes/rituais-eficiencia-e-branches.md](01_metodo/instrucoes/rituais-eficiencia-e-branches.md).
 1. Leia o `PLANO_DE_RODADAS.md` (tema, cotas, candidatos, número do doc) e o `METODO_DE_PESQUISA.md` inteiro.
 2. Crie o MD de execução no ato 1 (aceite, "ler e só isto", tópicos).
 3. Pesquise item por item como o METODO manda (§5 repositórios, §6 links, §7 vídeos, §8 sites, §9 apps, §10 MCPs).
@@ -69,10 +70,10 @@ Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numera
 - Sites e apps: sem login, sem conta, sem compra, sem aceitar cookies além do essencial, sem CAPTCHA, sem instalar app.
 - Nada instalado globalmente: venv/npx no scratchpad; `python -I` para ler material baixado.
 - **Computação pesada na VM do Colab** (clonar e medir repositórios, baixar e extrair texto, legendas, quadros,
-  capturas em lote): `toolkits/pesquisa-na-vm/vm.sh` e `toolkits/estudo-de-videos/vm.sh` (modelo do Prompt-Lens). Uma
+  capturas em lote): `04_recursos/toolkits/pesquisa-na-vm/vm.sh` e `04_recursos/toolkits/estudo-de-videos/vm.sh` (modelo do Prompt-Lens). Uma
   sessão com nome próprio por frente; cada agente só desliga a sua; trazer só texto/JSON antes de desligar. O local fica
   com ler, escrever MD, git e orquestrar.
-- MCP/CLI novo: versão com ≥ 2 semanas, aperto de mão (`ferramentas/mcp-aperto-de-mao.mjs`), flags de coleta desligadas.
+- MCP/CLI novo: versão com ≥ 2 semanas, aperto de mão (`04_recursos/ferramentas/mcp-aperto-de-mao.mjs`), flags de coleta desligadas.
 - Nenhum token, senha, `.env` ou dado pessoal real no Git nem no Drive.
 - Projetos de produto (ex.: o repositório de um cliente) são **só leitura** daqui; quem aplica é o chat do projeto.
 
@@ -84,4 +85,4 @@ Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numera
 - Arquivos gerais (README, índice, METODO, PLANO, DRIVE, AGENTS) só mudam no fim, na `main`.
 - `git status` antes de dizer "terminei"; a mensagem de fechamento começa pelo estado do Git e traz a linha
   `Higiene: <antes> GB → <depois> GB`.
-- Antes do commit: `node ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes` sem pendência; nenhum arquivo > 5 MB fora do Drive; nenhum segredo (grep por `gho_|ghp_|github_pat_|sk-|AKIA|PRIVATE KEY`).
+- Antes do commit: `node 04_recursos/ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes` sem pendência; nenhum arquivo > 5 MB fora do Drive; nenhum segredo (grep por `gho_|ghp_|github_pat_|sk-|AKIA|PRIVATE KEY`).

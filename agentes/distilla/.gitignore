@@ -1,8 +1,9 @@
 # Clones de referência: cada um tem o próprio .git e a própria licença. No Git fica só o manifesto
-# (reconstrua com: node ferramentas/clonar-repos-ref.mjs).
-repos_ref/*
-!repos_ref/MANIFESTO.md
-!repos_ref/README.md
+# (reconstrua com: node 04_recursos/ferramentas/clonar-repos-ref.mjs).
+05_terceiros/repos_ref/*
+!05_terceiros/repos_ref/MANIFESTO.md
+!05_terceiros/repos_ref/README.md
+!05_terceiros/repos_ref/INDICE.md
 
 # Código de site de terceiros (webstar.studio): só estudo local, não redistribuir.
 webstar_raw/
